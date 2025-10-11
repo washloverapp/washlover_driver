@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:http/http.dart' as http;
 import 'package:washlover_driver/home/driverpage.dart';
+import 'package:flutter/services.dart' show rootBundle; // ถ้าคุณใช้ map style
 
 class Home extends StatefulWidget {
   const Home({super.key});
@@ -22,6 +23,18 @@ class _HomeState extends State<Home> {
 
   final LatLng _currentLocation = LatLng(13.7731744, 100.7057792);
   bool isOnline = true;
+
+  // โหลด map style ถ้ามี (เช่นโหมดมืด)
+  Future<void> _setMapStyle(GoogleMapController controller) async {
+    if (!isOnline) {
+      final style = await rootBundle.loadString(
+        'assets/map_style/dark_map_style.json',
+      );
+      controller.setMapStyle(style);
+    } else {
+      controller.setMapStyle(null);
+    }
+  }
 
   final List<Map<String, dynamic>> _orders = [
     {
@@ -368,19 +381,62 @@ class _HomeState extends State<Home> {
     return Scaffold(
       body: Stack(
         children: [
-          GoogleMap(
-            initialCameraPosition: CameraPosition(
-              target: _currentLocation,
-              zoom: 16,
-            ),
-            markers: isOnline ? <Marker>{} : _markers,
-            polylines: _polylines,
-            onMapCreated: (controller) {
-              _mapController = controller;
-              _initMarkers();
-            },
-            myLocationEnabled: false,
-            myLocationButtonEnabled: false,
+          Positioned.fill(
+            child: isOnline
+                ? Container(
+                    color: Colors.grey[100], // ✅ พื้นหลังสีเทา
+                    child: Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(32.0),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: <Widget>[
+                            Icon(
+                              Icons.mobile_off_rounded, // ไอคอนปลั๊ก
+                              size: 100,
+                              color: Colors.red,
+                            ),
+                            const SizedBox(height: 40),
+
+                            const Text(
+                              'Offline',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.black,
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+
+                            const Text(
+                              'สถานะของคุณออฟไลน์ "กรุณาเปิดออนไลน์" \'เปิดเมนูเพื่อให้สถานะออนไลน์จึงสามารถเห็นรายการเรียกซักจากลูกค้าได้',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 16,
+                                color: Colors.grey,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  )
+                : GoogleMap(
+                    initialCameraPosition: CameraPosition(
+                      target: _currentLocation,
+                      zoom: 16,
+                    ),
+                    markers: _markers,
+                    polylines: _polylines,
+                    onMapCreated: (controller) {
+                      _mapController = controller;
+                      _initMarkers();
+                      _setMapStyle(controller); // ใช้ dark mode ถ้าออฟไลน์
+                    },
+                    myLocationEnabled: false,
+                    myLocationButtonEnabled: false,
+                  ),
           ),
 
           Positioned(
