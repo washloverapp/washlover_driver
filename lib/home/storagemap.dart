@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:http/http.dart' as https;
+import 'package:intl/intl.dart';
 
 class storagemap extends StatefulWidget {
   const storagemap({super.key});
@@ -18,7 +19,8 @@ class _storagemapState extends State<storagemap> {
   String _loadingText = '';
 
   Timer? _timer; // ⏱️ ใช้เก็บตัวจับเวลา
-  DateTime? _selectedDate;
+  // DateTime? _selectedDate;
+   DateTime _selectedDate = DateTime.now();
 
   static const LatLng _initialPosition = LatLng(13.7563, 100.5018);
 
@@ -156,56 +158,58 @@ class _storagemapState extends State<storagemap> {
 
   @override
   Widget build(BuildContext context) {
+    final formattedSelectedDate = DateFormat(
+      'dd MMM yyyy',
+      'en_US',
+    ).format(_selectedDate);
     return Scaffold(
-      body: Column(
+      body: Stack(
         children: [
-          // 🟠 Card เลือกวันที่
-          Padding(
-            padding: const EdgeInsets.all(8.0),
+          GoogleMap(
+            onMapCreated: (controller) => _mapController = controller,
+            initialCameraPosition: CameraPosition(
+              target: _initialPosition,
+              zoom: 16,
+            ),
+            polylines: _polylines,
+            markers: _markers,
+          ),
+          Positioned(
+            top: 10,
+            left: 16,
+            right: 16,
             child: GestureDetector(
               onTap: _pickDate,
-              child: Card(
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  vertical: 12,
+                  horizontal: 16,
                 ),
-                // elevation: 3,
-                color: Colors.white,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 12,
-                    horizontal: 16,
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Icon(Icons.calendar_today, color: Colors.blue),
-                      Text(
-                        _selectedDate != null
-                            ? 'วันที่เลือก: ${_selectedDate!.toLocal().toString().split(' ')[0]}'
-                            : 'เลือกวันที่',
-                        style: TextStyle(
-                          fontSize: 16,
-                          color: Colors.black,
-                        ), // สีข้อความดำ
-                      ),
-                      Icon(Icons.arrow_drop_down),
-                    ],
-                  ),
+                decoration: BoxDecoration(
+                  color: Colors.blue[400],
+                  borderRadius: BorderRadius.circular(16.0),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.1),
+                      blurRadius: 5,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Icon(Icons.calendar_today, color: Colors.white),
+                    Text(
+                      _selectedDate != null
+                          ? 'วันที่: ${_selectedDate!.toLocal().toString().split(' ')[0]}'
+                          : 'เลือกวันที่',
+                      style: TextStyle(fontSize: 16, color: Colors.white),
+                    ),
+                    Icon(Icons.arrow_drop_down, color: Colors.white),
+                  ],
                 ),
               ),
-            ),
-          ),
-
-          // 🗺️ แผนที่
-          Expanded(
-            child: GoogleMap(
-              onMapCreated: (controller) => _mapController = controller,
-              initialCameraPosition: CameraPosition(
-                target: _initialPosition,
-                zoom: 16,
-              ),
-              polylines: _polylines,
-              markers: _markers,
             ),
           ),
         ],

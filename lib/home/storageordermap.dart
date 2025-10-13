@@ -5,6 +5,7 @@ import 'package:washlover_driver/home/storageordermap/storagefirs.dart';
 // Class for individual history item data
 class HistoryItem {
   final String title;
+  final String tel;
   final String type;
   final String time;
   final String status;
@@ -12,6 +13,7 @@ class HistoryItem {
 
   HistoryItem({
     required this.title,
+    required this.tel,
     required this.type,
     required this.time,
     required this.status,
@@ -22,24 +24,27 @@ class HistoryItem {
 // Mock history data
 final List<HistoryItem> mockHistoryData = [
   HistoryItem(
-    title: "Yoga with Bela",
+    title: "#WASH987u6863372",
+    tel: "098-765-4321",
     type: "Fix Yoga",
-    time: "09:30 - 10:00 am",
-    date: DateTime(2025, 9, 12),
+    time: "09:30 - 10:00 น.",
+    date: DateTime.now(),
     status: "อยู่ในระยะเวลา",
   ),
   HistoryItem(
-    title: 'Kickboxing',
+    title: "#WASH987u6863372",
+    tel: "098-765-4321",
     type: 'Gold Boxing',
-    time: '09:30 - 10:00 am',
-    date: DateTime(2025, 9, 12),
+    time: "09:30 - 10:00 น.",
+    date: DateTime.now(),
     status: 'เกินเวลา 2 นาที',
   ),
   HistoryItem(
-    title: 'Great Fitness',
+    title: "#WASH987u6863372",
+    tel: "098-765-4321",
     type: 'Body Fit',
-    time: '12:00 - 13:00 pm',
-    date: DateTime(2025, 9, 15),
+    time: "09:30 - 10:00 น.",
+    date: DateTime.now(),
     status: 'อยู่ในระยะเวลา',
   ),
 ];
@@ -58,6 +63,7 @@ class _storageordermapState extends State<storageordermap> {
   @override
   void initState() {
     super.initState();
+
     _filterHistoryByDate();
   }
 
@@ -89,11 +95,11 @@ class _storageordermapState extends State<storageordermap> {
         ? Colors.green
         : Colors.red;
     final formattedDate = DateFormat('dd MMM yyyy', 'en_US').format(item.date);
-
+    // final formattedDate = DateFormat('dd MMMM yyyy', 'th_TH').format(item.date);
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.0)),
-      elevation: 4,
+      elevation: 1,
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
@@ -105,7 +111,7 @@ class _storageordermapState extends State<storageordermap> {
                 Text(
                   item.title,
                   style: const TextStyle(
-                    fontSize: 18,
+                    fontSize: 16,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -128,7 +134,7 @@ class _storageordermapState extends State<storageordermap> {
                 ),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 2),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -136,7 +142,7 @@ class _storageordermapState extends State<storageordermap> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Classes Type',
+                      'ชื่อ',
                       style: TextStyle(fontSize: 12, color: Colors.grey[600]),
                     ),
                     const SizedBox(height: 4),
@@ -146,7 +152,7 @@ class _storageordermapState extends State<storageordermap> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Date',
+                      'วันที่',
                       style: TextStyle(fontSize: 12, color: Colors.grey[600]),
                     ),
                     const SizedBox(height: 4),
@@ -160,7 +166,16 @@ class _storageordermapState extends State<storageordermap> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Time',
+                      'เบอร์',
+                      style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      item.tel,
+                      style: TextStyle(fontSize: 16, color: Colors.blue[800]),
+                    ),
+                    Text(
+                      'เวลา',
                       style: TextStyle(fontSize: 12, color: Colors.grey[600]),
                     ),
                     const SizedBox(height: 4),
@@ -232,15 +247,12 @@ class _storageordermapState extends State<storageordermap> {
                     itemCount: _filteredHistoryData.length,
                     itemBuilder: (context, index) {
                       final item = _filteredHistoryData[index];
-                      // Wrap the card in a GestureDetector to make it tappable
                       return GestureDetector(
                         onTap: () {
-                          // Navigate to the detail page on tap
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) =>
-                                  ScheduleJamesUi(),
+                              builder: (context) => ScheduleJamesUi(),
                             ),
                           );
                         },

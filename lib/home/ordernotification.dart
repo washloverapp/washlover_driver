@@ -45,12 +45,7 @@ class _ordernotificationState extends State<ordernotification> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            // รูปภาพหรือไอคอนรถบรรทุกและแผนที่
-            // คุณสามารถแทนที่ด้วย AssetImage หรือ SvgPicture ได้
-            Image.asset(
-              'assets/images/logo.png', // แทนที่ด้วย URL รูปภาพของคุณ หรือใช้ AssetImage
-              height: 160,
-            ),
+            Image.asset('assets/images/logo.png', height: 160),
             SizedBox(height: 60),
             Text(
               'รายการออเดอร์ใหม่',

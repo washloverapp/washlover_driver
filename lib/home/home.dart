@@ -24,18 +24,6 @@ class _HomeState extends State<Home> {
   final LatLng _currentLocation = LatLng(13.7731744, 100.7057792);
   bool isOnline = true;
 
-  // โหลด map style ถ้ามี (เช่นโหมดมืด)
-  Future<void> _setMapStyle(GoogleMapController controller) async {
-    if (!isOnline) {
-      final style = await rootBundle.loadString(
-        'assets/map_style/dark_map_style.json',
-      );
-      controller.setMapStyle(style);
-    } else {
-      controller.setMapStyle(null);
-    }
-  }
-
   final List<Map<String, dynamic>> _orders = [
     {
       'id': '1',
@@ -432,7 +420,6 @@ class _HomeState extends State<Home> {
                     onMapCreated: (controller) {
                       _mapController = controller;
                       _initMarkers();
-                      _setMapStyle(controller); // ใช้ dark mode ถ้าออฟไลน์
                     },
                     myLocationEnabled: false,
                     myLocationButtonEnabled: false,
