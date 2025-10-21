@@ -1,5 +1,5 @@
 name: washlover_driver
-description: "A new Flutter project."
+description: "WashLover Driver"
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -35,22 +35,40 @@ dependencies:
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
   font_awesome_flutter: ^10.10.0
+  #map
   geolocator: ^14.0.2
   google_maps_flutter: ^2.12.3
+  widget_to_marker: ^1.0.6
+  location_platform_interface: ^6.0.1
+  location: ^8.0.1
+  geocoding: ^4.0.0
   flutter_callkit_incoming: ^3.0.0
+
+
+  #แจ้งเตือน
   firebase_core: ^4.1.0
   firebase_messaging: ^16.0.1
+  flutter_local_notifications: ^19.4.2
+  googleapis_auth: ^2.0.0
+  firebase_auth: ^6.1.0
   permission_handler: ^12.0.1
-  hive: ^2.2.3
-  hive_flutter: ^1.1.0
+#  hive: ^2.2.3
+#  hive_flutter: ^1.1.0
   intl: ^0.20.2
   flutter_polyline_points: ^3.0.1
   flutter_launcher_icons: ^0.14.4
+  flutter_riverpod: ^3.0.3
+  dio: ^5.9.0
+  package_info_plus:
+  go_router: ^16.2.5
+  shared_preferences: ^2.5.3
+  google_fonts: ^6.3.2
+  flutter_localization: ^0.3.3
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  hive_generator: ^2.0.1
+#  hive_generator: ^2.0.1
   build_runner: ^2.4.11
 
   # The "flutter_lints" package below contains a set of recommended lints to
@@ -89,6 +107,7 @@ flutter_launcher_icons:
 flutter:
   assets:
     - assets/images/ # ใช้เส้นทางที่ถูกต้อง
+    - assets/image/ # ใช้เส้นทางที่ถูกต้อง
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in
   # the material Icons class.

@@ -42,12 +42,12 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions web = FirebaseOptions(
     apiKey: 'AIzaSyABu16nENpDfpsInBLh5_AT1od2oEVvtJk',
-    appId: '1:484013744925:web:20fce12b0cae00e71577f4',
+    appId: '1:484013744925:web:d4b55b366630fe271577f4',
     messagingSenderId: '484013744925',
     projectId: 'com-washlover-mobile',
     authDomain: 'com-washlover-mobile.firebaseapp.com',
     storageBucket: 'com-washlover-mobile.firebasestorage.app',
-    measurementId: 'G-ZP03VPBZCZ',
+    measurementId: 'G-PSVTZJJKPF',
   );
 
   static const FirebaseOptions android = FirebaseOptions(
@@ -60,29 +60,30 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyAKH4A4yBpTgOUBCN7fkF1O-CadrDfqIN0',
-    appId: '1:484013744925:ios:0ea07768f11d0ece1577f4',
+    appId: '1:484013744925:ios:c39cf56e2b8335481577f4',
     messagingSenderId: '484013744925',
     projectId: 'com-washlover-mobile',
     storageBucket: 'com-washlover-mobile.firebasestorage.app',
-    iosBundleId: 'com.washloverdriver.biker',
+    iosBundleId: 'com.washlover.mobile',
   );
 
   static const FirebaseOptions macos = FirebaseOptions(
     apiKey: 'AIzaSyAKH4A4yBpTgOUBCN7fkF1O-CadrDfqIN0',
-    appId: '1:484013744925:ios:0ea07768f11d0ece1577f4',
+    appId: '1:484013744925:ios:c39cf56e2b8335481577f4',
     messagingSenderId: '484013744925',
     projectId: 'com-washlover-mobile',
     storageBucket: 'com-washlover-mobile.firebasestorage.app',
-    iosBundleId: 'com.washloverdriver.biker',
+    iosBundleId: 'com.washlover.mobile',
   );
 
   static const FirebaseOptions windows = FirebaseOptions(
     apiKey: 'AIzaSyABu16nENpDfpsInBLh5_AT1od2oEVvtJk',
-    appId: '1:484013744925:web:2faa63db9c3629fc1577f4',
+    appId: '1:484013744925:web:f0f54fdff707c5291577f4',
     messagingSenderId: '484013744925',
     projectId: 'com-washlover-mobile',
     authDomain: 'com-washlover-mobile.firebaseapp.com',
     storageBucket: 'com-washlover-mobile.firebasestorage.app',
-    measurementId: 'G-VR67ECEHZK',
+    measurementId: 'G-E6KQ3ZT7V6',
   );
+
 }

@@ -474,7 +474,7 @@
 			<key>entitlements</key>
 			<dict>
 				<key>application-identifier</key>
-				<string>V2MSNYJRGX.com.washloverdriver.biker</string>
+				<string>V2MSNYJRGX.com.washlover.mobile</string>
 				<key>com.apple.developer.team-identifier</key>
 				<string>V2MSNYJRGX</string>
 				<key>get-task-allow</key>
@@ -489,7 +489,7 @@
 				<key>dateExpires</key>
 				<string>13/5/2569 BE</string>
 				<key>name</key>
-				<string>iOS Team Ad Hoc Provisioning Profile: com.washloverdriver.biker</string>
+				<string>iOS Team Ad Hoc Provisioning Profile: com.washlover.mobile</string>
 			</dict>
 			<key>team</key>
 			<dict>
