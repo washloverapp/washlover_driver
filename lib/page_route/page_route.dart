@@ -22,21 +22,21 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 
   String page = '/home';
 
-  getUserData.when(
-    data: (UserData) {
-      if (UserData.isNotEmpty) {
-        return page = '/home';
-      } else {
-        return page = '/Login';
-      }
-    },
-    error: (error, s) {
-      return page = '/splash';
-    },
-    loading: () {
-      return page = '/splash';
-    },
-  );
+  // getUserData.when(
+  //   data: (UserData) {
+  //     if (UserData.isNotEmpty) {
+  //       return page = '/home';
+  //     } else {
+  //       return page = '/Login';
+  //     }
+  //   },
+  //   error: (error, s) {
+  //     return page = '/splash';
+  //   },
+  //   loading: () {
+  //     return page = '/splash';
+  //   },
+  // );
   return GoRouter(
     initialLocation: page, // เส้นทางเริ่มต้นเมื่อเปิดแอป
     navigatorKey: _rootNavigatorKey,
