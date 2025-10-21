@@ -1,0 +1,95 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import 'package:washlover_driver/page/Header/header.dart';
+
+class MainLayout extends StatefulWidget {
+  final Widget child;
+  MainLayout({super.key, required this.child});
+
+  @override
+  _MainLayoutState createState() => _MainLayoutState();
+}
+
+class _MainLayoutState extends State<MainLayout> {
+  int _selectedIndex = 0;
+
+  // หน้าทั้งหมดที่แสดงใน body (มีแค่ 4)
+  // final List<Widget> _pages = [
+  //   Home(),
+  //   OrderHome(),
+  //   StorageMap(),
+  //   storageordermap(),
+  // ];
+  //
+  void _onItemTapped(int index) {
+    if (index == 0) {
+      // ไปหน้าโปรไฟล์โดยไม่เปลี่ยน index
+      // Navigator.push(
+      //   context,
+      //   MaterialPageRoute(builder: (context) => account()),
+      // );
+      // return;
+      context.go('/home');
+    }
+    else if(index == 1){
+      context.go('/OrderHome');
+    } else if(index == 2){
+      context.go('/MapMenu');
+    } else if(index == 3){
+      context.go('/StorageOrderMap');
+    } else if(index == 4){
+      context.go('/Account');
+    }
+
+    setState(() {
+      _selectedIndex = index;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      // appBar: const PreferredSize(
+      //   preferredSize: Size.fromHeight(80),
+      //   child: Header(),
+      // ),
+      // body: Container(
+      //   color: const Color.fromARGB(255, 8, 119, 210),
+      //   child: _pages[_selectedIndex],
+      // ),
+      body: widget.child,
+      bottomNavigationBar: Container(
+        decoration: const BoxDecoration(
+          boxShadow: [
+            BoxShadow(
+              color: Color.fromARGB(39, 180, 180, 180),
+              spreadRadius: 1,
+              blurRadius: 5,
+              offset: Offset(0, -2),
+            ),
+          ],
+        ),
+
+        child: BottomNavigationBar(
+          currentIndex: _selectedIndex,
+          onTap: _onItemTapped,
+          selectedItemColor: Colors.white,
+          unselectedItemColor: Colors.white60,
+          backgroundColor: Colors.blue,
+          type: BottomNavigationBarType.fixed,
+          items: const <BottomNavigationBarItem>[
+            BottomNavigationBarItem(icon: Icon(Icons.home), label: 'หน้าหลัก'),
+            BottomNavigationBarItem(icon: Icon(Icons.work), label: 'รับงาน'),
+            BottomNavigationBarItem(icon: Icon(Icons.location_on), label: 'เส้นทาง'),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.history),
+              label: 'ประวัติ',
+            ),
+            BottomNavigationBarItem(icon: Icon(Icons.info), label: 'โปรไฟล์'),
+          ],
+        ),
+      ),
+    );
+  }
+}
