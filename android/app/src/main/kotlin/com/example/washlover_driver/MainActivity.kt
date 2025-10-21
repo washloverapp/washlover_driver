@@ -1,4 +1,4 @@
-package com.example.washlover_driver
+package com.washlover.mobile
 
 import io.flutter.embedding.android.FlutterActivity
 
