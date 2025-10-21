@@ -8,6 +8,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:washlover_driver/service/api_status_controller.dart';
 import 'package:washlover_driver/service/fcm_service.dart';
 import 'package:washlover_driver/service/local_storage.dart';
+import 'package:washlover_driver/theme/custom_themes.dart';
 // import '../../widgets/snackbar.dart';
 
 class sign_login extends ConsumerStatefulWidget {
@@ -136,26 +137,27 @@ class _sign_loginState extends ConsumerState<sign_login> {
               Container(
                 margin: const EdgeInsets.only(top: 140.0),
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(5.0),
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFFFF8E75), Color(0xFFFDC569)],
-                    begin: FractionalOffset(0.2, 0.2),
-                    end: FractionalOffset(1.0, 1.0),
-                    stops: [0.0, 1.0],
-                    tileMode: TileMode.clamp,
-                  ),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: Color(0xFFFDC569),
-                      offset: Offset(1.0, 6.0),
-                      blurRadius: 20.0,
-                    ),
-                    BoxShadow(
-                      color: Color(0xFFFF8E75),
-                      offset: Offset(1.0, 6.0),
-                      blurRadius: 20.0,
-                    ),
-                  ],
+                  borderRadius: BorderRadius.circular(25),
+                  color: xColors.color2,
+                  // gradient:  LinearGradient(
+                  //   colors: [xColors.color2, Color(0xFFFDC569)],
+                  //   begin: FractionalOffset(0.2, 0.2),
+                  //   end: FractionalOffset(1.0, 1.0),
+                  //   stops: [0.0, 1.0],
+                  //   tileMode: TileMode.clamp,
+                  // ),
+                  // boxShadow: const [
+                  //   BoxShadow(
+                  //     color: Color(0xFFFDC569),
+                  //     offset: Offset(1.0, 6.0),
+                  //     blurRadius: 20.0,
+                  //   ),
+                  //   BoxShadow(
+                  //     color: Color(0xFFFF8E75),
+                  //     offset: Offset(1.0, 6.0),
+                  //     blurRadius: 20.0,
+                  //   ),
+
                 ),
                 child: MaterialButton(
                   highlightColor: Colors.transparent,
@@ -178,13 +180,9 @@ class _sign_loginState extends ConsumerState<sign_login> {
                     }
                     context.go('/home');
                   },
-                  child: const Text(
+                  child:  Text(
                     'LOGIN',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 25.0,
-                      fontFamily: 'WorkSansBold',
-                    ),
+                    style: Theme.of(context).textTheme.headlineSmall!.copyWith( color: Colors.white,  fontWeight: FontWeight.bold, height: 1),
                   ),
                 ),
               ),
@@ -211,7 +209,7 @@ class _sign_loginState extends ConsumerState<sign_login> {
               const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 15.0),
                 child: Text(
-                  'Washlover Driver',
+                  'WashLover Driver',
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: 16.0,

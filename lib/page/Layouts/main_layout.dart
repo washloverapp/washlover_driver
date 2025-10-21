@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:washlover_driver/page/Header/header.dart';
+import 'package:washlover_driver/theme/custom_themes.dart';
 
 class MainLayout extends StatefulWidget {
   final Widget child;
@@ -34,9 +35,11 @@ class _MainLayoutState extends State<MainLayout> {
     }
     else if(index == 1){
       context.go('/OrderHome');
-    } else if(index == 2){
-      context.go('/MapMenu');
-    } else if(index == 3){
+    }
+    // else if(index == 2){
+    //   context.go('/MapMenu');
+    // }
+    else if(index == 3){
       context.go('/StorageOrderMap');
     } else if(index == 4){
       context.go('/Account');
@@ -49,6 +52,7 @@ class _MainLayoutState extends State<MainLayout> {
 
   @override
   Widget build(BuildContext context) {
+    double sizeH = MediaQuery.sizeOf(context).height;
     return Scaffold(
       // appBar: const PreferredSize(
       //   preferredSize: Size.fromHeight(80),
@@ -74,19 +78,19 @@ class _MainLayoutState extends State<MainLayout> {
         child: BottomNavigationBar(
           currentIndex: _selectedIndex,
           onTap: _onItemTapped,
-          selectedItemColor: Colors.white,
-          unselectedItemColor: Colors.white60,
-          backgroundColor: Colors.blue,
+          selectedItemColor: xColors.color1,
+          unselectedItemColor: Colors.grey,
+          backgroundColor: Colors.white,
           type: BottomNavigationBarType.fixed,
-          items: const <BottomNavigationBarItem>[
-            BottomNavigationBarItem(icon: Icon(Icons.home), label: 'หน้าหลัก'),
-            BottomNavigationBarItem(icon: Icon(Icons.work), label: 'รับงาน'),
-            BottomNavigationBarItem(icon: Icon(Icons.location_on), label: 'เส้นทาง'),
+          items:  <BottomNavigationBarItem>[
+            BottomNavigationBarItem(icon: Icon(Icons.home,size: sizeH * .035), label: 'หน้าหลัก'),
+            BottomNavigationBarItem(icon: Icon(Icons.work,size: sizeH * .035), label: 'รับงาน'),
+            // BottomNavigationBarItem(icon: Icon(Icons.location_on), label: 'เส้นทาง'),
             BottomNavigationBarItem(
-              icon: Icon(Icons.history),
+              icon: Icon(Icons.history,size: sizeH * .035),
               label: 'ประวัติ',
             ),
-            BottomNavigationBarItem(icon: Icon(Icons.info), label: 'โปรไฟล์'),
+            BottomNavigationBarItem(icon: Icon(Icons.info,size: sizeH * .035), label: 'โปรไฟล์'),
           ],
         ),
       ),

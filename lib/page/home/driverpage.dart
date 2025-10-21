@@ -359,16 +359,18 @@ class _driverpageState extends State<driverpage> {
             ),
           ),
 
-          Positioned.fill(
-            child: SingleChildScrollView(
-              child: Column(
-                children: [
-                  SizedBox(
-                    height: MediaQuery.of(context).padding.top + kToolbarHeight,
-                  ),
-                  _buildProfileAndStats(),
-                  _buildBookingDetails(),
-                ],
+          Positioned(
+            child: Container(
+              child: SingleChildScrollView(
+                child: Column(
+                  children: [
+                    SizedBox(
+                      height: MediaQuery.of(context).padding.top + kToolbarHeight,
+                    ),
+                    _buildProfileAndStats(),
+                    _buildBookingDetails(),
+                  ],
+                ),
               ),
             ),
           ),

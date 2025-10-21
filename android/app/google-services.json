@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "484013744925",
+    "project_id": "com-washlover-mobile",
+    "storage_bucket": "com-washlover-mobile.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:484013744925:android:0c15a81c134c01cb1577f4",
+        "android_client_info": {
+          "package_name": "com.washlover.mobile"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCWC1flZHmfKuNUU6JUhibFNda_0eZx_Ck"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

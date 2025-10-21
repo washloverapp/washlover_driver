@@ -60,7 +60,7 @@ class StatusApi {
         },
       ),);
       print('resApi----x');
-      print(resApi);
+      // print(resApi);
       print(resApi.statusCode);
       if(resApi.statusCode == 200){
         return true;

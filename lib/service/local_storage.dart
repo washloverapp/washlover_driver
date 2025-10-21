@@ -28,10 +28,17 @@ class LocalStorageService extends ChangeNotifier {
   }
   Future<Map<String,dynamic>?> getUserData() async {
     print('getUserData');
-    var data = await read(_userDataKey);
+    final prefs = await SharedPreferences.getInstance();
+    final data = prefs.getString(_userDataKey);
     print('data---------x');
     print(data);
-    _userData = jsonDecode(data.toString());
+    if (data != null) {
+      _userData = json.decode(data);
+    }
+    else{
+      _userData = Map<String,dynamic>();
+    }
+
     print('_userData---------x');
     print(_userData);
     return _userData;

@@ -11,15 +11,44 @@ import 'package:washlover_driver/page/home/orderhome.dart';
 import 'package:washlover_driver/page/home/storagemap.dart';
 import 'package:washlover_driver/page/home/storageordermap.dart';
 import 'package:washlover_driver/page/map/map.dart';
+import 'package:washlover_driver/page_route/controller.dart';
+import 'package:washlover_driver/page_route/splashScreen.dart';
 
 final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
 final GlobalKey<NavigatorState> _shellNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'shell');
 final appRouterProvider = Provider<GoRouter>((ref) {
+  final getUserData = ref.watch(getUserDataProvider);
+  // final userData = auth;
+
+  String page = '/home';
+
+  // getUserData.when(
+  //   data: (UserData) {
+  //     if (UserData.isNotEmpty) {
+  //       return page = '/home';
+  //     } else {
+  //       return page = '/Login';
+  //     }
+  //   },
+  //   error: (error, s) {
+  //     return page = '/splash';
+  //   },
+  //   loading: () {
+  //     return page = '/splash';
+  //   },
+  // );
   return GoRouter(
-    initialLocation: '/Login', // เส้นทางเริ่มต้นเมื่อเปิดแอป
-
-
+    initialLocation: page, // เส้นทางเริ่มต้นเมื่อเปิดแอป
+    navigatorKey: _rootNavigatorKey,
     routes: [
+      GoRoute(
+        path: '/splash',
+
+        pageBuilder: (context, state) {
+          return NoTransitionPage(child: SplashScreen());
+        },
+        routes: [],
+      ),
       // กำหนดเส้นทางสำหรับหน้า Contact พร้อมแอนิเมชัน Scale Transition
       GoRoute(
         path: '/Login',
@@ -65,7 +94,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       // ),
 
       ShellRoute(
-
+        // navigatorKey: _shellNavigatorKey,
         // navigatorKey: _shellNavigatorKey,
         builder: (BuildContext context, GoRouterState state, Widget child) {
           return MainLayout(child: child);

@@ -376,26 +376,56 @@ class _HomeState extends State<Home> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Image.asset('assets/images/logo.png', height: 40),
-                  ElevatedButton.icon(
-                    onPressed: () {},
-                    label: Text(
-                      userPhone ??
-                          'Loading...', // Display the phone number or a loading text
-                      style: TextStyle(color: Color(0xFFfdc607)),
-                    ),
-                    icon: Icon(Icons.account_circle, color: Color(0xFFfdc607)),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 8,
-                      ),
+                  GestureDetector(
+                    onTap: () => setState(() => isOnline = !isOnline),
+                    child: Card(
+                      color: isOnline ? Colors.red : Colors.green,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                        side: BorderSide(color: Color(0xFFfdc607), width: 2),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      elevation: 4,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 8,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.circle, color: Colors.white, size: 12),
+                            const SizedBox(width: 6),
+                            Text(
+                              isOnline ? "ออฟไลน์" : "ออนไลน์",
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
+                  // ElevatedButton.icon(
+                  //   onPressed: () {},
+                  //   label: Text(
+                  //     userPhone ??
+                  //         'Loading...', // Display the phone number or a loading text
+                  //     style: TextStyle(color: Color(0xFFfdc607)),
+                  //   ),
+                  //   icon: Icon(Icons.account_circle, color: Color(0xFFfdc607)),
+                  //   style: ElevatedButton.styleFrom(
+                  //     backgroundColor: Colors.white,
+                  //     padding: EdgeInsets.symmetric(
+                  //       horizontal: 16,
+                  //       vertical: 8,
+                  //     ),
+                  //     shape: RoundedRectangleBorder(
+                  //       borderRadius: BorderRadius.circular(8),
+                  //       side: BorderSide(color: Color(0xFFfdc607), width: 2),
+                  //     ),
+                  //   ),
+                  // ),
                 ],
               ),
             ),
@@ -461,40 +491,40 @@ class _HomeState extends State<Home> {
                         ),
                 ),
 
-                Positioned(
-                  top: 10,
-                  right: 16,
-                  child: GestureDetector(
-                    onTap: () => setState(() => isOnline = !isOnline),
-                    child: Card(
-                      color: isOnline ? Colors.red : Colors.green,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      elevation: 4,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 8,
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(Icons.circle, color: Colors.white, size: 12),
-                            const SizedBox(width: 6),
-                            Text(
-                              isOnline ? "ออฟไลน์" : "ออนไลน์",
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
+                // Positioned(
+                //   top: 10,
+                //   right: 16,
+                //   child: GestureDetector(
+                //     onTap: () => setState(() => isOnline = !isOnline),
+                //     child: Card(
+                //       color: isOnline ? Colors.red : Colors.green,
+                //       shape: RoundedRectangleBorder(
+                //         borderRadius: BorderRadius.circular(12),
+                //       ),
+                //       elevation: 4,
+                //       child: Padding(
+                //         padding: const EdgeInsets.symmetric(
+                //           horizontal: 12,
+                //           vertical: 8,
+                //         ),
+                //         child: Row(
+                //           mainAxisSize: MainAxisSize.min,
+                //           children: [
+                //             const Icon(Icons.circle, color: Colors.white, size: 12),
+                //             const SizedBox(width: 6),
+                //             Text(
+                //               isOnline ? "ออฟไลน์" : "ออนไลน์",
+                //               style: const TextStyle(
+                //                 color: Colors.white,
+                //                 fontWeight: FontWeight.bold,
+                //               ),
+                //             ),
+                //           ],
+                //         ),
+                //       ),
+                //     ),
+                //   ),
+                // ),
 
                 if (isOnline == false)
                   Positioned(

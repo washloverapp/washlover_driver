@@ -42,6 +42,7 @@ class CustomThemes {
     cardColor: xColors.color3,
     primaryColorLight: xColors.color1,
     fontFamily: GoogleFonts.kanit().fontFamily,
+    textTheme: GoogleFonts.kanitTextTheme(ThemeData.light().textTheme),
     textSelectionTheme: TextSelectionThemeData(cursorColor: xColors.color1, selectionColor: xColors.color3, selectionHandleColor: xColors.color1,),
     appBarTheme: AppBarTheme(
       scrolledUnderElevation: 0,
@@ -142,6 +143,7 @@ class CustomThemes {
     primaryColor: xColors.color1,
     colorScheme: ColorScheme.dark(primary: xColors.color1),
     fontFamily: GoogleFonts.kanit().fontFamily,
+    textTheme: GoogleFonts.kanitTextTheme(ThemeData.light().textTheme),
     cardColor: xColors.color3,
     primaryColorLight: xColors.color1,
     textSelectionTheme: TextSelectionThemeData(cursorColor: xColors.color1, selectionColor: xColors.color1, selectionHandleColor: xColors.color1),

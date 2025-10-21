@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:washlover_driver/page/Login/controller.dart';
 import 'package:washlover_driver/page/Login/sign_login.dart';
 import 'package:washlover_driver/page/Login/sign_register.dart';
 
@@ -16,19 +17,8 @@ class Login extends ConsumerStatefulWidget {
   ConsumerState<Login> createState() => _LoginState();
 }
 
-class _LoginState extends ConsumerState<Login>
-    with SingleTickerProviderStateMixin {
-  late PageController _pageController = PageController();
-
-  Color left = Colors.black;
-  Color right = Colors.white;
-
-  @override
-  void dispose() {
-    _pageController?.dispose();
-    super.dispose();
-  }
-
+class _LoginState extends ConsumerState<Login> {
+  final PageController _pageController = PageController(initialPage: 0);
 
   @override
   void initState() {
@@ -50,74 +40,69 @@ class _LoginState extends ConsumerState<Login>
   }
   @override
   Widget build(BuildContext context) {
+
+    var page = ref.watch(pageProvider);
+
     return Scaffold(
       body: GestureDetector(
         onTap: () {
           // FocusScope.of(context).requestFocus(FocusNode());
         },
-        child: Container(
-          width: MediaQuery.of(context).size.width,
-          height: MediaQuery.of(context).size.height,
-          decoration:  BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft, // จุดเริ่มต้นของ gradient
-              end: Alignment.bottomRight, // จุดสิ้นสุดของ gradient
-              colors: <Color>[
-                Color.fromARGB(255, 255, 255, 255), // สีแรก
-                xColors.color1, // สีที่สอง
-              ],
-              stops: [0.5, 0.5],
+        child: SafeArea(
+          bottom: false,
+          child: Container(
+          
+            decoration:  BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft, // จุดเริ่มต้นของ gradient
+                end: Alignment.bottomRight, // จุดสิ้นสุดของ gradient
+                colors: <Color>[
+                  Color.fromARGB(255, 255, 255, 255), // สีแรก
+                  xColors.color1, // สีที่สอง
+                ],
+                stops: [0.5, 0.5],
+              ),
             ),
-          ),
-          child: Column(
-            // mainAxisSize: MainAxisSize.max,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: <Widget>[
-              Padding(
-                padding: const EdgeInsets.only(top: 30),
-                child: Image.asset(
-                  'assets/images/logo.png',
-                  width: 150.0,
-                  height: 150.0,
-                  fit: BoxFit.contain,
+            child: Column(
+              // mainAxisSize: MainAxisSize.max,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: <Widget>[
+                Padding(
+                  padding: const EdgeInsets.only(top: 30),
+                  child: Image.asset(
+                    'assets/images/logo.png',
+                    width: 150.0,
+                    height: 150.0,
+                    fit: BoxFit.contain,
+                  ),
                 ),
-              ),
-              Padding(
-                padding: const EdgeInsets.only(top: 20.0),
-                child: _buildMenuBar(context),
-              ),
-              Expanded(
-                flex: 2,
-                child: PageView(
-                  controller: _pageController,
-                  physics: const ClampingScrollPhysics(),
-                  onPageChanged: (int i) {
-                    FocusScope.of(context).requestFocus(FocusNode());
-                    if (i == 0) {
-                      setState(() {
-                        right = Colors.white;
-                        left = Colors.black;
-                      });
-                    } else if (i == 1) {
-                      setState(() {
-                        right = Colors.black;
-                        left = Colors.white;
-                      });
-                    }
-                  },
-                  children: <Widget>[
-                    ConstrainedBox(
-                      constraints: const BoxConstraints.expand(),
-                      child: const sign_login(),
-                    ),
-                    ConstrainedBox(
-                      constraints: const BoxConstraints.expand(),
-                      child: const sign_register(),
-                    ),
-                  ],
+                Padding(
+                  padding: const EdgeInsets.only(top: 0.0),
+                  child: _buildMenuBar(context),
                 ),
-              ),
-            ],
+                Expanded(
+                  flex: 2,
+                  child: PageView(
+                    controller: _pageController,
+                    physics: const NeverScrollableScrollPhysics(),
+                    onPageChanged: (int i) {
+                      FocusScope.of(context).requestFocus(FocusNode());
+                      ref.read(pageProvider.notifier).setPage(i);
+                    },
+                    children: <Widget>[
+                      ConstrainedBox(
+                        constraints: const BoxConstraints.expand(),
+                        child: const sign_login(),
+                      ),
+                      ConstrainedBox(
+                        constraints: const BoxConstraints.expand(),
+                        child: const sign_register(),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -125,51 +110,64 @@ class _LoginState extends ConsumerState<Login>
   }
 
   Widget _buildMenuBar(BuildContext context) {
+    final currentPageIndex = ref.watch(pageProvider);
     return Container(
       width: 300.0,
       height: 50.0,
-      decoration: const BoxDecoration(
-        color: Color.fromARGB(255, 222, 222, 222),
+      decoration:  BoxDecoration(
+        color: Colors.grey.shade200,
         borderRadius: BorderRadius.all(Radius.circular(25.0)),
       ),
       child: CustomPaint(
         // painter: BubbleIndicatorPainter(pageController: _pageController),
         child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
             Expanded(
-              child: TextButton(
-                style: ButtonStyle(
-                  overlayColor: MaterialStateProperty.all(
-                    const Color.fromARGB(0, 185, 19, 19),
+              child: InkWell(
+                onTap: () {
+                  _pageController.previousPage(duration: const Duration(milliseconds: 1000),
+                    curve: Curves.fastLinearToSlowEaseIn,);
+                },
+                child:  Container(
+                  decoration: BoxDecoration(
+                      color: currentPageIndex != _pageController.initialPage ? Colors.transparent: xColors.color1,
+                      borderRadius:BorderRadius.horizontal(left: Radius.circular(25))
                   ),
-                ),
-                onPressed: _onSignInButtonPress,
-                child: Text(
-                  'เข้าสู่ระบบ',
-                  style: TextStyle(
-                    color: left,
-                    fontSize: 16.0,
-                    // fontFamily: 'WorkSansSemiBold',
+                 
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        'เข้าสู่ระบบ',
+                        style: Theme.of(context).textTheme.headlineSmall!.copyWith(color: currentPageIndex ==_pageController.initialPage ? Colors.white : xColors.color1, fontWeight: FontWeight.bold, height: 1),
+                      ),
+                    ],
                   ),
                 ),
               ),
             ),
-            Container(height: 44.0, width: 1.0, color: Colors.white),
+            // Container(height: 44.0, width: 1.0, color: Colors.white),
             Expanded(
-              child: TextButton(
-                style: ButtonStyle(
-                  overlayColor: MaterialStateProperty.all(
-                    const Color.fromARGB(0, 4, 0, 0),
-                  ),
-                ),
-                onPressed: _onSignUpButtonPress,
-                child: Text(
-                  'สมัครสมาชิก',
-                  style: TextStyle(
-                    color: right,
-                    fontSize: 16.0,
-                    // fontFamily: 'WorkSansSemiBold',
+              child: InkWell(
+
+                onTap: () {
+                  _pageController.nextPage(duration: const Duration(milliseconds: 1000),
+                    curve: Curves.fastLinearToSlowEaseIn,);
+                },
+                child: Container(
+                 decoration: BoxDecoration(
+                   color: currentPageIndex == _pageController.initialPage ? Colors.transparent: xColors.color1,
+                   borderRadius: BorderRadius.horizontal(right: Radius.circular(25))
+                 ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        'สมัครสมาชิก',
+                        style: Theme.of(context).textTheme.headlineSmall!.copyWith(color: currentPageIndex != _pageController.initialPage ? Colors.white: xColors.color1, fontWeight: FontWeight.bold, height: 1),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -180,19 +178,5 @@ class _LoginState extends ConsumerState<Login>
     );
   }
 
-  void _onSignInButtonPress() {
-    _pageController.animateToPage(
-      0,
-      duration: const Duration(milliseconds: 500),
-      curve: Curves.decelerate,
-    );
-  }
 
-  void _onSignUpButtonPress() {
-    _pageController?.animateToPage(
-      1,
-      duration: const Duration(milliseconds: 500),
-      curve: Curves.decelerate,
-    );
-  }
 }
