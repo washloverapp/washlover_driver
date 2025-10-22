@@ -367,8 +367,8 @@ class _driverpageState extends State<driverpage> {
                     SizedBox(
                       height: MediaQuery.of(context).padding.top + kToolbarHeight,
                     ),
-                    _buildProfileAndStats(),
-                    _buildBookingDetails(),
+                     _buildProfileAndStats(),
+                      _buildBookingDetails(),
                   ],
                 ),
               ),
