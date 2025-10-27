@@ -8,7 +8,8 @@
         <!-- เพิ่ม API key ของ Google Maps -->
         <meta-data
             android:name="com.google.android.geo.API_KEY"
-            android:value="AIzaSyDEds_3tBG5jdPMRLZyBl1EJFo196mjNgs"/>
+            android:value="AIzaSyDEds_3tBG5jdPMRLZyBl1EJFo196mjNgs"
+            />
             
         <activity
             android:name=".MainActivity"

@@ -1,5 +1,3 @@
-
-
 import 'dart:convert';
 
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -19,33 +17,34 @@ class LocalStorageService extends ChangeNotifier {
   // }
 
   final String _userDataKey = "UserData";
-  Map<String,dynamic> _userData = Map<String,dynamic>();
+  Map<String, dynamic> _userData = Map<String, dynamic>();
 
-  Map<String,dynamic> get userData => _userData;
-  set userData(Map<String,dynamic> value) {
+  Map<String, dynamic> get userData => _userData;
+  set userData(Map<String, dynamic> value) {
     _userData = value;
     notifyListeners();
   }
-  Future<Map<String,dynamic>?> getUserData() async {
+
+  Future<Map<String, dynamic>?> getUserData() async {
     print('getUserData');
     final prefs = await SharedPreferences.getInstance();
     final data = prefs.getString(_userDataKey);
-    print('data---------x');
-    print(data);
+    // print('data---------x');
+    // print(data);
     if (data != null) {
       _userData = json.decode(data);
-    }
-    else{
-      _userData = Map<String,dynamic>();
+    } else {
+      _userData = Map<String, dynamic>();
     }
 
-    print('_userData---------x');
-    print(_userData);
+    // print('_userData---------x');
+    // print(_userData);
     return _userData;
   }
-  Future<void> saveUserData(Map<String,dynamic> data) async {
+
+  Future<void> saveUserData(Map<String, dynamic> data) async {
     userData = data;
-    await write(_userDataKey, data.toString());
+    await write(_userDataKey, jsonEncode(data));
   }
 
   final String _auth_token = "auth_token";
@@ -149,9 +148,7 @@ class LocalStorageService extends ChangeNotifier {
     await prefs.remove(_auth_token);
   }
 
-
   Future<String> getPassword() async => await read(_passwordKey) ?? '';
-
 
   String? _applicationVersion;
   String? get applicationVersion => _applicationVersion;
@@ -174,6 +171,7 @@ class LocalStorageService extends ChangeNotifier {
     _tokenMobile = value;
     await write(_tokenMobileKey, value);
   }
+
   //
   // //getTokenMobile
   Future<String> getTokenMobile() async {
@@ -182,4 +180,6 @@ class LocalStorageService extends ChangeNotifier {
   }
 }
 
-final localStorageServiceProvider = ChangeNotifierProvider((ref) => LocalStorageService());
+final localStorageServiceProvider = ChangeNotifierProvider(
+  (ref) => LocalStorageService(),
+);

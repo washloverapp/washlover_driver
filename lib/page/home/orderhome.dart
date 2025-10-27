@@ -1,19 +1,19 @@
-import 'package:flutter/material.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:flutter_polyline_points/flutter_polyline_points.dart';
-import 'package:http/http.dart' as http;
 import 'dart:convert';
 
-import 'package:washlover_driver/page/home/driverpage.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:http/http.dart' as http;
+import 'package:washlover_driver/page/home/controller.dart';
 
-class OrderHome extends StatefulWidget {
+class OrderHome extends ConsumerStatefulWidget {
   const OrderHome({super.key});
 
   @override
-  State<OrderHome> createState() => _OrderHomeState();
+  ConsumerState<OrderHome> createState() => _OrderHomeState();
 }
 
-class _OrderHomeState extends State<OrderHome> {
+class _OrderHomeState extends ConsumerState<OrderHome> {
   int? _selectedIndex;
   int? _showMapIndex;
   final LatLng _currentLocation = LatLng(13.773, 100.702);
@@ -23,68 +23,68 @@ class _OrderHomeState extends State<OrderHome> {
   String _orderCodes = '';
   int _acceptedOrders = 0;
 
-  final List<Map<String, dynamic>> _orders = [
-    {
-      'id': '1',
-      'lat': 13.775,
-      'lng': 100.705,
-      'title': '#WASH987u6863372',
-      'detail': 'จุดรับสินค้า: ร้านแกงใต้, จุดส่งสินค้า: ซอยราม 121',
-      'status': 'ไปส่ง',
-      'time': '14:32',
-      'distance': '4 กม.',
-    },
-    {
-      'id': '2',
-      'lat': 13.770,
-      'lng': 100.710,
-      'title': '#WASH987u6863372',
-      'detail': 'จุดรับ: สำนักงานไปรษณีย์, จุดส่ง: บ้านลูกค้า',
-      'status': 'ไปรับ',
-      'time': '14:32',
-      'distance': '2.3 กม.',
-    },
-    {
-      'id': '3',
-      'lat': 13.780,
-      'lng': 100.715,
-      'title': '#WASH987u6863372',
-      'detail': 'จุดรับ: ออฟฟิศ B, จุดส่ง: ตึก D',
-      'status': 'ไปรับ',
-      'time': '16:10',
-      'distance': '3.5 กม.',
-    },
-    {
-      'id': '1',
-      'lat': 13.775,
-      'lng': 100.705,
-      'title': '#WASH987u6863372',
-      'detail': 'จุดรับสินค้า: ร้านแกงใต้, จุดส่งสินค้า: ซอยราม 121',
-      'status': 'ไปส่ง',
-      'time': '14:32',
-      'distance': '4 กม.',
-    },
-    {
-      'id': '2',
-      'lat': 13.770,
-      'lng': 100.710,
-      'title': '#WASH987u6863372',
-      'detail': 'จุดรับ: สำนักงานไปรษณีย์, จุดส่ง: บ้านลูกค้า',
-      'status': 'ไปรับ',
-      'time': '14:32',
-      'distance': '2.3 กม.',
-    },
-    {
-      'id': '3',
-      'lat': 13.780,
-      'lng': 100.715,
-      'title': '#WASH987u6863372',
-      'detail': 'จุดรับ: ออฟฟิศ B, จุดส่ง: ตึก D',
-      'status': 'ไปรับ',
-      'time': '16:10',
-      'distance': '3.5 กม.',
-    },
-  ];
+  // final List<Map<String, dynamic>> _orders = [
+  //   {
+  //     'id': '1',
+  //     'lat': 13.775,
+  //     'lng': 100.705,
+  //     'title': '#WASH987u6863372',
+  //     'detail': 'จุดรับสินค้า: ร้านแกงใต้, จุดส่งสินค้า: ซอยราม 121',
+  //     'status': 'ไปส่ง',
+  //     'time': '14:32',
+  //     'distance': '4 กม.',
+  //   },
+  //   {
+  //     'id': '2',
+  //     'lat': 13.770,
+  //     'lng': 100.710,
+  //     'title': '#WASH987u6863372',
+  //     'detail': 'จุดรับ: สำนักงานไปรษณีย์, จุดส่ง: บ้านลูกค้า',
+  //     'status': 'ไปรับ',
+  //     'time': '14:32',
+  //     'distance': '2.3 กม.',
+  //   },
+  //   {
+  //     'id': '3',
+  //     'lat': 13.780,
+  //     'lng': 100.715,
+  //     'title': '#WASH987u6863372',
+  //     'detail': 'จุดรับ: ออฟฟิศ B, จุดส่ง: ตึก D',
+  //     'status': 'ไปรับ',
+  //     'time': '16:10',
+  //     'distance': '3.5 กม.',
+  //   },
+  //   {
+  //     'id': '1',
+  //     'lat': 13.775,
+  //     'lng': 100.705,
+  //     'title': '#WASH987u6863372',
+  //     'detail': 'จุดรับสินค้า: ร้านแกงใต้, จุดส่งสินค้า: ซอยราม 121',
+  //     'status': 'ไปส่ง',
+  //     'time': '14:32',
+  //     'distance': '4 กม.',
+  //   },
+  //   {
+  //     'id': '2',
+  //     'lat': 13.770,
+  //     'lng': 100.710,
+  //     'title': '#WASH987u6863372',
+  //     'detail': 'จุดรับ: สำนักงานไปรษณีย์, จุดส่ง: บ้านลูกค้า',
+  //     'status': 'ไปรับ',
+  //     'time': '14:32',
+  //     'distance': '2.3 กม.',
+  //   },
+  //   {
+  //     'id': '3',
+  //     'lat': 13.780,
+  //     'lng': 100.715,
+  //     'title': '#WASH987u6863372',
+  //     'detail': 'จุดรับ: ออฟฟิศ B, จุดส่ง: ตึก D',
+  //     'status': 'ไปรับ',
+  //     'time': '16:10',
+  //     'distance': '3.5 กม.',
+  //   },
+  // ];
 
   Future<List<LatLng>> getRoutePoints(LatLng start, LatLng end) async {
     final String url =
@@ -157,35 +157,29 @@ class _OrderHomeState extends State<OrderHome> {
     });
   }
 
-  IconData _getStatusIcon(String status) {
+  IconData _getStatusIcon(int status) {
     switch (status) {
-      case 'ไปรับ':
+      case 2:
         return Icons.store_mall_directory_outlined;
-      case 'ไปส่ง':
+      case 4:
         return Icons.delivery_dining;
       default:
         return Icons.help_outline;
     }
   }
 
-  Color _getStatusColor(String status) {
+  Color _getStatusColor(int status) {
     switch (status) {
-      case 'ไปรับ':
+      case 2:
         return Colors.orange;
-      case 'ไปส่ง':
+      case 4:
         return Colors.green;
       default:
         return Colors.grey;
     }
   }
 
-  Widget _buildConformButton(
-    String title,
-    String status,
-    int index,
-    double lat,
-    double lng,
-  ) {
+  Widget _buildConformButton(String title, String status, int index, double lat, double lng) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
       child: Column(
@@ -208,10 +202,7 @@ class _OrderHomeState extends State<OrderHome> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.green,
                   foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 10,
-                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                 ),
               ),
               const SizedBox(width: 12),
@@ -220,10 +211,7 @@ class _OrderHomeState extends State<OrderHome> {
                   print('เปิดแผนที่: $status');
 
                   final LatLng orderLocation = LatLng(lat, lng);
-                  final route = await getRoutePoints(
-                    _currentLocation,
-                    orderLocation,
-                  );
+                  final route = await getRoutePoints(_currentLocation, orderLocation);
 
                   setState(() {
                     _showMapIndex = index;
@@ -234,19 +222,12 @@ class _OrderHomeState extends State<OrderHome> {
                 icon: const Icon(Icons.pin_drop),
                 label: const Text(
                   'แผนที่',
-                  style: TextStyle(
-                    color: Colors.amber,
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: TextStyle(color: Colors.amber, fontSize: 14, fontWeight: FontWeight.bold),
                 ),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: Colors.amber,
                   side: const BorderSide(color: Colors.amber),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 10,
-                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                 ),
               ),
             ],
@@ -264,21 +245,13 @@ class _OrderHomeState extends State<OrderHome> {
                       _fitMapBounds(_currentLocation, LatLng(lat, lng));
                     },
 
-                    initialCameraPosition: CameraPosition(
-                      target: LatLng(lat, lng),
-                      zoom: 15,
-                    ),
+                    initialCameraPosition: CameraPosition(target: LatLng(lat, lng), zoom: 15),
                     markers: {
-                      Marker(
-                        markerId: MarkerId('order_$index'),
-                        position: LatLng(lat, lng),
-                      ),
+                      Marker(markerId: MarkerId('order_$index'), position: LatLng(lat, lng)),
                       Marker(
                         markerId: const MarkerId('current_location'),
                         position: _currentLocation,
-                        icon: BitmapDescriptor.defaultMarkerWithHue(
-                          BitmapDescriptor.hueAzure,
-                        ),
+                        icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueAzure),
                         infoWindow: const InfoWindow(title: 'ตำแหน่งปัจจุบัน'),
                       ),
                     },
@@ -305,6 +278,8 @@ class _OrderHomeState extends State<OrderHome> {
 
   @override
   Widget build(BuildContext context) {
+    double sizeH = MediaQuery.sizeOf(context).height;
+    final distancesAsync = ref.watch(calculatedDistancesProvider);
     return Scaffold(
       backgroundColor: Colors.white,
       body: Stack(
@@ -313,248 +288,377 @@ class _OrderHomeState extends State<OrderHome> {
           Column(
             children: [
               // Header
-              Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: const [
-                    Text(
-                      "ORDER",
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        color: Color.fromARGB(255, 203, 203, 203),
+              SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: const [
+                      Text(
+                        "ORDER",
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: Color.fromARGB(255, 203, 203, 203),
+                        ),
                       ),
-                    ),
-                    Icon(
-                      Icons.date_range,
-                      color: Color.fromARGB(255, 203, 203, 203),
-                    ),
-                  ],
+                      Icon(Icons.date_range, color: Color.fromARGB(255, 203, 203, 203)),
+                    ],
+                  ),
                 ),
               ),
-
-              // List
               Expanded(
-                child: ListView.separated(
-                  itemCount: _orders.length,
-                  separatorBuilder: (context, index) => const Divider(
-                    indent: 30,
-                    endIndent: 30,
-                    color: Colors.black12,
-                    thickness: 0.5,
-                  ),
-                  itemBuilder: (context, index) {
-                    final order = _orders[index];
-                    final isExpanded = _selectedIndex == index;
+                child: distancesAsync.when(
+                  data: (list) {
+                    print('list-----4');
+                    print(list);
+                    if (list.isNotEmpty) {
+                      return ListView.builder(
+                        itemCount: list.length,
+                        padding: EdgeInsets.zero,
 
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16.0,
-                        vertical: 8.0,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          GestureDetector(
-                            onTap: () {
-                              setState(() {
-                                if (_selectedIndex == index) {
-                                  _selectedIndex = null;
-                                  _showMapIndex = null;
-                                } else {
-                                  _selectedIndex = index;
-                                  _showMapIndex = null;
-                                }
-                              });
-                            },
-                            child: Row(
+                        itemBuilder: (context, index) {
+                          final jobDetail = list[index];
+                          final isExpanded = _selectedIndex == index;
+                          print(jobDetail);
+                          // final distanceKm = (jobDetail['distanceInMeters'] / 1000)
+                          //     .toStringAsFixed(2);
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                CircleAvatar(
-                                  backgroundColor: _getStatusColor(
-                                    order['status'],
-                                  ).withOpacity(0.2),
-                                  child: Icon(
-                                    _getStatusIcon(order['status']),
-                                    color: _getStatusColor(order['status']),
-                                  ),
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
+                                GestureDetector(
+                                  onTap: () {
+                                    // setState(() {
+                                    //   if (_selectedIndex == index) {
+                                    //     _selectedIndex = null;
+                                    //     _showMapIndex = null;
+                                    //   } else {
+                                    //     _selectedIndex = index;
+                                    //     _showMapIndex = null;
+                                    //   }
+                                    // });
+                                  },
+                                  child: Row(
                                     children: [
-                                      Text(
-                                        order['title'],
-                                        style: const TextStyle(
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 14,
+                                      CircleAvatar(
+                                        backgroundColor: _getStatusColor(
+                                          jobDetail['status'],
+                                        ).withOpacity(0.2),
+                                        child: Icon(
+                                          _getStatusIcon(jobDetail['status']),
+                                          color: _getStatusColor(jobDetail['status']),
                                         ),
                                       ),
-                                      const SizedBox(height: 4),
-                                      Text(
-                                        order['detail'],
-                                        style: const TextStyle(
-                                          color: Colors.grey,
+                                      const SizedBox(width: 12),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              jobDetail['device_id'] ?? '',
+                                              style: const TextStyle(
+                                                fontWeight: FontWeight.bold,
+                                                fontSize: 14,
+                                              ),
+                                            ),
+                                            const SizedBox(height: 4),
+                                            // Text(
+                                            //   jobDetail['detail'],
+                                            //   style: const TextStyle(color: Colors.grey),
+                                            // ),
+                                          ],
                                         ),
+                                      ),
+                                      Column(
+                                        crossAxisAlignment: CrossAxisAlignment.end,
+                                        children: [
+                                          Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              const Icon(
+                                                Icons.date_range_outlined,
+                                                size: 18,
+                                                color: Colors.blue,
+                                              ),
+                                              const SizedBox(width: 4),
+                                              Text(jobDetail['set_at']),
+                                            ],
+                                          ),
+                                          const SizedBox(height: 4),
+                                          // Row(
+                                          //   mainAxisSize: MainAxisSize.min,
+                                          //   children: [
+                                          //     Icon(
+                                          //       Icons.pin_drop,
+                                          //       size: 14,
+                                          //       color: Colors.grey[400],
+                                          //     ),
+                                          //     const SizedBox(width: 4),
+                                          //     Text(
+                                          //       distanceKm.toString(),
+                                          //       style: const TextStyle(
+                                          //         fontSize: 12,
+                                          //         color: Colors.grey,
+                                          //       ),
+                                          //     ),
+                                          //   ],
+                                          // ),
+                                          Padding(
+                                            padding: const EdgeInsets.only(top: 1.5),
+                                            child: Icon(
+                                              isExpanded
+                                                  ? Icons.arrow_drop_up
+                                                  : Icons.arrow_drop_down,
+                                              size: 14,
+                                              color: Colors.grey[400],
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                     ],
                                   ),
                                 ),
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.end,
-                                  children: [
-                                    Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        const Icon(
-                                          Icons.date_range_outlined,
-                                          size: 18,
-                                          color: Colors.blue,
-                                        ),
-                                        const SizedBox(width: 4),
-                                        Text(order['time']),
-                                      ],
-                                    ),
-                                    const SizedBox(height: 4),
-                                    Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Icon(
-                                          Icons.pin_drop,
-                                          size: 14,
-                                          color: Colors.grey[400],
-                                        ),
-                                        const SizedBox(width: 4),
-                                        Text(
-                                          order['distance'],
-                                          style: const TextStyle(
-                                            fontSize: 12,
-                                            color: Colors.grey,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    Padding(
-                                      padding: const EdgeInsets.only(top: 1.5),
-                                      child: Icon(
-                                        isExpanded
-                                            ? Icons.arrow_drop_up
-                                            : Icons.arrow_drop_down,
-                                        size: 14,
-                                        color: Colors.grey[400],
-                                      ),
-                                    ),
-                                  ],
-                                ),
+                                // if (isExpanded)
+                                //   _buildConformButton(
+                                //     jobDetail['title'],
+                                //     jobDetail['status'],
+                                //     index,
+                                //     jobDetail['lat'],
+                                //     jobDetail['lng'],
+                                //   ),
                               ],
                             ),
-                          ),
-                          if (isExpanded)
-                            _buildConformButton(
-                              order['title'],
-                              order['status'],
-                              index,
-                              order['lat'],
-                              order['lng'],
-                            ),
-                        ],
-                      ),
-                    );
+                          );
+                        },
+                      );
+                    } else {
+                      return Container();
+                    }
+                  },
+                  error: (error, stackTrace) {
+                    return Container(child: Text(error.toString()));
+                  },
+                  loading: () {
+                    return Container(child: Text('Loading...'));
                   },
                 ),
               ),
+              // List
+              // Expanded(
+              //   child: ListView.separated(
+              //     itemCount: _orders.length,
+              //     separatorBuilder: (context, index) => const Divider(
+              //       indent: 30,
+              //       endIndent: 30,
+              //       color: Colors.black12,
+              //       thickness: 0.5,
+              //     ),
+              //     itemBuilder: (context, index) {
+              //       final order = _orders[index];
+              //       final isExpanded = _selectedIndex == index;
+              //
+              //       return Padding(
+              //         padding: const EdgeInsets.symmetric(
+              //           horizontal: 16.0,
+              //           vertical: 8.0,
+              //         ),
+              //         child: Column(
+              //           crossAxisAlignment: CrossAxisAlignment.start,
+              //           children: [
+              //             GestureDetector(
+              //               onTap: () {
+              //                 setState(() {
+              //                   if (_selectedIndex == index) {
+              //                     _selectedIndex = null;
+              //                     _showMapIndex = null;
+              //                   } else {
+              //                     _selectedIndex = index;
+              //                     _showMapIndex = null;
+              //                   }
+              //                 });
+              //               },
+              //               child: Row(
+              //                 children: [
+              //                   CircleAvatar(
+              //                     backgroundColor: _getStatusColor(
+              //                       order['status'],
+              //                     ).withOpacity(0.2),
+              //                     child: Icon(
+              //                       _getStatusIcon(order['status']),
+              //                       color: _getStatusColor(order['status']),
+              //                     ),
+              //                   ),
+              //                   const SizedBox(width: 12),
+              //                   Expanded(
+              //                     child: Column(
+              //                       crossAxisAlignment:
+              //                           CrossAxisAlignment.start,
+              //                       children: [
+              //                         Text(
+              //                           order['title'],
+              //                           style: const TextStyle(
+              //                             fontWeight: FontWeight.bold,
+              //                             fontSize: 14,
+              //                           ),
+              //                         ),
+              //                         const SizedBox(height: 4),
+              //                         Text(
+              //                           order['detail'],
+              //                           style: const TextStyle(
+              //                             color: Colors.grey,
+              //                           ),
+              //                         ),
+              //                       ],
+              //                     ),
+              //                   ),
+              //                   Column(
+              //                     crossAxisAlignment: CrossAxisAlignment.end,
+              //                     children: [
+              //                       Row(
+              //                         mainAxisSize: MainAxisSize.min,
+              //                         children: [
+              //                           const Icon(
+              //                             Icons.date_range_outlined,
+              //                             size: 18,
+              //                             color: Colors.blue,
+              //                           ),
+              //                           const SizedBox(width: 4),
+              //                           Text(order['time']),
+              //                         ],
+              //                       ),
+              //                       const SizedBox(height: 4),
+              //                       Row(
+              //                         mainAxisSize: MainAxisSize.min,
+              //                         children: [
+              //                           Icon(
+              //                             Icons.pin_drop,
+              //                             size: 14,
+              //                             color: Colors.grey[400],
+              //                           ),
+              //                           const SizedBox(width: 4),
+              //                           Text(
+              //                             order['distance'],
+              //                             style: const TextStyle(
+              //                               fontSize: 12,
+              //                               color: Colors.grey,
+              //                             ),
+              //                           ),
+              //                         ],
+              //                       ),
+              //                       Padding(
+              //                         padding: const EdgeInsets.only(top: 1.5),
+              //                         child: Icon(
+              //                           isExpanded
+              //                               ? Icons.arrow_drop_up
+              //                               : Icons.arrow_drop_down,
+              //                           size: 14,
+              //                           color: Colors.grey[400],
+              //                         ),
+              //                       ),
+              //                     ],
+              //                   ),
+              //                 ],
+              //               ),
+              //             ),
+              //             if (isExpanded)
+              //               _buildConformButton(
+              //                 order['title'],
+              //                 order['status'],
+              //                 index,
+              //                 order['lat'],
+              //                 order['lng'],
+              //               ),
+              //           ],
+              //         ),
+              //       );
+              //     },
+              //   ),
+              // ),
             ],
           ),
-          if (_acceptedOrders > 0)
-            // ✅ ปุ่มลอย อยู่บนสุดเสมอ
-            Positioned(
-              top: 8,
-              left: 30,
-              child: GestureDetector(
-                onTap: () {
-                  print("Red button pressed!");
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (context) => const driverpage()),
-                  );
-                },
-                child: Column(
-                  children: [
-                    Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        Container(
-                          width: 40,
-                          height: 40,
-                          decoration: BoxDecoration(
-                            color: Colors.orange,
-                            shape: BoxShape.circle,
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.3),
-                                spreadRadius: 2,
-                                blurRadius: 5,
-                                offset: const Offset(0, 3),
-                              ),
-                            ],
-                          ),
-                          child: const Center(
-                            child: Icon(
-                              Icons.local_shipping,
-                              size: 20,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
-                        Positioned(
-                          top: -8,
-                          right: 0,
-                          child: Container(
-                            padding: const EdgeInsets.all(6),
-                            decoration: BoxDecoration(
-                              color: Colors.red,
-                              shape: BoxShape.circle,
-                              border: Border.all(color: Colors.white, width: 0),
-                            ),
-                            child: Text(
-                              '$_acceptedOrders',
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    Container(
-                      margin: const EdgeInsets.only(top: 6),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: Colors.orange),
-                      ),
-                      child: Text(
-                        _orderCodes.trim(),
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          color: Colors.orange,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+          // if (_acceptedOrders > 0)
+          //   // ✅ ปุ่มลอย อยู่บนสุดเสมอ
+          //   Positioned(
+          //     top: 8,
+          //     left: 30,
+          //     child: GestureDetector(
+          //       onTap: () {
+          //         print("Red button pressed!");
+          //         Navigator.push(
+          //           context,
+          //           MaterialPageRoute(builder: (context) => const driverpage()),
+          //         );
+          //       },
+          //       child: Column(
+          //         children: [
+          //           Stack(
+          //             clipBehavior: Clip.none,
+          //             children: [
+          //               Container(
+          //                 width: 40,
+          //                 height: 40,
+          //                 decoration: BoxDecoration(
+          //                   color: Colors.orange,
+          //                   shape: BoxShape.circle,
+          //                   boxShadow: [
+          //                     BoxShadow(
+          //                       color: Colors.black.withOpacity(0.3),
+          //                       spreadRadius: 2,
+          //                       blurRadius: 5,
+          //                       offset: const Offset(0, 3),
+          //                     ),
+          //                   ],
+          //                 ),
+          //                 child: const Center(
+          //                   child: Icon(Icons.local_shipping, size: 20, color: Colors.white),
+          //                 ),
+          //               ),
+          //               Positioned(
+          //                 top: -8,
+          //                 right: 0,
+          //                 child: Container(
+          //                   padding: const EdgeInsets.all(6),
+          //                   decoration: BoxDecoration(
+          //                     color: Colors.red,
+          //                     shape: BoxShape.circle,
+          //                     border: Border.all(color: Colors.white, width: 0),
+          //                   ),
+          //                   child: Text(
+          //                     '$_acceptedOrders',
+          //                     style: const TextStyle(
+          //                       color: Colors.white,
+          //                       fontSize: 16,
+          //                       fontWeight: FontWeight.bold,
+          //                     ),
+          //                   ),
+          //                 ),
+          //               ),
+          //             ],
+          //           ),
+          //           Container(
+          //             margin: const EdgeInsets.only(top: 6),
+          //             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          //             decoration: BoxDecoration(
+          //               color: Colors.white,
+          //               borderRadius: BorderRadius.circular(12),
+          //               border: Border.all(color: Colors.orange),
+          //             ),
+          //             child: Text(
+          //               _orderCodes.trim(),
+          //               textAlign: TextAlign.center,
+          //               style: const TextStyle(
+          //                 fontSize: 14,
+          //                 color: Colors.orange,
+          //                 fontWeight: FontWeight.w500,
+          //               ),
+          //             ),
+          //           ),
+          //         ],
+          //       ),
+          //     ),
+          //   ),
         ],
       ),
     );

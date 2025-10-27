@@ -3,12 +3,10 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:washlover_driver/page/Acount/account.dart';
-
 import 'package:washlover_driver/page/Layouts/main_layout.dart';
 import 'package:washlover_driver/page/Login/login_wiget.dart';
 import 'package:washlover_driver/page/home/home.dart';
 import 'package:washlover_driver/page/home/orderhome.dart';
-import 'package:washlover_driver/page/home/storagemap.dart';
 import 'package:washlover_driver/page/home/storageordermap.dart';
 import 'package:washlover_driver/page/map/map.dart';
 import 'package:washlover_driver/page_route/controller.dart';
@@ -20,23 +18,23 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   final getUserData = ref.watch(getUserDataProvider);
   // final userData = auth;
 
-  String page = '/home';
+  String page = '/splash';
 
-  // getUserData.when(
-  //   data: (UserData) {
-  //     if (UserData.isNotEmpty) {
-  //       return page = '/home';
-  //     } else {
-  //       return page = '/Login';
-  //     }
-  //   },
-  //   error: (error, s) {
-  //     return page = '/splash';
-  //   },
-  //   loading: () {
-  //     return page = '/splash';
-  //   },
-  // );
+  getUserData.when(
+    data: (UserData) {
+      if (UserData.isNotEmpty) {
+        return page = '/home';
+      } else {
+        return page = '/Login';
+      }
+    },
+    error: (error, s) {
+      return page = '/splash';
+    },
+    loading: () {
+      return page = '/splash';
+    },
+  );
   return GoRouter(
     initialLocation: page, // เส้นทางเริ่มต้นเมื่อเปิดแอป
     navigatorKey: _rootNavigatorKey,
@@ -63,17 +61,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               return SlideTransition(
                 position: Tween<Offset>(
                   begin: Offset(0.0, 1.0), // End at center
-                  end:  Offset.zero , // Start from right
+                  end: Offset.zero, // Start from right
                 ).animate(animation),
                 child: child,
               );
             },
           );
         },
-        routes: [
-
-        ],
+        routes: [],
       ),
+
       // GoRoute(
       //   path: '/InputOtp',
       //
@@ -92,7 +89,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       //
       //   ],
       // ),
-
       ShellRoute(
         // navigatorKey: _shellNavigatorKey,
         // navigatorKey: _shellNavigatorKey,
@@ -110,9 +106,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/home',
             pageBuilder: (context, state) {
-              return NoTransitionPage(
-                  key: state.pageKey,
-                  child: Home());
+              return NoTransitionPage(key: state.pageKey, child: Home());
               return CustomTransitionPage(
                 key: state.pageKey,
                 child: Home(),
@@ -121,60 +115,42 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                   return SlideTransition(
                     position: Tween<Offset>(
                       begin: Offset(0.0, 1.0), // End at center
-                      end:  Offset.zero , // Start from right
+                      end: Offset.zero, // Start from right
                     ).animate(animation),
                     child: child,
                   );
                 },
               );
             },
-            routes: [
-
-            ],
+            routes: [],
           ),
 
           GoRoute(
             path: '/OrderHome',
 
             pageBuilder: (context, state) {
-
-              return NoTransitionPage(
-                  key: state.pageKey,
-                  child: OrderHome());
-
+              return NoTransitionPage(key: state.pageKey, child: OrderHome());
             },
           ),
           GoRoute(
             path: '/MapMenu',
 
             pageBuilder: (context, state) {
-
-              return NoTransitionPage(
-                  key: state.pageKey,
-                  child: MapMenu());
-
+              return NoTransitionPage(key: state.pageKey, child: MapMenu());
             },
           ),
           GoRoute(
             path: '/StorageOrderMap',
 
             pageBuilder: (context, state) {
-
-              return NoTransitionPage(
-                  key: state.pageKey,
-                  child: storageordermap());
-
+              return NoTransitionPage(key: state.pageKey, child: storageordermap());
             },
           ),
           GoRoute(
             path: '/Account',
 
             pageBuilder: (context, state) {
-
-              return NoTransitionPage(
-                  key: state.pageKey,
-                  child: account());
-
+              return NoTransitionPage(key: state.pageKey, child: account());
             },
           ),
           // GoRoute(
@@ -234,8 +210,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           //   },
           // ),
         ],
-      )
-
+      ),
     ],
   );
 });
