@@ -44,6 +44,45 @@ final locationStreamProvider = StreamProvider.autoDispose<Position>((ref) async*
   yield* Geolocator.getPositionStream(locationSettings: locationSettings);
 });
 
+class GetLocationNotifier extends StateNotifier<AsyncValue<Position>> {
+  GetLocationNotifier(this.ref) : super(AsyncValue.loading());
+  final Ref ref;
+  void get() async {
+    print('GetLocationNotifier');
+
+    try {
+      state = const AsyncValue.loading();
+
+      state = await AsyncValue.guard(() async {
+        bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+        if (!serviceEnabled) {
+          throw 'Location services are disabled.';
+        }
+
+        LocationPermission permission = await Geolocator.checkPermission();
+        if (permission == LocationPermission.denied) {
+          permission = await Geolocator.requestPermission();
+          if (permission == LocationPermission.denied ||
+              permission == LocationPermission.deniedForever) {
+            throw 'Location permissions are denied.';
+          }
+        }
+        Position current = await Geolocator.getCurrentPosition(locationSettings: locationSettings);
+        print(current);
+        return current;
+      });
+    } catch (e) {
+      if (kDebugMode) {
+        print('error -> $e');
+      }
+    }
+  }
+}
+
+final getLocationProvider = StateNotifierProvider<GetLocationNotifier, AsyncValue<Position>>((ref) {
+  return GetLocationNotifier(ref);
+});
+
 class GetAllDestination extends StateNotifier<AsyncValue<List<dynamic>>> {
   GetAllDestination(this.ref) : super(AsyncValue.loading());
   final Ref ref;
@@ -79,7 +118,28 @@ class GetAllDestination extends StateNotifier<AsyncValue<List<dynamic>>> {
             List<dynamic> listData = resApi.data;
             Set<Marker> markers = <Marker>{};
             List<Marker> listMarker = [];
-            print('jsonList');
+            final getLocation = ref.watch(getLocationProvider);
+            if (getLocation.hasValue) {
+              var icon = await CircleAvatar(
+                backgroundColor: Colors.transparent,
+                backgroundImage: AssetImage('assets/image/driving_pin.png'),
+                radius: 20,
+                // child: Icon(Icons.delivery_dining, color: Colors.white),
+                // child: Icon(Icons.account_circle, color: xColors.color4),
+              ).toBitmapDescriptor();
+
+              final Marker newMarker = Marker(
+                markerId: MarkerId('mLocation'),
+                position: LatLng(getLocation.value!.latitude, getLocation.value!.longitude),
+                icon: icon,
+                infoWindow: InfoWindow(
+                  title: 'ตำแหน่งปัจจุบันของคุณ',
+                  snippet: '${getLocation.value!.latitude} , ${getLocation.value!.longitude}',
+                ),
+              );
+              listMarker.add(newMarker);
+            }
+            // print('jsonList');
             for (int i = 0; i < listData.length; i++) {
               // final icon = await _createMarkerBitmap(listData[i]['id']);
               //  markers.add(

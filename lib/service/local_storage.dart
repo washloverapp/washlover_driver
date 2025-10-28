@@ -12,9 +12,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// in the local storage.
 class LocalStorageService extends ChangeNotifier {
   // ignore: non_constant_identifier_names
-  // LocalStorageService() {
-  //   initialize();
-  // }
+  LocalStorageService() {
+    initialize();
+  }
 
   final String _userDataKey = "UserData";
   Map<String, dynamic> _userData = Map<String, dynamic>();
@@ -180,6 +180,4 @@ class LocalStorageService extends ChangeNotifier {
   }
 }
 
-final localStorageServiceProvider = ChangeNotifierProvider(
-  (ref) => LocalStorageService(),
-);
+final localStorageServiceProvider = ChangeNotifierProvider((ref) => LocalStorageService());

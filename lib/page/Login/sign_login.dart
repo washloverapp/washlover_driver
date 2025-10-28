@@ -33,76 +33,6 @@ class _sign_loginState extends ConsumerState<sign_login> {
     super.dispose();
   }
 
-  Widget _buildTextField({
-    required String hint,
-    required IconData icon,
-    required TextEditingController controller,
-    required FocusNode focusNode,
-    FocusNode? nextFocus,
-    bool isPassword = false,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 10.0),
-      child: TextFormField(
-        validator: (value) => value!.isEmpty ? 'กรอกรหัสผ่าน' : null,
-        focusNode: focusNode,
-        controller: controller,
-        style: Theme.of(
-          context,
-        ).textTheme.titleLarge!.copyWith(color: Colors.black, fontWeight: FontWeight.normal),
-        obscureText: isPassword ? _obscurePassword : false,
-        decoration: InputDecoration(
-          // icon: Icon(icon, color: xColors.color1, size: 22.0),
-          hintText: hint,
-          hintStyle: Theme.of(
-            context,
-          ).textTheme.titleLarge!.copyWith(color: Colors.black54, fontWeight: FontWeight.normal),
-          filled: true,
-          fillColor: Colors.white,
-          prefixIcon: Icon(icon, color: xColors.color1),
-          suffixIcon: isPassword
-              ? GestureDetector(
-                  child: Icon(
-                    _obscurePassword ? FontAwesomeIcons.eye : FontAwesomeIcons.eyeSlash,
-                    size: 15.0,
-                    color: Colors.black,
-                  ),
-                )
-              : null,
-
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(20),
-            borderSide: BorderSide(color: Colors.grey.shade300, width: 2),
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(20),
-            borderSide: BorderSide(color: Colors.grey.shade300, width: 2),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(20),
-            borderSide: BorderSide(color: xColors.color1.shade300, width: 2),
-          ),
-          errorBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(20),
-            borderSide: BorderSide(color: Colors.red.shade300, width: 2),
-          ),
-          disabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(20),
-            borderSide: BorderSide(color: Colors.red.shade300, width: 2),
-          ),
-          errorStyle: Theme.of(context).textTheme.labelLarge!.copyWith(
-            color: Colors.red,
-            fontWeight: FontWeight.bold,
-            height: 1,
-          ),
-        ),
-
-        textInputAction: nextFocus != null ? TextInputAction.next : TextInputAction.go,
-        keyboardType: !isPassword ? TextInputType.number : TextInputType.text,
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final localStorage = ref.watch(localStorageServiceProvider);
@@ -119,39 +49,37 @@ class _sign_loginState extends ConsumerState<sign_login> {
                   controller: _phoneController,
                   validator: (value) => value!.isEmpty ? 'กรอกเบอร์โทร' : null,
 
-                  style: Theme.of(context).textTheme.titleLarge!.copyWith(
+                  style: Theme.of(context).textTheme.titleSmall!.copyWith(
                     color: Colors.black,
                     fontWeight: FontWeight.normal,
                   ),
 
                   decoration: InputDecoration(
+                    contentPadding: EdgeInsets.zero,
                     // icon: Icon(icon, color: xColors.color1, size: 22.0),
-                    hintStyle: Theme.of(context).textTheme.titleLarge!.copyWith(
+                    hintStyle: Theme.of(context).textTheme.titleSmall!.copyWith(
                       color: Colors.black54,
                       fontWeight: FontWeight.normal,
                     ),
                     filled: true,
                     fillColor: Colors.white,
                     prefixIcon: Icon(FontAwesomeIcons.phone, color: xColors.color1),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(20),
-                      borderSide: BorderSide(color: Colors.grey.shade300, width: 2),
-                    ),
+                    border: InputBorder.none,
                     enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(20),
-                      borderSide: BorderSide(color: Colors.grey.shade300, width: 2),
+                      borderRadius: BorderRadius.circular(30),
+                      borderSide: BorderSide(color: Colors.grey.shade300, width: 1),
                     ),
                     focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(20),
-                      borderSide: BorderSide(color: xColors.color1.shade300, width: 2),
+                      borderRadius: BorderRadius.circular(30),
+                      borderSide: BorderSide(color: xColors.color1.shade300, width: 1),
                     ),
                     errorBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(20),
-                      borderSide: BorderSide(color: Colors.red.shade300, width: 2),
+                      borderRadius: BorderRadius.circular(30),
+                      borderSide: BorderSide(color: Colors.red.shade300, width: 1),
                     ),
                     disabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(20),
-                      borderSide: BorderSide(color: Colors.red.shade300, width: 2),
+                      borderRadius: BorderRadius.circular(30),
+                      borderSide: BorderSide(color: Colors.red.shade300, width: 1),
                     ),
                     errorStyle: Theme.of(context).textTheme.labelLarge!.copyWith(
                       color: Colors.red,
@@ -169,14 +97,15 @@ class _sign_loginState extends ConsumerState<sign_login> {
                   controller: _passwordController,
                   validator: (value) => value!.isEmpty ? 'กรอกรหัสผ่าน' : null,
 
-                  style: Theme.of(context).textTheme.titleLarge!.copyWith(
+                  style: Theme.of(context).textTheme.titleSmall!.copyWith(
                     color: Colors.black,
                     fontWeight: FontWeight.normal,
                   ),
                   obscureText: _obscurePassword,
                   decoration: InputDecoration(
+                    contentPadding: EdgeInsets.zero,
                     // icon: Icon(icon, color: xColors.color1, size: 22.0),
-                    hintStyle: Theme.of(context).textTheme.titleLarge!.copyWith(
+                    hintStyle: Theme.of(context).textTheme.titleSmall!.copyWith(
                       color: Colors.black54,
                       fontWeight: FontWeight.normal,
                     ),
@@ -190,30 +119,27 @@ class _sign_loginState extends ConsumerState<sign_login> {
                       },
                       child: Icon(
                         _obscurePassword ? FontAwesomeIcons.eye : FontAwesomeIcons.eyeSlash,
-                        size: 15.0,
-                        color: Colors.black,
+                        size: 20.0,
+                        color: xColors.color1,
                       ),
                     ),
 
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(20),
-                      borderSide: BorderSide(color: Colors.grey.shade300, width: 2),
-                    ),
+                    border: InputBorder.none,
                     enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(20),
-                      borderSide: BorderSide(color: Colors.grey.shade300, width: 2),
+                      borderRadius: BorderRadius.circular(30),
+                      borderSide: BorderSide(color: Colors.grey.shade300, width: 1),
                     ),
                     focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(20),
-                      borderSide: BorderSide(color: xColors.color1.shade300, width: 2),
+                      borderRadius: BorderRadius.circular(30),
+                      borderSide: BorderSide(color: xColors.color1.shade300, width: 1),
                     ),
                     errorBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(20),
-                      borderSide: BorderSide(color: Colors.red.shade300, width: 2),
+                      borderRadius: BorderRadius.circular(30),
+                      borderSide: BorderSide(color: Colors.red.shade300, width: 1),
                     ),
                     disabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(20),
-                      borderSide: BorderSide(color: Colors.red.shade300, width: 2),
+                      borderRadius: BorderRadius.circular(30),
+                      borderSide: BorderSide(color: Colors.red.shade300, width: 1),
                     ),
                     errorStyle: Theme.of(context).textTheme.labelLarge!.copyWith(
                       color: Colors.red,
@@ -289,7 +215,7 @@ class _sign_loginState extends ConsumerState<sign_login> {
                     },
                     child: Text(
                       'LOGIN',
-                      style: Theme.of(context).textTheme.headlineSmall!.copyWith(
+                      style: Theme.of(context).textTheme.titleMedium!.copyWith(
                         color: Colors.white,
                         fontWeight: FontWeight.bold,
                         height: 1,

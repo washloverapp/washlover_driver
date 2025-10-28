@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:washlover_driver/page/Acount/account.dart';
 import 'package:washlover_driver/page/Layouts/main_layout.dart';
 import 'package:washlover_driver/page/Login/login_wiget.dart';
+import 'package:washlover_driver/page/history/history.dart';
 import 'package:washlover_driver/page/home/home.dart';
 import 'package:washlover_driver/page/home/orderhome.dart';
 import 'package:washlover_driver/page/home/storageordermap.dart';
@@ -144,6 +145,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 
             pageBuilder: (context, state) {
               return NoTransitionPage(key: state.pageKey, child: storageordermap());
+            },
+          ),
+          GoRoute(
+            path: '/History',
+
+            pageBuilder: (context, state) {
+              return NoTransitionPage(key: state.pageKey, child: History());
             },
           ),
           GoRoute(

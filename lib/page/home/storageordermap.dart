@@ -91,9 +91,7 @@ class _storageordermapState extends State<storageordermap> {
   }
 
   Widget _buildHistoryCard(HistoryItem item) {
-    Color statusColor = item.status == 'อยู่ในระยะเวลา'
-        ? Colors.green
-        : Colors.red;
+    Color statusColor = item.status == 'อยู่ในระยะเวลา' ? Colors.green : Colors.red;
     final formattedDate = DateFormat('dd MMM yyyy', 'en_US').format(item.date);
     // final formattedDate = DateFormat('dd MMMM yyyy', 'th_TH').format(item.date);
     return Card(
@@ -108,28 +106,16 @@ class _storageordermapState extends State<storageordermap> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  item.title,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
+                Text(item.title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                 Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
-                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
                     color: statusColor.withOpacity(0.1),
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
                     item.status,
-                    style: TextStyle(
-                      color: statusColor,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(color: statusColor, fontWeight: FontWeight.bold),
                   ),
                 ),
               ],
@@ -141,48 +127,24 @@ class _storageordermapState extends State<storageordermap> {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'ชื่อ',
-                      style: TextStyle(fontSize: 12, color: Colors.grey[600]),
-                    ),
+                    Text('ชื่อ', style: TextStyle(fontSize: 12, color: Colors.grey[600])),
                     const SizedBox(height: 4),
-                    Text(
-                      item.type,
-                      style: TextStyle(fontSize: 16, color: Colors.blue[800]),
-                    ),
+                    Text(item.type, style: TextStyle(fontSize: 16, color: Colors.blue[800])),
                     const SizedBox(height: 8),
-                    Text(
-                      'วันที่',
-                      style: TextStyle(fontSize: 12, color: Colors.grey[600]),
-                    ),
+                    Text('วันที่', style: TextStyle(fontSize: 12, color: Colors.grey[600])),
                     const SizedBox(height: 4),
-                    Text(
-                      formattedDate,
-                      style: TextStyle(fontSize: 16, color: Colors.blue[800]),
-                    ),
+                    Text(formattedDate, style: TextStyle(fontSize: 16, color: Colors.blue[800])),
                   ],
                 ),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'เบอร์',
-                      style: TextStyle(fontSize: 12, color: Colors.grey[600]),
-                    ),
+                    Text('เบอร์', style: TextStyle(fontSize: 12, color: Colors.grey[600])),
                     const SizedBox(height: 4),
-                    Text(
-                      item.tel,
-                      style: TextStyle(fontSize: 16, color: Colors.blue[800]),
-                    ),
-                    Text(
-                      'เวลา',
-                      style: TextStyle(fontSize: 12, color: Colors.grey[600]),
-                    ),
+                    Text(item.tel, style: TextStyle(fontSize: 16, color: Colors.blue[800])),
+                    Text('เวลา', style: TextStyle(fontSize: 12, color: Colors.grey[600])),
                     const SizedBox(height: 4),
-                    Text(
-                      item.time,
-                      style: TextStyle(fontSize: 16, color: Colors.blue[800]),
-                    ),
+                    Text(item.time, style: TextStyle(fontSize: 16, color: Colors.blue[800])),
                   ],
                 ),
               ],
@@ -195,10 +157,7 @@ class _storageordermapState extends State<storageordermap> {
 
   @override
   Widget build(BuildContext context) {
-    final formattedSelectedDate = DateFormat(
-      'dd MMM yyyy',
-      'en_US',
-    ).format(_selectedDate);
+    final formattedSelectedDate = DateFormat('dd MMM yyyy', 'en_US').format(_selectedDate);
 
     return Scaffold(
       body: Column(
@@ -207,10 +166,7 @@ class _storageordermapState extends State<storageordermap> {
             onTap: () => _selectDate(context),
             child: Container(
               margin: const EdgeInsets.all(16.0),
-              padding: const EdgeInsets.symmetric(
-                horizontal: 16.0,
-                vertical: 12.0,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
               decoration: BoxDecoration(
                 color: Colors.blue[100],
                 borderRadius: BorderRadius.circular(16.0),
@@ -251,9 +207,7 @@ class _storageordermapState extends State<storageordermap> {
                         onTap: () {
                           Navigator.push(
                             context,
-                            MaterialPageRoute(
-                              builder: (context) => ScheduleJamesUi(),
-                            ),
+                            MaterialPageRoute(builder: (context) => ScheduleJamesUi()),
                           );
                         },
                         child: _buildHistoryCard(item),
@@ -278,16 +232,11 @@ class HistoryDetailPage extends StatelessWidget {
     final formattedDate = DateFormat('dd MMMM yyyy', 'en_US').format(item.date);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(item.title),
-        backgroundColor: Colors.blue[100],
-      ),
+      appBar: AppBar(title: Text(item.title), backgroundColor: Colors.blue[100]),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Card(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16.0),
-          ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.0)),
           elevation: 4,
           child: Padding(
             padding: const EdgeInsets.all(24.0),
@@ -297,33 +246,20 @@ class HistoryDetailPage extends StatelessWidget {
               children: [
                 Text(
                   'Type: ${item.type}',
-                  style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 16),
                 const Divider(),
                 const SizedBox(height: 16),
-                _buildDetailRow(
-                  icon: Icons.calendar_today,
-                  label: 'Date',
-                  value: formattedDate,
-                ),
+                _buildDetailRow(icon: Icons.calendar_today, label: 'Date', value: formattedDate),
                 const SizedBox(height: 16),
-                _buildDetailRow(
-                  icon: Icons.access_time,
-                  label: 'Time',
-                  value: item.time,
-                ),
+                _buildDetailRow(icon: Icons.access_time, label: 'Time', value: item.time),
                 const SizedBox(height: 16),
                 _buildDetailRow(
                   icon: Icons.info_outline,
                   label: 'Status',
                   value: item.status,
-                  valueColor: item.status == 'อยู่ในระยะเวลา'
-                      ? Colors.green
-                      : Colors.red,
+                  valueColor: item.status == 'อยู่ในระยะเวลา' ? Colors.green : Colors.red,
                 ),
               ],
             ),
@@ -347,10 +283,7 @@ class HistoryDetailPage extends StatelessWidget {
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              label,
-              style: TextStyle(fontSize: 16, color: Colors.grey[700]),
-            ),
+            Text(label, style: TextStyle(fontSize: 16, color: Colors.grey[700])),
             const SizedBox(height: 4),
             Text(
               value,

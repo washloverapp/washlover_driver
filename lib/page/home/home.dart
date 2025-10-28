@@ -30,6 +30,7 @@ class _HomeState extends ConsumerState<Home> {
       ref.read(apiStatusProvider.notifier).get();
       final isOnline = ref.watch(isOnlineProvider);
       if (isOnline) {
+        ref.read(getLocationProvider.notifier).get();
         ref.read(getAllDestinationProvider.notifier).get();
       }
     });
@@ -38,387 +39,405 @@ class _HomeState extends ConsumerState<Home> {
   @override
   Widget build(BuildContext context) {
     double sizeH = MediaQuery.sizeOf(context).height;
+    final state = ref.watch(apiStatusProvider);
     final isOnline = ref.watch(isOnlineProvider);
     final isOnlineNotifier = ref.watch(isOnlineProvider.notifier);
-    final positionAsyncValue = ref.watch(locationStreamProvider);
+    // final positionAsyncValue = ref.watch(locationStreamProvider);
     final listMarker = ref.watch(listMarkerProvider);
     final distancesAsync = ref.watch(calculatedDistancesProvider);
-    final googleMap = ref.watch(googleMapProvider);
+    // final googleMap = ref.watch(googleMapProvider);
     final polylines = ref.read(polylinesProvider);
     final slideTop = ref.watch(slideTopProvider);
     final controller = ref.read(draggableSheetControllerProvider);
+    final getLocation = ref.watch(getLocationProvider);
     return PopScope(
       canPop: false,
       child: Scaffold(
-        body: Column(
-          children: [
-            AnimatedContainer(
-              duration: Duration(milliseconds: 200),
-              // height: sizeH * .1 ,
-              height: slideTop ? sizeH * .12 : 0,
-              child: SafeArea(
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(
-                        spacing: 10,
+        body: state.when(
+          data: (apiState) {
+            return Column(
+              children: [
+                AnimatedContainer(
+                  duration: Duration(milliseconds: 200),
+                  // height: sizeH * .1 ,
+                  height: slideTop ? sizeH * .12 : 0,
+                  child: SafeArea(
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Image.asset('assets/icons/app_icon.png', height: 40),
-                          Text(
-                            'คุณ ทดสอบ',
+                          Row(
+                            spacing: 10,
+                            children: [
+                              Image.asset('assets/icons/app_icon.png', height: 40),
+                              Text(
+                                'คุณ ทดสอบ',
 
-                            style: Theme.of(context).textTheme.titleMedium!.copyWith(
-                              color: Colors.black54,
-                              fontWeight: FontWeight.bold,
-                            ),
+                                style: Theme.of(context).textTheme.titleMedium!.copyWith(
+                                  color: Colors.black54,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
+                          ),
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            spacing: 5,
+                            children: [
+                              Icon(Icons.circle, color: !isOnline ? Colors.red : Colors.green),
+                              Text(
+                                !isOnline ? "ออฟไลน์" : "ออนไลน์",
+                                style: Theme.of(context).textTheme.titleMedium!.copyWith(
+                                  color: !isOnline ? Colors.red : Colors.green,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        spacing: 5,
-                        children: [
-                          Icon(Icons.circle, color: !isOnline ? Colors.red : Colors.green),
-                          Text(
-                            !isOnline ? "ออฟไลน์" : "ออนไลน์",
-                            style: Theme.of(context).textTheme.titleMedium!.copyWith(
-                              color: !isOnline ? Colors.red : Colors.green,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
+                    ),
                   ),
                 ),
-              ),
-            ),
-            Expanded(
-              child: Stack(
-                children: [
-                  Positioned.fill(
-                    child: !isOnline
-                        ? Container(
-                            color: Colors.grey[100], // ✅ พื้นหลังสีเทา
-                            child: Center(
-                              child: Padding(
-                                padding: const EdgeInsets.all(32.0),
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                                  children: <Widget>[
-                                    Column(
-                                      spacing: 10,
-                                      children: [
-                                        Icon(
-                                          Icons.mobile_off_rounded, // ไอคอนปลั๊ก
-                                          size: 100,
-                                          color: Colors.red,
-                                        ),
-                                        Text(
-                                          'Offline',
-                                          textAlign: TextAlign.center,
-                                          style: Theme.of(context).textTheme.headlineSmall!
-                                              .copyWith(
-                                                color: Colors.grey,
-                                                fontWeight: FontWeight.bold,
-                                                height: 1,
-                                              ),
-                                        ),
-                                      ],
-                                    ),
-
-                                    GestureDetector(
-                                      onTap: () {
-                                        isOnlineNotifier.state = !isOnline;
-                                        if (!isOnline) {
-                                          ref.read(getAllDestinationProvider.notifier).get();
-                                        }
-                                      },
-                                      child: Card(
-                                        color: !isOnline ? Colors.red : Colors.green,
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(12),
-                                        ),
-                                        elevation: 4,
-                                        child: Padding(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 20,
-                                            vertical: 20,
-                                          ),
-                                          child: Row(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              Text(
-                                                !isOnline ? "เปิดออนไลน์" : "ออนไลน์",
-                                                style: Theme.of(context).textTheme.headlineSmall!
-                                                    .copyWith(
-                                                      color: Colors.white,
-                                                      fontWeight: FontWeight.bold,
-                                                      height: 1,
-                                                    ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                    const Text(
-                                      'สถานะของคุณออฟไลน์ "กรุณาเปิดออนไลน์" \'เปิดเมนูเพื่อให้สถานะออนไลน์จึงสามารถเห็นรายการเรียกซักจากลูกค้าได้',
-                                      textAlign: TextAlign.center,
-                                      style: TextStyle(fontSize: 16, color: Colors.grey),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          )
-                        : positionAsyncValue.when(
-                            data: (Position position) {
-                              print('position---home');
-                              print(position);
-
-                              LatLng? userLocation = LatLng(position.latitude, position.longitude);
-
-                              return GoogleMap(
-                                initialCameraPosition: CameraPosition(
-                                  target: userLocation!,
-                                  zoom: 12,
-                                ),
-                                markers: Set<Marker>.of(listMarker),
-                                polylines: polylines.polylines,
-                                onMapCreated: (controller) {
-                                  ref.read(googleMapProvider.notifier).state = controller;
-                                  // _initMarkers();
-                                  print('userLocation');
-                                  print(userLocation);
-
-                                  controller.animateCamera(
-                                    CameraUpdate.newLatLngZoom(userLocation!, 14.0),
-                                  );
-                                },
-                                rotateGesturesEnabled: true,
-
-                                myLocationEnabled: true,
-                                myLocationButtonEnabled: true,
-                                zoomControlsEnabled: false,
-                              );
-                            },
-
-                            loading: () {
-                              return Center(
-                                child: CircularProgressIndicator(
-                                  strokeCap: StrokeCap.round,
-                                  color: xColors.color1,
-                                ),
-                              );
-                            },
-                            error: (error, s) {
-                              return Center(child: Text(error.toString()));
-                            },
-                          ),
-                  ),
-
-                  // if (isOnline)
-                  if (slideTop)
-                    Positioned(
-                      bottom: 10,
-                      left: 0,
-                      right: 0,
-                      child: distancesAsync.when(
-                        data: (list) {
-                          // print('list-----4');
-                          // print(list);
-                          if (list.isNotEmpty) {
-                            return SizedBox(
-                              height: sizeH * .17,
-                              child: PageView.builder(
-                                controller: PageController(viewportFraction: 0.9),
-                                itemCount: list.length,
-
-                                itemBuilder: (_, i) {
-                                  return _buildOrderCard(list[i]);
-                                },
-                              ),
-                            );
-                          } else {
-                            return Container();
-                          }
-                        },
-                        error: (error, stackTrace) {
-                          return Container(child: Text(error.toString()));
-                        },
-                        loading: () {
-                          return Container(child: Text(''));
-                        },
-                      ),
-                    ),
-
-                  if (_acceptedOrders > 0)
-                    Positioned(
-                      top: 40,
-                      left: 30,
-                      child: GestureDetector(
-                        onTap: () {
-                          print("Red button pressed!");
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(builder: (context) => const driverpage()),
-                          );
-                        },
-                        child: Column(
-                          children: [
-                            Stack(
-                              clipBehavior: Clip.none,
-                              children: [
-                                // 🎯 ปุ่มหลัก
-                                Container(
-                                  width: 90,
-                                  height: 90,
-                                  decoration: BoxDecoration(
-                                    color: Colors.orange,
-                                    shape: BoxShape.circle,
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Colors.black.withOpacity(0.3),
-                                        spreadRadius: 2,
-                                        blurRadius: 5,
-                                        offset: const Offset(0, 3),
-                                      ),
-                                    ],
-                                  ),
-                                  child: const Center(
-                                    child: Icon(
-                                      Icons.local_shipping,
-                                      size: 50,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                ),
-
-                                // 🔴 Badge (แสดงเลขจำนวนรับงาน)
-                                Positioned(
-                                  top: -8,
-                                  right: 9,
-                                  child: Container(
-                                    padding: const EdgeInsets.all(6),
-                                    decoration: BoxDecoration(
-                                      color: Colors.red,
-                                      shape: BoxShape.circle,
-                                      border: Border.all(color: Colors.white, width: 0),
-                                    ),
-                                    child: Text(
-                                      '$_acceptedOrders',
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            // 🧾 แสดงรหัสที่รับมา
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(color: Colors.orange),
-                              ),
-                              child: Text(
-                                _orderCodes.trim(), // ตัด \n ด้านท้าย
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  fontSize: 14,
-                                  color: Colors.orange,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-
-                  if (!slideTop)
-                    DraggableScrollableSheet(
-                      controller: controller,
-                      minChildSize: .1,
-                      maxChildSize: .7,
-                      initialChildSize: 0.15,
-
-                      // snapSizes: const [0.25, 0.5, 0.8], // Sheet snaps to these heights
-                      // snap: true,
-                      builder: (BuildContext context, ScrollController scrollController) {
-                        return DecoratedBox(
-                          decoration: const BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.only(
-                              topLeft: Radius.circular(20),
-                              topRight: Radius.circular(20),
-                            ),
-                          ),
-                          child: CustomScrollView(
-                            controller: scrollController,
-                            slivers: [
-                              SliverToBoxAdapter(
-                                child: Padding(
-                                  padding: const EdgeInsets.all(10),
-                                  child: Text(
-                                    'รับงานแล้ว',
-                                    style: Theme.of(context).textTheme.titleMedium!.copyWith(
-                                      color: xColors.color1,
-                                      fontWeight: FontWeight.bold,
-                                      height: 1,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              SliverList.list(
-                                children: [
-                                  Padding(
-                                    padding: const EdgeInsets.all(8.0),
-                                    child: InkWell(
-                                      onTap: () {
-                                        ref.read(slideTopProvider.notifier).state = true;
-                                      },
-                                      child: Container(
-                                        padding: const EdgeInsets.all(15),
-                                        decoration: ShapeDecoration(
-                                          color: xColors.color1,
-                                          shape: StadiumBorder(),
-                                        ),
-                                        child: Row(
-                                          mainAxisAlignment: MainAxisAlignment.center,
+                Expanded(
+                  child: Stack(
+                    children: [
+                      Positioned.fill(
+                        child: !isOnline
+                            ? Container(
+                                color: Colors.grey[100], // ✅ พื้นหลังสีเทา
+                                child: Center(
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(32.0),
+                                    child: Column(
+                                      mainAxisAlignment: MainAxisAlignment.spaceAround,
+                                      children: <Widget>[
+                                        Column(
+                                          spacing: 10,
                                           children: [
+                                            Icon(
+                                              Icons.mobile_off_rounded, // ไอคอนปลั๊ก
+                                              size: 100,
+                                              color: Colors.red,
+                                            ),
                                             Text(
-                                              'กดปิดงาน',
-                                              style: Theme.of(context).textTheme.titleLarge!
+                                              'Offline',
+                                              textAlign: TextAlign.center,
+                                              style: Theme.of(context).textTheme.titleMedium!
                                                   .copyWith(
-                                                    color: Colors.white,
-                                                    fontWeight: FontWeight.normal,
+                                                    color: Colors.grey,
+                                                    fontWeight: FontWeight.bold,
                                                     height: 1,
                                                   ),
                                             ),
                                           ],
                                         ),
+
+                                        GestureDetector(
+                                          onTap: () {
+                                            isOnlineNotifier.state = !isOnline;
+                                            if (!isOnline) {
+                                              ref.read(getLocationProvider.notifier).get();
+                                              ref.read(getAllDestinationProvider.notifier).get();
+                                            }
+                                          },
+                                          child: Card(
+                                            color: !isOnline ? Colors.red : Colors.green,
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius: BorderRadius.circular(12),
+                                            ),
+                                            elevation: 4,
+                                            child: Padding(
+                                              padding: const EdgeInsets.symmetric(
+                                                horizontal: 20,
+                                                vertical: 20,
+                                              ),
+                                              child: Row(
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  Text(
+                                                    !isOnline ? "เปิดออนไลน์" : "ออนไลน์",
+                                                    style: Theme.of(context).textTheme.titleMedium!
+                                                        .copyWith(
+                                                          color: Colors.white,
+                                                          fontWeight: FontWeight.bold,
+                                                          height: 1,
+                                                        ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                        const Text(
+                                          'สถานะของคุณออฟไลน์ "กรุณาเปิดออนไลน์" \'เปิดเมนูเพื่อให้สถานะออนไลน์จึงสามารถเห็นรายการเรียกซักจากลูกค้าได้',
+                                          textAlign: TextAlign.center,
+                                          style: TextStyle(fontSize: 16, color: Colors.grey),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              )
+                            : getLocation.when(
+                                data: (Position position) {
+                                  print('position---home');
+                                  print(position);
+
+                                  LatLng? userLocation = LatLng(
+                                    position.latitude,
+                                    position.longitude,
+                                  );
+
+                                  return GoogleMap(
+                                    initialCameraPosition: CameraPosition(
+                                      target: userLocation!,
+                                      zoom: 12,
+                                    ),
+                                    markers: Set<Marker>.of(listMarker),
+                                    polylines: polylines.polylines,
+                                    onMapCreated: (controller) {
+                                      ref.read(googleMapProvider.notifier).state = controller;
+                                      // _initMarkers();
+                                      print('userLocation');
+                                      print(userLocation);
+
+                                      controller.animateCamera(
+                                        CameraUpdate.newLatLngZoom(userLocation!, 14.0),
+                                      );
+                                    },
+                                    rotateGesturesEnabled: true,
+
+                                    myLocationEnabled: true,
+                                    myLocationButtonEnabled: true,
+                                    zoomControlsEnabled: false,
+                                  );
+                                },
+
+                                loading: () {
+                                  return Center(
+                                    child: CircularProgressIndicator(
+                                      strokeCap: StrokeCap.round,
+                                      color: xColors.color1,
+                                    ),
+                                  );
+                                },
+                                error: (error, s) {
+                                  return Center(child: Text(error.toString()));
+                                },
+                              ),
+                      ),
+
+                      // if (isOnline)
+                      if (slideTop)
+                        Positioned(
+                          bottom: 10,
+                          left: 0,
+                          right: 0,
+                          child: distancesAsync.when(
+                            data: (list) {
+                              // print('list-----4');
+                              // print(list);
+                              if (list.isNotEmpty) {
+                                return SizedBox(
+                                  height: sizeH * .17,
+                                  child: PageView.builder(
+                                    controller: PageController(viewportFraction: 0.9),
+                                    itemCount: list.length,
+
+                                    itemBuilder: (_, i) {
+                                      return _buildOrderCard(list[i]);
+                                    },
+                                  ),
+                                );
+                              } else {
+                                return Container();
+                              }
+                            },
+                            error: (error, stackTrace) {
+                              return Container(child: Text(error.toString()));
+                            },
+                            loading: () {
+                              return Container(child: Text(''));
+                            },
+                          ),
+                        ),
+
+                      if (_acceptedOrders > 0)
+                        Positioned(
+                          top: 40,
+                          left: 30,
+                          child: GestureDetector(
+                            onTap: () {
+                              print("Red button pressed!");
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(builder: (context) => const driverpage()),
+                              );
+                            },
+                            child: Column(
+                              children: [
+                                Stack(
+                                  clipBehavior: Clip.none,
+                                  children: [
+                                    // 🎯 ปุ่มหลัก
+                                    Container(
+                                      width: 90,
+                                      height: 90,
+                                      decoration: BoxDecoration(
+                                        color: Colors.orange,
+                                        shape: BoxShape.circle,
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: Colors.black.withOpacity(0.3),
+                                            spreadRadius: 2,
+                                            blurRadius: 5,
+                                            offset: const Offset(0, 3),
+                                          ),
+                                        ],
+                                      ),
+                                      child: const Center(
+                                        child: Icon(
+                                          Icons.local_shipping,
+                                          size: 50,
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                    ),
+
+                                    // 🔴 Badge (แสดงเลขจำนวนรับงาน)
+                                    Positioned(
+                                      top: -8,
+                                      right: 9,
+                                      child: Container(
+                                        padding: const EdgeInsets.all(6),
+                                        decoration: BoxDecoration(
+                                          color: Colors.red,
+                                          shape: BoxShape.circle,
+                                          border: Border.all(color: Colors.white, width: 0),
+                                        ),
+                                        child: Text(
+                                          '$_acceptedOrders',
+                                          style: const TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                // 🧾 แสดงรหัสที่รับมา
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(color: Colors.orange),
+                                  ),
+                                  child: Text(
+                                    _orderCodes.trim(), // ตัด \n ด้านท้าย
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(
+                                      fontSize: 14,
+                                      color: Colors.orange,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+
+                      if (!slideTop)
+                        DraggableScrollableSheet(
+                          controller: controller,
+                          minChildSize: .1,
+                          maxChildSize: .7,
+                          initialChildSize: 0.15,
+
+                          // snapSizes: const [0.25, 0.5, 0.8], // Sheet snaps to these heights
+                          // snap: true,
+                          builder: (BuildContext context, ScrollController scrollController) {
+                            return DecoratedBox(
+                              decoration: const BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.only(
+                                  topLeft: Radius.circular(20),
+                                  topRight: Radius.circular(20),
+                                ),
+                              ),
+                              child: CustomScrollView(
+                                controller: scrollController,
+                                slivers: [
+                                  SliverToBoxAdapter(
+                                    child: Padding(
+                                      padding: const EdgeInsets.all(10),
+                                      child: Text(
+                                        'รับงานแล้ว',
+                                        style: Theme.of(context).textTheme.titleMedium!.copyWith(
+                                          color: xColors.color1,
+                                          fontWeight: FontWeight.bold,
+                                          height: 1,
+                                        ),
                                       ),
                                     ),
                                   ),
+                                  SliverList.list(
+                                    children: [
+                                      Padding(
+                                        padding: const EdgeInsets.all(8.0),
+                                        child: InkWell(
+                                          onTap: () {
+                                            ref.read(slideTopProvider.notifier).state = true;
+                                          },
+                                          child: Container(
+                                            padding: const EdgeInsets.all(15),
+                                            decoration: ShapeDecoration(
+                                              color: xColors.color1,
+                                              shape: StadiumBorder(),
+                                            ),
+                                            child: Row(
+                                              mainAxisAlignment: MainAxisAlignment.center,
+                                              children: [
+                                                Text(
+                                                  'กดปิดงาน',
+                                                  style: Theme.of(context).textTheme.titleLarge!
+                                                      .copyWith(
+                                                        color: Colors.white,
+                                                        fontWeight: FontWeight.normal,
+                                                        height: 1,
+                                                      ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ],
                               ),
-                            ],
-                          ),
-                        );
-                      },
-                    ),
-                ],
-              ),
-            ),
-          ],
+                            );
+                          },
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            );
+          },
+          error: (error, s) {
+            return Center(child: Text(error.toString()));
+          },
+          loading: () {
+            return Center(
+              child: CircularProgressIndicator(strokeCap: StrokeCap.round, color: xColors.color1),
+            );
+          },
         ),
       ),
     );

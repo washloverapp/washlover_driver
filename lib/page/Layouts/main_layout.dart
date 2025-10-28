@@ -39,7 +39,7 @@ class _MainLayoutState extends ConsumerState<MainLayout> {
     //   context.go('/MapMenu');
     // }
     else if (index == 2) {
-      context.go('/StorageOrderMap');
+      context.go('/History');
     } else if (index == 3) {
       context.go('/Account');
     }

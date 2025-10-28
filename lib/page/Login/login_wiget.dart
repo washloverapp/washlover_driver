@@ -23,7 +23,6 @@ class _LoginState extends ConsumerState<Login> {
       ref.read(apiStatusProvider.notifier).get();
       final localStorage = ref.watch(localStorageServiceProvider);
       await localStorage.initialize();
-
       // ref.read(listProductTypeProvider.notifier).get();
       // ref.read(listLevelSweetProvider.notifier).get();
       // ref.read(listPlatformProvider.notifier).get();
@@ -117,28 +116,19 @@ class _LoginState extends ConsumerState<Login> {
                           children: [
                             MaterialButton(
                               highlightColor: Colors.transparent,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 42.0,
-                                vertical: 10.0,
-                              ),
+                              padding: const EdgeInsets.symmetric(horizontal: 42.0, vertical: 10.0),
                               onPressed: () async {},
                               child: Row(
                                 spacing: 10,
                                 children: [
-                                  Icon(
-                                    Icons.account_circle,
-                                    color: Colors.black54,
-                                  ),
+                                  Icon(Icons.account_circle, color: Colors.black54),
                                   Text(
                                     'สมัครสมาชิก (ทั่วไป)',
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .titleLarge!
-                                        .copyWith(
-                                          color: Colors.black54,
-                                          fontWeight: FontWeight.bold,
-                                          height: 1,
-                                        ),
+                                    style: Theme.of(context).textTheme.titleMedium!.copyWith(
+                                      color: Colors.black54,
+                                      fontWeight: FontWeight.bold,
+                                      height: 1,
+                                    ),
                                   ),
                                 ],
                               ),
@@ -159,28 +149,19 @@ class _LoginState extends ConsumerState<Login> {
                           children: [
                             MaterialButton(
                               highlightColor: Colors.transparent,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10.0,
-                                vertical: 10.0,
-                              ),
+                              padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 10.0),
                               onPressed: () async {},
                               child: Row(
                                 spacing: 10,
                                 children: [
-                                  Icon(
-                                    Icons.delivery_dining,
-                                    color: xColors.color1,
-                                  ),
+                                  Icon(Icons.delivery_dining, color: xColors.color1),
                                   Text(
                                     'สมัครสมาชิก (คนขับรถ)',
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .titleLarge!
-                                        .copyWith(
-                                          color: xColors.color1,
-                                          fontWeight: FontWeight.bold,
-                                          height: 1,
-                                        ),
+                                    style: Theme.of(context).textTheme.titleMedium!.copyWith(
+                                      color: xColors.color1,
+                                      fontWeight: FontWeight.bold,
+                                      height: 1,
+                                    ),
                                   ),
                                 ],
                               ),
@@ -295,9 +276,7 @@ class _LoginState extends ConsumerState<Login> {
                     color: currentPageIndex != _pageController.initialPage
                         ? Colors.transparent
                         : xColors.color1,
-                    borderRadius: BorderRadius.horizontal(
-                      left: Radius.circular(25),
-                    ),
+                    borderRadius: BorderRadius.horizontal(left: Radius.circular(25)),
                   ),
 
                   child: Column(
@@ -305,16 +284,13 @@ class _LoginState extends ConsumerState<Login> {
                     children: [
                       Text(
                         'เข้าสู่ระบบ',
-                        style: Theme.of(context).textTheme.headlineSmall!
-                            .copyWith(
-                              color:
-                                  currentPageIndex ==
-                                      _pageController.initialPage
-                                  ? Colors.white
-                                  : xColors.color1,
-                              fontWeight: FontWeight.bold,
-                              height: 1,
-                            ),
+                        style: Theme.of(context).textTheme.headlineSmall!.copyWith(
+                          color: currentPageIndex == _pageController.initialPage
+                              ? Colors.white
+                              : xColors.color1,
+                          fontWeight: FontWeight.bold,
+                          height: 1,
+                        ),
                       ),
                     ],
                   ),
@@ -335,25 +311,20 @@ class _LoginState extends ConsumerState<Login> {
                     color: currentPageIndex == _pageController.initialPage
                         ? Colors.transparent
                         : xColors.color1,
-                    borderRadius: BorderRadius.horizontal(
-                      right: Radius.circular(25),
-                    ),
+                    borderRadius: BorderRadius.horizontal(right: Radius.circular(25)),
                   ),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
                         'สมัครสมาชิก',
-                        style: Theme.of(context).textTheme.headlineSmall!
-                            .copyWith(
-                              color:
-                                  currentPageIndex !=
-                                      _pageController.initialPage
-                                  ? Colors.white
-                                  : xColors.color1,
-                              fontWeight: FontWeight.bold,
-                              height: 1,
-                            ),
+                        style: Theme.of(context).textTheme.headlineSmall!.copyWith(
+                          color: currentPageIndex != _pageController.initialPage
+                              ? Colors.white
+                              : xColors.color1,
+                          fontWeight: FontWeight.bold,
+                          height: 1,
+                        ),
                       ),
                     ],
                   ),

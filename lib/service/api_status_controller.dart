@@ -13,10 +13,10 @@ class ApiStatusNotifier extends StateNotifier<AsyncValue<bool>> {
     state = AsyncValue.loading();
     state = await AsyncValue.guard(() async {
       var url = await ref.read(apiStatus).getEndpoint();
-      print('apiStatus');
-      print(url);
+      // print('apiStatus');
+      // print(url);
       apiUrl = url;
-      print(apiUrl);
+      // print(apiUrl);
       bool res = await ref.read(apiStatus).get();
       return res;
     });
@@ -45,18 +45,15 @@ class StatusApi {
   StatusApi({required this.ref});
   Future<bool> get() async {
     try {
-      print('StatusApi----x');
-      print(apiUrl);
-
       final dio = Dio();
 
       final resApi = await dio.get(
         apiUrl,
-        options: Options(
-          validateStatus: (status) {
-            return status != null;
-          },
-        ),
+        // options: Options(
+        //   validateStatus: (status) {
+        //     return true;
+        //   },
+        // ),
       );
       print('resApi----x');
       // print(resApi);
@@ -76,7 +73,7 @@ class StatusApi {
   Future<String> getEndpoint() async {
     try {
       print('getEndpoint');
-      print(apiUrlEndpoint);
+      // print(apiUrlEndpoint);
       final dio = Dio();
       final resApi = await dio.get(
         apiUrlEndpoint,
@@ -88,7 +85,7 @@ class StatusApi {
         // ),
       );
       // print('resApi----x');
-      print(resApi.data);
+      // print(resApi.data);
       // print(resApi.statusCode);
       if (resApi.statusCode == 200) {
         return resApi.data['endpoint'];

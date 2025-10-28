@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:washlover_driver/page_route/controller.dart';
 import 'package:washlover_driver/theme/custom_themes.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
@@ -37,7 +36,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     double sizeH = MediaQuery.sizeOf(context).height;
-    final getUserData = ref.watch(getUserDataProvider);
+    // final getUserData = ref.watch(getUserDataProvider);
     return Scaffold(
       body: Center(
         child: Stack(
@@ -73,10 +72,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                 ),
                 Container(
                   padding: EdgeInsets.all(10),
-                  decoration: ShapeDecoration(
-                    color: Colors.white,
-                    shape: CircleBorder(),
-                  ),
+                  decoration: ShapeDecoration(color: Colors.white, shape: CircleBorder()),
                   child: image1,
                 ),
 
@@ -88,18 +84,18 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                 //   height: sizeH *.05,
                 //   width: sizeH *.05,
                 // ),
-                if (!getUserData.isLoading)
-                  SizedBox(height: sizeH * .05, width: sizeH * .05),
-                if (getUserData.isLoading)
-                  SizedBox(
-                    height: sizeH * .05,
-                    width: sizeH * .05,
-                    child: CircularProgressIndicator(
-                      strokeCap: StrokeCap.round,
-                      color: xColors.color1,
-                      strokeWidth: 5,
-                    ),
-                  ),
+                // if (!getUserData.isLoading)
+                //   SizedBox(height: sizeH * .05, width: sizeH * .05),
+                // if (getUserData.isLoading)
+                //   SizedBox(
+                //     height: sizeH * .05,
+                //     width: sizeH * .05,
+                //     child: CircularProgressIndicator(
+                //       strokeCap: StrokeCap.round,
+                //       color: xColors.color1,
+                //       strokeWidth: 5,
+                //     ),
+                //   ),
               ],
             ),
           ],
@@ -136,24 +132,14 @@ class SplashPainter extends CustomPainter {
     final controlPoint1 = Offset(size.width * 0.25, size.height * 0.70);
     // End Point 1: where the first curve segment finishes
     final endPoint1 = Offset(size.width * 0.5, size.height * 0.80);
-    path.quadraticBezierTo(
-      controlPoint1.dx,
-      controlPoint1.dy,
-      endPoint1.dx,
-      endPoint1.dy,
-    );
+    path.quadraticBezierTo(controlPoint1.dx, controlPoint1.dy, endPoint1.dx, endPoint1.dy);
 
     // --- Second Wave Section ---
     // Control Point 2: controls the second curve's shape
     final controlPoint2 = Offset(size.width * 0.75, size.height * 0.90);
     // End Point 2: finishes the entire curve
     final endPoint2 = Offset(size.width, size.height * 0.85);
-    path.quadraticBezierTo(
-      controlPoint2.dx,
-      controlPoint2.dy,
-      endPoint2.dx,
-      endPoint2.dy,
-    );
+    path.quadraticBezierTo(controlPoint2.dx, controlPoint2.dy, endPoint2.dx, endPoint2.dy);
 
     // 3. Complete the Path (Close the shape to the bottom-right corner)
     path.lineTo(size.width, size.height);

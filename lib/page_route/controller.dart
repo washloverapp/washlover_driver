@@ -1,11 +1,9 @@
 // 1. Define the Authentication Notifier
 import 'dart:convert';
 
-import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:washlover_driver/service/apiUrl.dart';
 import 'package:washlover_driver/service/api_status_controller.dart';
 import 'package:washlover_driver/service/local_storage.dart';
 
@@ -52,7 +50,7 @@ class GetUserDataNotifier extends StateNotifier<AsyncValue<Map<String, dynamic>>
           // }
           print('00');
           print(userData);
-          await ref.read(apiStatusProvider.notifier).get();
+          ref.read(apiStatusProvider.notifier).get();
           ref.read(loadDataProvider.notifier).getLoadData();
           return userData;
         } else {
@@ -83,27 +81,30 @@ class GetUserDataNotifier extends StateNotifier<AsyncValue<Map<String, dynamic>>
         print(data);
         if (data != null) {
           userData = json.decode(data);
-          Map<String, dynamic> header = {
-            'Content-Type': 'application/json',
-            'Authorization': 'Bearer ${userData['token']}',
-          };
-          final dio = Dio();
-          String path = '${apiUrl}/auth/logout';
-          print(path);
-
-          print(header);
-          final resApi = await dio.post(
-            path,
-            options: Options(headers: header, validateStatus: (_) => true),
-          );
-          print(resApi.data);
-          print(resApi.statusCode);
-          if (resApi.statusCode == 200) {
-            final prefs = await SharedPreferences.getInstance();
-            await prefs.remove(_userKey);
-
-            userData = Map<String, dynamic>();
-          }
+          // Map<String, dynamic> header = {
+          //   'Content-Type': 'application/json',
+          //   'Authorization': 'Bearer ${userData['token']}',
+          // };
+          // final dio = Dio();
+          // String path = '${apiUrl}/auth/logout';
+          // print(path);
+          //
+          // print(header);
+          // final resApi = await dio.post(
+          //   path,
+          //   options: Options(headers: header, validateStatus: (_) => true),
+          // );
+          // print(resApi.data);
+          // print(resApi.statusCode);
+          // if (resApi.statusCode == 200) {
+          //   final prefs = await SharedPreferences.getInstance();
+          //   await prefs.remove(_userKey);
+          //
+          //   userData = Map<String, dynamic>();
+          // }
+          final prefs = await SharedPreferences.getInstance();
+          await prefs.remove(_userKey);
+          userData = Map<String, dynamic>();
         }
         return userData;
         // Set unauthenticated state
