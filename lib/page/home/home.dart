@@ -1,8 +1,10 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:intl/intl.dart';
 import 'package:washlover_driver/page/Layouts/controller.dart';
 import 'package:washlover_driver/page/home/alert_comfirm.dart';
 import 'package:washlover_driver/page/home/driverpage.dart';
@@ -85,11 +87,11 @@ class _HomeState extends ConsumerState<Home> {
                             mainAxisSize: MainAxisSize.min,
                             spacing: 5,
                             children: [
-                              Icon(Icons.circle, color: !isOnline ? Colors.red : Colors.green),
+                              Icon(Icons.circle, color: !isOnline ? xColors.color2 : xColors.suc),
                               Text(
                                 !isOnline ? "ออฟไลน์" : "ออนไลน์",
                                 style: Theme.of(context).textTheme.titleMedium!.copyWith(
-                                  color: !isOnline ? Colors.red : Colors.green,
+                                  color: !isOnline ? xColors.color2 : xColors.suc,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
@@ -106,7 +108,7 @@ class _HomeState extends ConsumerState<Home> {
                       Positioned.fill(
                         child: !isOnline
                             ? Container(
-                                color: Colors.grey[100], // ✅ พื้นหลังสีเทา
+                                // color: Colors.grey[100], // ✅ พื้นหลังสีเทา
                                 child: Center(
                                   child: Padding(
                                     padding: const EdgeInsets.all(32.0),
@@ -119,7 +121,7 @@ class _HomeState extends ConsumerState<Home> {
                                             Icon(
                                               Icons.mobile_off_rounded, // ไอคอนปลั๊ก
                                               size: 100,
-                                              color: Colors.red,
+                                              color: xColors.color2,
                                             ),
                                             Text(
                                               'Offline',
@@ -143,7 +145,7 @@ class _HomeState extends ConsumerState<Home> {
                                             }
                                           },
                                           child: Card(
-                                            color: !isOnline ? Colors.red : Colors.green,
+                                            color: xColors.color2,
                                             shape: RoundedRectangleBorder(
                                               borderRadius: BorderRadius.circular(12),
                                             ),
@@ -232,9 +234,10 @@ class _HomeState extends ConsumerState<Home> {
                       // if (isOnline)
                       if (slideTop)
                         Positioned(
-                          bottom: 10,
+                          bottom: 0,
                           left: 0,
                           right: 0,
+
                           child: distancesAsync.when(
                             data: (list) {
                               // print('list-----4');
@@ -445,277 +448,277 @@ class _HomeState extends ConsumerState<Home> {
 
   Widget _buildOrderCard(Map<String, dynamic> jobDetail) {
     double sizeH = MediaQuery.sizeOf(context).height;
-    final distanceKm = (jobDetail['distanceInMeters'] / 1000).toStringAsFixed(2);
+    final distanceKm = (jobDetail['distanceInMeters'] / 1000);
     final setPolyLine = ref.watch(setPolyLineProvider);
-    return Card(
-      elevation: 6,
-      color: Colors.white,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      margin: const EdgeInsets.symmetric(horizontal: 5),
-      child: Padding(
-        padding: const EdgeInsets.all(10),
-        child: Column(
-          children: [
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  // horizontal: 10,
-                  // vertical: 10,
-                ),
-                child: Row(
-                  spacing: 10,
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      mainAxisSize: MainAxisSize.min, // ให้ขนาดพอดีกับเนื้อหา
-                      children: [
-                        Container(
-                          // padding: EdgeInsets.all(10),
-                          height: sizeH * .07,
-                          width: sizeH * .07,
-                          alignment: Alignment.center,
-                          decoration: const BoxDecoration(
-                            color: Colors.blue,
-                            shape: BoxShape.circle,
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 5),
+      child: Card(
+        color: xColors.bg,
+        elevation: 10,
+        shadowColor: CupertinoColors.systemGrey6,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        margin: const EdgeInsets.symmetric(horizontal: 5),
+        child: Padding(
+          padding: const EdgeInsets.all(5),
+          child: Column(
+            children: [
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    // horizontal: 10,
+                    // vertical: 10,
+                  ),
+                  child: Row(
+                    // spacing: 10,
+                    children: [
+                      Stack(
+                        alignment: Alignment.topCenter,
+                        children: [
+                          Icon(
+                            FontAwesomeIcons.locationPin,
+                            color: xColors.color1,
+                            size: sizeH * .065,
                           ),
-                          child: Text(
-                            jobDetail['id'].toString(),
-                            style: Theme.of(context).textTheme.headlineLarge!.copyWith(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                              height: 1,
+                          Container(
+                            padding: EdgeInsets.only(top: 10),
+                            child: Text(
+                              jobDetail['id'].toString(),
+                              style: Theme.of(context).textTheme.titleLarge!.copyWith(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                           ),
-                        ),
-
-                        // _buildProfileAndStats(order['status']),
-                      ],
-                    ),
-
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
+                        ],
+                      ),
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.all(5),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
-                                'รหัส : ',
-                                style: Theme.of(context).textTheme.titleMedium!.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                  height: 1,
-                                ),
-                              ),
-                              Expanded(
-                                child: SingleChildScrollView(
-                                  scrollDirection: Axis.horizontal,
-                                  child: Text(
-                                    jobDetail['device_id'].toString() ?? '',
-                                    style: Theme.of(context).textTheme.titleMedium!.copyWith(
+                              Row(
+                                children: [
+                                  Text(
+                                    'รหัส : ',
+                                    style: Theme.of(context).textTheme.titleSmall!.copyWith(
                                       fontWeight: FontWeight.bold,
                                       height: 1,
                                     ),
                                   ),
-                                ),
+                                  Expanded(
+                                    child: SingleChildScrollView(
+                                      scrollDirection: Axis.horizontal,
+                                      child: Text(
+                                        jobDetail['device_id'].toString() ?? '',
+                                        style: Theme.of(context).textTheme.titleSmall!.copyWith(
+                                          fontWeight: FontWeight.bold,
+                                          height: 1,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ],
-                          ),
-                          Row(
-                            children: [
-                              Text(
-                                'ระยะทาง ${distanceKm} km.',
-                                style: Theme.of(
-                                  context,
-                                ).textTheme.titleMedium!.copyWith(fontWeight: FontWeight.normal),
+                              Row(
+                                children: [
+                                  Text(
+                                    'ระยะทาง ${NumberFormat('#,##0.00').format(distanceKm)} กม.',
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.titleSmall!.copyWith(fontWeight: FontWeight.normal),
+                                  ),
+                                ],
                               ),
-                            ],
-                          ),
-                          Row(
-                            children: [
-                              Icon(Icons.timelapse, color: Colors.amber, size: 20),
-                              Text(
-                                jobDetail['set_at'] ?? '',
-                                style: Theme.of(context).textTheme.titleMedium!.copyWith(
-                                  fontWeight: FontWeight.normal,
-                                  height: 1,
-                                ),
-                              ),
-                            ],
-                          ),
-
-                          Row(
-                            spacing: 0,
-                            children: [
-                              Icon(Icons.location_on, color: xColors.color1, size: 18),
-
-                              Expanded(
-                                child: SingleChildScrollView(
-                                  scrollDirection: Axis.horizontal,
-                                  child: Text(
-                                    "${jobDetail['latitude']}, ${jobDetail['longitude']}",
-                                    style: Theme.of(context).textTheme.titleMedium!.copyWith(
+                              Row(
+                                children: [
+                                  Icon(Icons.timelapse, color: Colors.amber, size: 20),
+                                  Text(
+                                    jobDetail['set_at'] ?? '',
+                                    style: Theme.of(context).textTheme.titleSmall!.copyWith(
                                       fontWeight: FontWeight.normal,
                                       height: 1,
                                     ),
                                   ),
-                                ),
+                                ],
+                              ),
+                              Row(
+                                spacing: 0,
+                                children: [
+                                  Icon(Icons.location_on, color: xColors.color1, size: 18),
+
+                                  Expanded(
+                                    child: SingleChildScrollView(
+                                      scrollDirection: Axis.horizontal,
+                                      child: Text(
+                                        "${jobDetail['latitude']}, ${jobDetail['longitude']}",
+                                        style: Theme.of(context).textTheme.titleSmall!.copyWith(
+                                          fontWeight: FontWeight.normal,
+                                          height: 1,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ],
                           ),
-                        ],
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-            ),
-            Row(
-              children: [
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    child: setPolyLine.isLoading
-                        ? SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: Center(
-                              child: AspectRatio(
-                                aspectRatio: 1,
-                                child: CircularProgressIndicator(
-                                  valueColor: AlwaysStoppedAnimation<Color>(xColors.color1),
-                                  strokeWidth: 3,
+              Row(
+                spacing: 5,
+                children: [
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 0),
+                      child: setPolyLine.isLoading
+                          ? SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: Center(
+                                child: AspectRatio(
+                                  aspectRatio: 1,
+                                  child: CircularProgressIndicator(
+                                    valueColor: AlwaysStoppedAnimation<Color>(xColors.color1),
+                                    strokeWidth: 3,
+                                  ),
+                                ),
+                              ),
+                            )
+                          : TextButton.icon(
+                              onPressed: setPolyLine.isLoading
+                                  ? null
+                                  : () {
+                                      ref.read(destinationProvider.notifier).state = jobDetail;
+                                      var destination = ref.watch(destinationProvider);
+                                      print('destination-----x2');
+                                      print(destination);
+                                      if (destination.isNotEmpty) {
+                                        ref.read(setPolyLineProvider.notifier).getData();
+                                      }
+                                    },
+                              icon: const Icon(Icons.pin_drop, color: Colors.orangeAccent),
+                              label: Text(
+                                'ระยะทาง',
+                                style: Theme.of(context).textTheme.titleMedium!.copyWith(
+                                  color: xColors.color3,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              style: TextButton.styleFrom(
+                                backgroundColor: Colors.grey[100],
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(20),
+                                  side: BorderSide(color: Colors.orangeAccent),
                                 ),
                               ),
                             ),
-                          )
-                        : TextButton.icon(
-                            onPressed: setPolyLine.isLoading
-                                ? null
-                                : () {
-                                    ref.read(destinationProvider.notifier).state = jobDetail;
-                                    var destination = ref.watch(destinationProvider);
-                                    print('destination-----x2');
-                                    print(destination);
-                                    if (destination.isNotEmpty) {
-                                      ref.read(setPolyLineProvider.notifier).getData();
-                                    }
-                                  },
-                            icon: const Icon(Icons.pin_drop, color: Colors.orangeAccent),
-                            label: Text(
-                              'ระยะทาง',
-                              style: Theme.of(context).textTheme.titleMedium!.copyWith(
-                                color: xColors.color3,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            style: TextButton.styleFrom(
-                              backgroundColor: Colors.grey[100],
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(20),
-                                side: BorderSide(color: Colors.orangeAccent),
-                              ),
-                            ),
-                          ),
+                    ),
                   ),
-                ),
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    child: jobDetail['status'] == 4 || jobDetail['status'] == 2
-                        ? TextButton.icon(
-                            onPressed: () {},
-                            icon: const Icon(Icons.check, color: Colors.white),
-                            label: Text(
-                              jobDetail['status'] == 2 ? 'รับงานแล้ว' : 'ส่งแล้ว',
-                              style: Theme.of(context).textTheme.titleMedium!.copyWith(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            style: TextButton.styleFrom(
-                              backgroundColor: jobDetail['status'] == 2
-                                  ? xColors.color4
-                                  : xColors.color2,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                            ),
-                          )
-                        : ref.watch(acceptJobController).isLoading
-                        ? SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: Center(
-                              child: AspectRatio(
-                                aspectRatio: 1,
-                                child: CircularProgressIndicator.adaptive(
-                                  valueColor: AlwaysStoppedAnimation<Color>(xColors.color1),
-                                  strokeWidth: 3,
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 0),
+                      child: jobDetail['status'] == 4 || jobDetail['status'] == 2
+                          ? TextButton.icon(
+                              onPressed: () {},
+                              icon: const Icon(Icons.check, color: Colors.white),
+                              label: Text(
+                                jobDetail['status'] == 2 ? 'รับงานแล้ว' : 'ส่งแล้ว',
+                                style: Theme.of(context).textTheme.titleMedium!.copyWith(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
                                 ),
                               ),
-                            ),
-                          )
-                        : TextButton.icon(
-                            onPressed: ref.watch(acceptJobController).isLoading
-                                ? null
-                                : () async {
-                                    ref.read(jobDetailProvider.notifier).state = jobDetail;
-                                    Navigator.push(
-                                      context,
-                                      CupertinoModalPopupRoute(
-                                        barrierColor: Colors.black54.withOpacity(.5),
-                                        builder: (context) {
-                                          return AlertComfirm(1);
-                                        },
-                                      ),
-                                    ).then((value) async {
-                                      bool save = await ref
-                                          .read(acceptJobController.notifier)
-                                          .updateLocation();
-                                      print('updateLocation--------------x');
-                                      // print(save);
-                                      if (save) {
+                              style: TextButton.styleFrom(
+                                backgroundColor: jobDetail['status'] == 2
+                                    ? xColors.color4
+                                    : xColors.color2,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                              ),
+                            )
+                          : ref.watch(acceptJobController).isLoading
+                          ? SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: Center(
+                                child: AspectRatio(
+                                  aspectRatio: 1,
+                                  child: CircularProgressIndicator.adaptive(
+                                    valueColor: AlwaysStoppedAnimation<Color>(xColors.color1),
+                                    strokeWidth: 3,
+                                  ),
+                                ),
+                              ),
+                            )
+                          : TextButton.icon(
+                              onPressed: ref.watch(acceptJobController).isLoading
+                                  ? null
+                                  : () async {
+                                      ref.read(jobDetailProvider.notifier).state = jobDetail;
+                                      Navigator.push(
+                                        context,
+                                        CupertinoModalPopupRoute(
+                                          barrierColor: Colors.black54.withOpacity(.5),
+                                          builder: (context) {
+                                            return AlertComfirm(1);
+                                          },
+                                        ),
+                                      ).then((value) async {
                                         bool save = await ref
                                             .read(acceptJobController.notifier)
-                                            .AcceptJob(jobDetail['device_id']);
-                                        print('AcceptJob--------------x');
+                                            .updateLocation();
+                                        print('updateLocation--------------x');
                                         // print(save);
                                         if (save) {
-                                          ref.read(getAllDestinationProvider.notifier).get();
-                                          ref.read(slideTopProvider.notifier).state = false;
+                                          bool save = await ref
+                                              .read(acceptJobController.notifier)
+                                              .AcceptJob(jobDetail['device_id']);
+                                          print('AcceptJob--------------x');
+                                          // print(save);
+                                          if (save) {
+                                            ref.read(getAllDestinationProvider.notifier).get();
+                                            ref.read(slideTopProvider.notifier).state = false;
+                                          }
                                         }
-                                      }
-                                    });
-                                    // print('📦 รับงาน id: ${order['id']}');
-                                    // print('${order}');
-                                    // var succ = await ref
-                                    //     .read(acceptJobController.notifier)
-                                    //     .AcceptJob(order['device_id']);
+                                      });
+                                      // print('📦 รับงาน id: ${order['id']}');
+                                      // print('${order}');
+                                      // var succ = await ref
+                                      //     .read(acceptJobController.notifier)
+                                      //     .AcceptJob(order['device_id']);
 
-                                    // setState(() {
-                                    //   _orderCodes += '#WASH${order['id'].toString().padLeft(8, '0')}\n';
-                                    //   _acceptedOrders++;
-                                    // });
-                                  },
-                            icon: const Icon(Icons.work_outline, color: Colors.white),
-                            label: Text(
-                              'รับงาน',
-                              style: Theme.of(context).textTheme.titleMedium!.copyWith(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
+                                      // setState(() {
+                                      //   _orderCodes += '#WASH${order['id'].toString().padLeft(8, '0')}\n';
+                                      //   _acceptedOrders++;
+                                      // });
+                                    },
+                              icon: const Icon(Icons.work_outline, color: Colors.white),
+                              label: Text(
+                                'รับงาน',
+                                style: Theme.of(context).textTheme.titleMedium!.copyWith(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              style: TextButton.styleFrom(
+                                backgroundColor: Colors.green,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
                               ),
                             ),
-                            style: TextButton.styleFrom(
-                              backgroundColor: Colors.green,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                            ),
-                          ),
+                    ),
                   ),
-                ),
-              ],
-            ),
-          ],
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

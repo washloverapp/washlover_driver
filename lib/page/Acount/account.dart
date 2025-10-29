@@ -5,7 +5,6 @@ import 'package:washlover_driver/page/Acount/comment.dart';
 import 'package:washlover_driver/page/Acount/controller.dart';
 import 'package:washlover_driver/page/home/ffff.dart';
 import 'package:washlover_driver/page_route/controller.dart';
-import 'package:washlover_driver/service/api_status_controller.dart';
 import 'package:washlover_driver/theme/custom_themes.dart';
 
 class account extends ConsumerStatefulWidget {
@@ -21,7 +20,7 @@ class _accountState extends ConsumerState<account> {
     super.initState();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(apiStatusProvider.notifier).get();
+      // ref.read(apiStatusProvider.notifier).get();
       ref.read(getProfileProvider.notifier).get();
     });
   }
@@ -30,19 +29,8 @@ class _accountState extends ConsumerState<account> {
   Widget build(BuildContext context) {
     final getProfile = ref.watch(getProfileProvider);
     return Scaffold(
-      backgroundColor: Colors.white,
       body: Stack(
         children: [
-          // Background gradient
-          Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [xColors.color1, Colors.orange.shade50],
-              ),
-            ),
-          ),
           getProfile.when(
             data: (profile) {
               return Positioned.fill(
@@ -50,20 +38,20 @@ class _accountState extends ConsumerState<account> {
                   child: SingleChildScrollView(
                     child: Column(
                       children: [
-                        const SizedBox(height: 50),
+                        // const SizedBox(height: 50),
                         // Profile section
                         Center(
                           child: Column(
                             children: [
                               Container(
-                                width: 150,
-                                height: 150,
+                                width: 100,
+                                height: 100,
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
-                                  border: Border.all(
-                                    color: Colors.white.withOpacity(0.8),
-                                    width: 5,
-                                  ),
+                                  // border: Border.all(
+                                  //   color: Colors.white.withOpacity(0.8),
+                                  //   width: 5,
+                                  // ),
                                   boxShadow: [
                                     BoxShadow(
                                       color: Colors.black.withOpacity(0.1),
@@ -72,14 +60,7 @@ class _accountState extends ConsumerState<account> {
                                     ),
                                   ],
                                 ),
-                                child: ClipOval(
-                                  child: Image.network(
-                                    'https://i.pravatar.cc/300?img=4',
-                                    fit: BoxFit.cover,
-                                    width: 150,
-                                    height: 150,
-                                  ),
-                                ),
+                                child: ClipOval(child: Icon(Icons.account_circle, size: 100)),
                               ),
                               SizedBox(height: 16),
                               Text(

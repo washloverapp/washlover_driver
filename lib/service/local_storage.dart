@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -157,13 +156,13 @@ class LocalStorageService extends ChangeNotifier {
     _applicationVersion = packageInfo.version;
     print('packageInfo');
     print(_applicationVersion);
-    final msgService = FirebaseMessaging.instance;
-    await msgService.requestPermission(provisional: true);
-    var token = await msgService.getToken();
-    print('token');
-    print(token);
-    saveTokenMobile(token!);
-    getTokenMobile();
+    // final msgService = FirebaseMessaging.instance;
+    // await msgService.requestPermission(provisional: true);
+    // var token = await msgService.getToken();
+    // print('token');
+    // print(token);
+    // saveTokenMobile(token!);
+    // getTokenMobile();
   }
 
   //svaeTokenMobile

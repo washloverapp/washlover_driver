@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:washlover_driver/service/apiUrl.dart';
@@ -61,3 +62,13 @@ final checkLoginController =
     StateNotifierProvider<CheckLoginNotifier, AsyncValue<Map<String, dynamic>>>(
       (ref) => CheckLoginNotifier(),
     );
+
+final phoneControllerProvider = StateProvider<TextEditingController>(
+  (ref) => TextEditingController(),
+);
+final passControllerProvider = StateProvider<TextEditingController>(
+  (ref) => TextEditingController(),
+);
+final nameControllerProvider = StateProvider<TextEditingController>(
+  (ref) => TextEditingController(),
+);

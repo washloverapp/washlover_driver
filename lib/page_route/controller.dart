@@ -17,7 +17,7 @@ class GetUserDataNotifier extends StateNotifier<AsyncValue<Map<String, dynamic>>
   Future<Map<String, dynamic>> getData() async {
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(() async {
-      // await Future.delayed(const Duration(seconds: 2));
+      await Future.delayed(const Duration(seconds: 2));
       try {
         print('GetUserDataNotifier');
         final prefs = await SharedPreferences.getInstance();

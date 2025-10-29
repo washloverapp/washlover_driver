@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:washlover_driver/theme/custom_themes.dart';
@@ -20,9 +21,9 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
       height: 200,
       width: 200,
       fit: BoxFit.contain,
+
       // cacheHeight: 100,
       // cacheWidth: 100,
-      gaplessPlayback: true,
     );
   }
 
@@ -43,16 +44,16 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
           // alignment: Alignment.center,
           fit: StackFit.expand,
           children: [
-            Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: AlignmentGeometry.topCenter,
-                  end: AlignmentGeometry.bottomCenter,
-                  colors: [xColors.color1, Colors.white],
-                  stops: [0.2, 0.9],
-                ),
-              ),
-            ),
+            // Container(
+            //   decoration: BoxDecoration(
+            //     gradient: LinearGradient(
+            //       begin: AlignmentGeometry.topCenter,
+            //       end: AlignmentGeometry.bottomCenter,
+            //       colors: [xColors.color1, Colors.white],
+            //       stops: [0.2, 0.9],
+            //     ),
+            //   ),
+            // ),
             // CustomPaint(
             //   size: Size.infinite,
             //   painter: SplashPainter(
@@ -66,14 +67,20 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                 Text(
                   'ยินดีตอนรับ',
                   style: Theme.of(context).textTheme.headlineLarge!.copyWith(
-                    color: Colors.white,
+                    color: xColors.color1,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                Container(
-                  padding: EdgeInsets.all(10),
-                  decoration: ShapeDecoration(color: Colors.white, shape: CircleBorder()),
-                  child: image1,
+                Material(
+                  color: CupertinoColors.systemGrey6,
+                  elevation: 10,
+                  shadowColor: CupertinoColors.systemGrey6,
+                  shape: CircleBorder(),
+                  child: Container(
+                    padding: EdgeInsets.all(10),
+                    // decoration: ShapeDecoration(color: Colors.white, shape: CircleBorder()),
+                    child: image1,
+                  ),
                 ),
 
                 // Text(

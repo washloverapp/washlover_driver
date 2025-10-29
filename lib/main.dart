@@ -39,7 +39,10 @@ void main() async {
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
   FirebaseMessaging.onMessage.listen(_firebaseMessagingBackgroundHandler);
-
+  await FirebaseMessaging.instance.requestPermission(provisional: true);
+  var token = await FirebaseMessaging.instance.getToken();
+  print('token');
+  print(token);
   runApp(ProviderScope(child: const MyApp()));
 }
 

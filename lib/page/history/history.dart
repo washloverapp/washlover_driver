@@ -66,11 +66,11 @@ class _HistoryState extends ConsumerState<History> {
                         mainAxisSize: MainAxisSize.min,
                         spacing: 5,
                         children: [
-                          Icon(Icons.circle, color: !isOnline ? Colors.red : Colors.green),
+                          Icon(Icons.circle, color: !isOnline ? xColors.color2 : xColors.suc),
                           Text(
                             !isOnline ? "ออฟไลน์" : "ออนไลน์",
                             style: Theme.of(context).textTheme.titleMedium!.copyWith(
-                              color: !isOnline ? Colors.red : Colors.green,
+                              color: !isOnline ? xColors.color2 : xColors.suc,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -100,6 +100,7 @@ class _HistoryState extends ConsumerState<History> {
                                       child: Row(
                                         children: [
                                           Stack(
+                                            alignment: Alignment.topCenter,
                                             children: [
                                               Icon(
                                                 FontAwesomeIcons.locationPin,
@@ -107,6 +108,7 @@ class _HistoryState extends ConsumerState<History> {
                                                 size: sizeH * .055,
                                               ),
                                               Container(
+                                                padding: EdgeInsets.only(top: 5),
                                                 child: Text(
                                                   listHistory[i]['id'].toString(),
                                                   style: Theme.of(context).textTheme.titleLarge!
@@ -115,10 +117,8 @@ class _HistoryState extends ConsumerState<History> {
                                                         fontWeight: FontWeight.bold,
                                                       ),
                                                 ),
-                                                padding: EdgeInsets.only(top: 5),
                                               ),
                                             ],
-                                            alignment: Alignment.topCenter,
                                           ),
                                           Expanded(
                                             child: Column(

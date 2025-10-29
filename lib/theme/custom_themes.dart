@@ -1,7 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import 'package:google_fonts/google_fonts.dart';
 import 'package:washlover_driver/service/api_status_controller.dart';
 
@@ -10,9 +9,11 @@ class xColors {
 
   static MaterialColor color1 = generateColor(Color.fromRGBO(51, 150, 211, 1));
   static MaterialColor color2 = generateColor(Color.fromRGBO(254, 154, 131, 1));
-  static const Color color3 = Color.fromRGBO(255,191,120, 1);
-  static  MaterialColor color4 = generateColor(Colors.teal);
-  static  MaterialColor color5 = generateColor(Colors.brown);
+  static const Color color3 = Color.fromRGBO(255, 191, 120, 1);
+  static MaterialColor color4 = generateColor(Colors.teal);
+  static MaterialColor color5 = generateColor(Colors.brown);
+  static MaterialColor bg = generateColor(Color.fromRGBO(238, 246, 255, 1));
+  static MaterialColor suc = generateColor(Color.fromRGBO(0, 204, 163, 1));
 
   static MaterialColor generateColor(Color color) {
     return MaterialColor(color.value, {
@@ -29,6 +30,7 @@ class xColors {
     });
   }
 }
+
 class CustomThemes {
   static final ThemeLight = ThemeData(
     brightness: Brightness.light,
@@ -38,19 +40,21 @@ class CustomThemes {
     colorScheme: ColorScheme.light(primary: xColors.color1),
 
     // applyThemeToAll: true,
-    scaffoldBackgroundColor: CupertinoColors.white,
+    scaffoldBackgroundColor: xColors.bg,
     cardColor: xColors.color3,
     primaryColorLight: xColors.color1,
     fontFamily: GoogleFonts.kanit().fontFamily,
     textTheme: GoogleFonts.kanitTextTheme(ThemeData.light().textTheme),
-    textSelectionTheme: TextSelectionThemeData(cursorColor: xColors.color1, selectionColor: xColors.color3, selectionHandleColor: xColors.color1,),
+    textSelectionTheme: TextSelectionThemeData(
+      cursorColor: xColors.color1,
+      selectionColor: xColors.color3,
+      selectionHandleColor: xColors.color1,
+    ),
     appBarTheme: AppBarTheme(
       scrolledUnderElevation: 0,
       backgroundColor: CupertinoColors.white,
       // color: mainColor
     ),
-
-
 
     datePickerTheme: DatePickerThemeData(
       confirmButtonStyle: ButtonStyle(
@@ -64,7 +68,12 @@ class CustomThemes {
         }),
       ),
     ),
-    snackBarTheme: SnackBarThemeData(contentTextStyle: TextStyle(fontFamily: GoogleFonts.kanit().fontFamily, fontWeight: FontWeight.w500)),
+    snackBarTheme: SnackBarThemeData(
+      contentTextStyle: TextStyle(
+        fontFamily: GoogleFonts.kanit().fontFamily,
+        fontWeight: FontWeight.w500,
+      ),
+    ),
     textButtonTheme: TextButtonThemeData(
       style: ButtonStyle(
         foregroundColor: WidgetStateProperty.resolveWith<Color>((Set<WidgetState> states) {
@@ -72,7 +81,6 @@ class CustomThemes {
         }),
       ),
     ),
-
 
     bottomSheetTheme: BottomSheetThemeData(backgroundColor: CupertinoColors.white),
     switchTheme: SwitchThemeData(
@@ -106,7 +114,9 @@ class CustomThemes {
       height: 50,
       indicatorColor: xColors.color3,
       surfaceTintColor: Colors.transparent,
-      labelTextStyle: WidgetStateProperty.all(TextStyle(color: xColors.color1, fontFamily: 'Prompt', fontWeight: FontWeight.w500)),
+      labelTextStyle: WidgetStateProperty.all(
+        TextStyle(color: xColors.color1, fontFamily: 'Prompt', fontWeight: FontWeight.w500),
+      ),
       // overlayColor: WidgetStateProperty.all(
       //   materialcolor.shade200,
       // ),
@@ -114,8 +124,8 @@ class CustomThemes {
         return IconThemeData(applyTextScaling: true, color: xColors.color1, size: 24);
       }),
       indicatorShape: null,
-
-    ), tabBarTheme: TabBarThemeData(indicatorColor: xColors.color1),
+    ),
+    tabBarTheme: TabBarThemeData(indicatorColor: xColors.color1),
 
     // timePickerTheme: TimePickerThemeData(
     //   dayPeriodTextStyle: textStyle,
@@ -146,18 +156,28 @@ class CustomThemes {
     textTheme: GoogleFonts.kanitTextTheme(ThemeData.light().textTheme),
     cardColor: xColors.color3,
     primaryColorLight: xColors.color1,
-    textSelectionTheme: TextSelectionThemeData(cursorColor: xColors.color1, selectionColor: xColors.color1, selectionHandleColor: xColors.color1),
+    textSelectionTheme: TextSelectionThemeData(
+      cursorColor: xColors.color1,
+      selectionColor: xColors.color1,
+      selectionHandleColor: xColors.color1,
+    ),
     appBarTheme: AppBarTheme(
       scrolledUnderElevation: 0,
       backgroundColor: CupertinoColors.darkBackgroundGray,
       // color: mainColor
     ),
-    bottomSheetTheme: BottomSheetThemeData(backgroundColor: CupertinoColors.darkBackgroundGray), tabBarTheme: TabBarThemeData(indicatorColor: xColors.color1),
-    snackBarTheme: SnackBarThemeData(contentTextStyle: TextStyle(fontFamily: GoogleFonts.kanit().fontFamily, fontWeight: FontWeight.w500)),
+    bottomSheetTheme: BottomSheetThemeData(backgroundColor: CupertinoColors.darkBackgroundGray),
+    tabBarTheme: TabBarThemeData(indicatorColor: xColors.color1),
+    snackBarTheme: SnackBarThemeData(
+      contentTextStyle: TextStyle(
+        fontFamily: GoogleFonts.kanit().fontFamily,
+        fontWeight: FontWeight.w500,
+      ),
+    ),
   );
 }
-Widget restart_api(WidgetRef ref,BuildContext context) {
 
+Widget restart_api(WidgetRef ref, BuildContext context) {
   return Scaffold(
     body: Center(
       child: Container(
@@ -171,11 +191,7 @@ Widget restart_api(WidgetRef ref,BuildContext context) {
           mainAxisSize: MainAxisSize.min,
           spacing: 10,
           children: [
-            Icon(
-              Icons.desktop_access_disabled_rounded,
-              color: xColors.color2,
-              size: 50,
-            ),
+            Icon(Icons.desktop_access_disabled_rounded, color: xColors.color2, size: 50),
 
             Text(
               'เกิดปัญหาในการเชื่อมต่อ!',
@@ -184,43 +200,40 @@ Widget restart_api(WidgetRef ref,BuildContext context) {
             Text(
               'กำลังแก้ไขระบบให้กลับมาใช้งานได้อีกครั้ง',
               style: Theme.of(context).textTheme.titleMedium!.copyWith(),
-            ),Text(
-              'กรุณารอสักครู่...',
-              style: Theme.of(context).textTheme.titleMedium!.copyWith(),
             ),
-            ref.watch(ReStartApiStatus).isLoading ? Padding(
-              padding: EdgeInsets.all(10),
-              child: CircularProgressIndicator(
-                  strokeCap: StrokeCap.round, color: xColors.color1),
-            ) :
-            Material(
-              color: xColors.color1,
+            Text('กรุณารอสักครู่...', style: Theme.of(context).textTheme.titleMedium!.copyWith()),
+            ref.watch(ReStartApiStatus).isLoading
+                ? Padding(
+                    padding: EdgeInsets.all(10),
+                    child: CircularProgressIndicator(
+                      strokeCap: StrokeCap.round,
+                      color: xColors.color1,
+                    ),
+                  )
+                : Material(
+                    color: xColors.color1,
 
-              shape: CircleBorder(),
-              child: InkWell(
-                splashColor: CupertinoColors.systemGrey4,
+                    shape: CircleBorder(),
+                    child: InkWell(
+                      splashColor: CupertinoColors.systemGrey4,
 
-
-                onTap: () async {
-                  // ref.read(dataApiStatus.notifier).state = true;
-                  // ref.read(dataApiStatus.notifier).state = await ref.read(apiStatus).get(context);
-                  ref.read(ReStartApiStatus.notifier).getApi(500,ref, context);
-                },
-                child: Container(
-                  padding: EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-
+                      onTap: () async {
+                        // ref.read(dataApiStatus.notifier).state = true;
+                        // ref.read(dataApiStatus.notifier).state = await ref.read(apiStatus).get(context);
+                        ref.read(ReStartApiStatus.notifier).getApi(500, ref, context);
+                      },
+                      child: Container(
+                        padding: EdgeInsets.all(10),
+                        decoration: BoxDecoration(shape: BoxShape.circle),
+                        child: Icon(
+                          Icons.refresh_rounded,
+                          color: Colors.white,
+                          size: 30,
+                          // color: Colors.redAccent,
+                        ),
+                      ),
+                    ),
                   ),
-                  child: Icon(
-                    Icons.refresh_rounded,
-                    color: Colors.white,
-                    size: 30,
-                    // color: Colors.redAccent,
-                  ),
-                ),
-              ),
-            ),
           ],
         ),
       ),
