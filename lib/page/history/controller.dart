@@ -8,6 +8,7 @@ import 'package:washlover_driver/service/local_storage.dart';
 class GetHistory extends StateNotifier<AsyncValue<List<dynamic>>> {
   GetHistory(this.ref) : super(AsyncValue.loading());
   final Ref ref;
+
   void get() async {
     print('GetHistory');
 
@@ -38,7 +39,40 @@ class GetHistory extends StateNotifier<AsyncValue<List<dynamic>>> {
 
           if (resApi.statusCode == 200) {
             List<dynamic> listData = resApi.data;
+            for (int i = 0; i < listData.length; i++) {
+              var jobs_status = listData[i]['status'];
+              var jobs_msg = 'Loading...';
+              var btn_jobs = 'btn-outline-secondary';
+              var btn_disable = 'disabled';
+              var jobs_titles = 'งานใหม่';
 
+              if (jobs_status == 1) {
+                jobs_titles = 'มีงานใหม่';
+                jobs_msg = 'รับงาน';
+                btn_jobs = ' btn-success';
+                btn_disable = '';
+              }
+              if (jobs_status == 2) {
+                jobs_titles = 'ดำเนินการ';
+                jobs_msg = 'รับงานแล้ว';
+                btn_jobs = ' btn-info';
+                btn_disable = '';
+              }
+              if (jobs_status == 3) {
+                jobs_titles = 'ไกล้เสร็จแล้ว';
+                jobs_msg = 'กำลังส่ง';
+                btn_jobs = ' btn-warning';
+                btn_disable = '';
+              }
+              if (jobs_status == 4) {
+                jobs_titles = 'ส่งแล้ว';
+                jobs_msg = 'เสร็จแล้ว';
+                btn_jobs = ' btn-danger';
+                btn_disable = 'disabled';
+              }
+              listData[i]['jobs_titles'] = jobs_titles;
+              listData[i]['jobs_msg'] = jobs_msg;
+            }
             return listData;
           } else {
             throw Exception('Failed to load locations from API');

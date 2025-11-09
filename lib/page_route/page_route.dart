@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:washlover_driver/page/Acount/account.dart';
 import 'package:washlover_driver/page/Layouts/main_layout.dart';
 import 'package:washlover_driver/page/Login/login_wiget.dart';
+import 'package:washlover_driver/page/chat/chat_screen.dart';
 import 'package:washlover_driver/page/history/history.dart';
 import 'package:washlover_driver/page/home/home.dart';
 import 'package:washlover_driver/page/home/orderhome.dart';
@@ -71,7 +72,28 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         },
         routes: [],
       ),
+      GoRoute(
+        path: '/Chat',
 
+        pageBuilder: (context, state) {
+          // return NoTransitionPage(child: Chat());
+          return CustomTransitionPage(
+            key: state.pageKey,
+            child: ChatScreen(),
+            transitionsBuilder: (context, animation, secondaryAnimation, child) {
+              // สร้าง Scale Transition
+              return SlideTransition(
+                position: Tween<Offset>(
+                  begin: Offset(0.0, 1.0), // End at center
+                  end: Offset.zero, // Start from right
+                ).animate(animation),
+                child: child,
+              );
+            },
+          );
+        },
+        routes: [],
+      ),
       // GoRoute(
       //   path: '/InputOtp',
       //

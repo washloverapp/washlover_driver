@@ -60,7 +60,13 @@ class _accountState extends ConsumerState<account> {
                                     ),
                                   ],
                                 ),
-                                child: ClipOval(child: Icon(Icons.account_circle, size: 100)),
+                                child: ClipOval(
+                                  child: Icon(
+                                    Icons.account_circle,
+                                    size: 100,
+                                    color: xColors.color1,
+                                  ),
+                                ),
                               ),
                               SizedBox(height: 16),
                               Text(
@@ -162,10 +168,10 @@ class _accountState extends ConsumerState<account> {
                                 iconColor: Colors.blue.shade300,
                                 onTap: () {
                                   print('รีวิวถูกแตะ!');
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(builder: (context) => const comment()),
-                                  );
+                                  // Navigator.push(
+                                  //   context,
+                                  //   MaterialPageRoute(builder: (context) => const comment()),
+                                  // );
                                 },
                               ),
                               MenuItem(
@@ -173,10 +179,10 @@ class _accountState extends ConsumerState<account> {
                                 label: profile['last_active'] ?? '',
                                 iconColor: xColors.color2,
                                 onTap: () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(builder: (context) => DoctorListPage()),
-                                  );
+                                  // Navigator.push(
+                                  //   context,
+                                  //   MaterialPageRoute(builder: (context) => DoctorListPage()),
+                                  // );
                                 },
                               ),
                               MenuItem(
@@ -187,10 +193,10 @@ class _accountState extends ConsumerState<account> {
                                     profile['last_longitude'].toString(),
                                 iconColor: xColors.color1,
                                 onTap: () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(builder: (context) => DoctorListPage()),
-                                  );
+                                  // Navigator.push(
+                                  //   context,
+                                  //   MaterialPageRoute(builder: (context) => DoctorListPage()),
+                                  // );
                                 },
                               ),
                             ],
@@ -357,11 +363,11 @@ class MenuItem extends StatelessWidget {
             Expanded(
               child: Text(label, style: const TextStyle(fontSize: 16, color: Colors.black87)),
             ),
-            const Icon(
-              Icons.arrow_forward_ios,
-              size: 16,
-              color: Color.fromARGB(109, 158, 158, 158),
-            ),
+            // const Icon(
+            //   Icons.arrow_forward_ios,
+            //   size: 16,
+            //   color: Color.fromARGB(109, 158, 158, 158),
+            // ),
           ],
         ),
       ),

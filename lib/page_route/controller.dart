@@ -1,9 +1,12 @@
 // 1. Define the Authentication Notifier
 import 'dart:convert';
 
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:washlover_driver/page/home/controller.dart';
+import 'package:washlover_driver/service/apiUrl.dart';
 import 'package:washlover_driver/service/api_status_controller.dart';
 import 'package:washlover_driver/service/local_storage.dart';
 
@@ -12,8 +15,10 @@ class GetUserDataNotifier extends StateNotifier<AsyncValue<Map<String, dynamic>>
     // 2. Autologin check on initialization
     getData();
   }
+
   final Ref ref;
   static const _userKey = 'UserData';
+
   Future<Map<String, dynamic>> getData() async {
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(() async {
@@ -26,28 +31,26 @@ class GetUserDataNotifier extends StateNotifier<AsyncValue<Map<String, dynamic>>
 
         if (data != null) {
           Map<String, dynamic> userData = json.decode(data);
-          // print(userData['token']);
-          // final dio = Dio();
-          // String path = '${apiUrl}/health/token';
-          // print(path);
-          // final resApi = await dio.get(
-          //   path,
-          //   options: Options(
-          //     headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer ${userData['token']}'},
-          //     validateStatus: (status) {
-          //       return true;
-          //     },
-          //   ),
-          // );
-          // print(resApi);
-          //
-          // Map<String, dynamic> res = resApi.data;
-          // if (res['daysRemaining'] == 0) {
-          //   return Map<String, dynamic>();
-          // } else {
-          //   ref.read(loadDataProvider.notifier).getLoadData();
-          //   return json.decode(data);
-          // }
+          Map<String, dynamic> header = {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ${userData['token']}',
+          };
+          final dio = Dio();
+          String path = '${apiUrl}/api/member/profile';
+          print(path);
+          final resApi = await dio.get(
+            path,
+            options: Options(headers: header, validateStatus: (_) => true),
+          );
+
+          print(resApi);
+          print(resApi.statusCode);
+          if (resApi.statusCode != 200) {
+            return Map<String, dynamic>();
+          } else {
+            ref.read(loadDataProvider.notifier).getLoadData();
+            return json.decode(data);
+          }
           print('00');
           print(userData);
           ref.read(apiStatusProvider.notifier).get();
@@ -140,6 +143,7 @@ class LoadDataNotifier extends StateNotifier<AsyncValue<void>> {
     state = await AsyncValue.guard(() async {
       try {
         await ref.read(localStorageServiceProvider.notifier).getUserData();
+
         // ref.read(menuSelectedIndex.notifier).changeIndex(0);
         // ref.read(listAscTypeProvider.notifier).get();
         // ref.read(listItemProvider.notifier).get(id: 1);

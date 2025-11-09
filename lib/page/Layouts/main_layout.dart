@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -6,6 +7,7 @@ import 'package:washlover_driver/theme/custom_themes.dart';
 
 class MainLayout extends ConsumerStatefulWidget {
   final Widget child;
+
   MainLayout({super.key, required this.child});
 
   @override
@@ -68,16 +70,18 @@ class _MainLayoutState extends ConsumerState<MainLayout> {
         bottomNavigationBar: AnimatedContainer(
           duration: Duration(milliseconds: 200),
           // height: sizeH * .1 ,
-          height: slideTop ? sizeH * .1 : 0,
+          height: slideTop ? sizeH * .11 : 0,
           decoration: const BoxDecoration(
-            boxShadow: [
-              BoxShadow(
-                color: Color.fromARGB(39, 180, 180, 180),
-                spreadRadius: 1,
-                blurRadius: 5,
-                offset: Offset(0, -2),
-              ),
-            ],
+            // color: Colors.red,
+            // borderRadius: BorderRadius.vertical(top: Radius.circular(25)),
+            // boxShadow: [
+            //   BoxShadow(
+            //     color: CupertinoColors.systemGrey5,
+            //     spreadRadius: 1,
+            //     blurRadius: 5,
+            //     offset: Offset(0, -2),
+            //   ),
+            // ],
           ),
 
           child: BottomNavigationBar(
@@ -87,9 +91,9 @@ class _MainLayoutState extends ConsumerState<MainLayout> {
             unselectedItemColor: Colors.grey,
             backgroundColor: xColors.bg,
             type: BottomNavigationBarType.fixed,
-            elevation: 0,
+            // elevation: 10,
             iconSize: sizeH * .03,
-            selectedIconTheme: IconThemeData(size: sizeH * .035),
+            selectedIconTheme: IconThemeData(size: sizeH * .03),
             unselectedFontSize: sizeH * .014,
             selectedFontSize: sizeH * .016,
 

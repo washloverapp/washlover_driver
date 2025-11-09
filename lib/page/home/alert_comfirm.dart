@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:washlover_driver/page/home/controller.dart';
 import 'package:washlover_driver/theme/custom_themes.dart';
 
@@ -68,9 +69,9 @@ class _ProductCartState extends ConsumerState<AlertComfirm> {
     //   // print(totalMoney);
     // }
     final jobDetail = ref.watch(jobDetailProvider);
-    final distanceKm = (jobDetail['distanceInMeters'] / 1000).toStringAsFixed(2);
+
     return Material(
-      color: Colors.white,
+      color: xColors.bg,
       borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
       child: SizedBox(
         // height: ((sizeH * .1) + 300),
@@ -79,7 +80,7 @@ class _ProductCartState extends ConsumerState<AlertComfirm> {
           builder: (BuildContext context, BoxConstraints constraints) {
             return Container(
               decoration: BoxDecoration(
-                color: Colors.white,
+                // color: Colors.white,
                 // gradient: LinearGradient(
                 //   begin: Alignment.topLeft,
                 //   end: Alignment.bottomRight,
@@ -177,7 +178,7 @@ class _ProductCartState extends ConsumerState<AlertComfirm> {
                                           ),
 
                                           Text(
-                                            'ระยะทาง ${distanceKm} km.',
+                                            'ระยะทาง ${NumberFormat('#,##0.00').format(jobDetail['distanceInMeters'] ?? 0)} กม.',
                                             style: Theme.of(context).textTheme.titleMedium!
                                                 .copyWith(fontWeight: FontWeight.normal),
                                           ),

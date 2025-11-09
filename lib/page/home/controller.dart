@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:ui' as ui;
 
 import 'package:dio/dio.dart';
@@ -5,8 +6,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
+import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:washlover_driver/service/apiUrl.dart';
 import 'package:washlover_driver/service/local_storage.dart';
 import 'package:washlover_driver/theme/custom_themes.dart';
@@ -19,137 +22,264 @@ final listMarkerProvider = StateProvider<List<Marker>>((ref) => []);
 // final polylinesProvider = StateProvider<Set<Polyline>>((ref) => {});
 final googleMapProvider = StateProvider<GoogleMapController?>((ref) => null);
 final destinationProvider = StateProvider<Map<String, dynamic>>((ref) => <String, dynamic>{});
+final destinationIndexProvider = StateProvider<int>((ref) => 0);
 final jobDetailProvider = StateProvider<Map<String, dynamic>>((ref) => <String, dynamic>{});
+final distanceLimitProvider = StateProvider<double>((ref) => 5);
+final listDistanceLimitProvider = StateProvider<List<dynamic>>((ref) {
+  return [
+    {'id': 1, 'value': 5},
+    {'id': 2, 'value': 10},
+  ];
+});
+// final currentPositionProvider = StateProvider<Position?>((ref) => null);
 
-const LocationSettings locationSettings = LocationSettings(
-  accuracy: LocationAccuracy.bestForNavigation,
-  distanceFilter: 10, // Update every 10 meters
-);
+//position
+final locationMessageProvider = StateProvider<String>((ref) => '');
 
-final locationStreamProvider = StreamProvider.autoDispose<Position>((ref) async* {
-  bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
-  if (!serviceEnabled) {
-    throw 'Location services are disabled.';
+class LocationState {
+  final bool isLoading;
+  final String message;
+  final Position? position;
+  final String? address;
+
+  LocationState({
+    this.isLoading = false,
+    this.message = 'กดปุ่มเพื่อค้นหาตำแหน่ง...', // Initial message in Thai
+    this.position,
+    this.address,
+  });
+
+  LocationState copyWith({bool? isLoading, String? message, Position? position, String? address}) {
+    return LocationState(
+      isLoading: isLoading ?? this.isLoading,
+      message: message ?? this.message,
+      position: position ?? this.position,
+      address: address,
+    );
+  }
+}
+
+// --- 2. STATE NOTIFIER (BUSINESS LOGIC) ---
+
+class LocationNotifier extends StateNotifier<LocationState> {
+  LocationNotifier()
+    : super(LocationState(isLoading: true, message: 'กำลังโหลดตำแหน่งอัตโนมัติ...')) {
+    getCurrentLocation(); // Auto-load location on startup
   }
 
-  LocationPermission permission = await Geolocator.checkPermission();
-  if (permission == LocationPermission.denied) {
-    permission = await Geolocator.requestPermission();
-    if (permission == LocationPermission.denied || permission == LocationPermission.deniedForever) {
-      throw 'Location permissions are denied.';
+  /// Helper to construct a readable address from a Placemark.
+  /// Parts should be in the order: Street, Sub-District (SubLocality),
+  /// District (Locality), Province (Administrative Area), Postal Code, Country.
+  String _formatAddress(Placemark p) {
+    // Collect non-empty/non-null parts in desired Thai format order (specifics vary)
+    final parts = [
+      p.street,
+      p.subLocality, // ตำบล / แขวง
+      // p.locality,    // อำเภอ / เขต
+      // p.administrativeArea, // จังหวัด
+      // p.postalCode,
+      // p.country
+    ].where((part) => part != null && part.isNotEmpty).toList();
+
+    // Join parts with comma and space
+    return parts.join(', ');
+  }
+
+  /// Translates coordinates into a human-readable address in the Thai locale.
+  Future<void> _getAddressFromPosition(Position position) async {
+    state = state.copyWith(message: 'กำลังแปลพิกัดเป็นที่อยู่...');
+
+    try {
+      await setLocaleIdentifier('th_TH');
+      // *** CRITICAL STEP: Set the localeIdentifier to 'th_TH' for Thai localization ***
+      List<Placemark> placemarks = await placemarkFromCoordinates(
+        position.latitude,
+        position.longitude,
+        // localeIdentifier: 'th_TH',
+      );
+
+      if (placemarks.isNotEmpty) {
+        Placemark place = placemarks.first;
+        String formattedAddress = _formatAddress(place);
+
+        // Final Success State
+        state = state.copyWith(
+          isLoading: false,
+          message: 'ค้นหาตำแหน่งและที่อยู่สำเร็จแล้ว!',
+          address: formattedAddress,
+        );
+      } else {
+        // Position was found, but geocoding failed
+        state = state.copyWith(
+          isLoading: false,
+          message: 'พบพิกัดแล้ว แต่ไม่สามารถแปลเป็นที่อยู่ได้.',
+          address: 'ไม่พบที่อยู่.',
+        );
+      }
+    } catch (e) {
+      // Error in geocoding step
+      state = state.copyWith(
+        isLoading: false,
+        message: 'เกิดข้อผิดพลาดในการแปลที่อยู่: ${e.toString()}',
+        address: 'Geocoding failed.',
+      );
+      print('Geocoding Error: $e');
     }
   }
 
-  // Use yield* to forward the entire stream from geolocator
-  yield* Geolocator.getPositionStream(locationSettings: locationSettings);
-});
-
-class GetLocationNotifier extends StateNotifier<AsyncValue<Position>> {
-  GetLocationNotifier(this.ref) : super(AsyncValue.loading());
-  final Ref ref;
-  void get() async {
-    print('GetLocationNotifier');
+  /// Main function to handle permissions and fetch location.
+  Future<void> getCurrentLocation() async {
+    // 1. Set Loading State and clear previous data
+    state = state.copyWith(
+      isLoading: true,
+      message: 'กำลังตรวจสอบการอนุญาตตำแหน่ง...',
+      address: null, // Clear old address
+      position: null, // Clear old position
+    );
 
     try {
-      state = const AsyncValue.loading();
-
-      state = await AsyncValue.guard(() async {
-        bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
-        if (!serviceEnabled) {
-          throw 'Location services are disabled.';
-        }
-
-        LocationPermission permission = await Geolocator.checkPermission();
-        if (permission == LocationPermission.denied) {
-          permission = await Geolocator.requestPermission();
-          if (permission == LocationPermission.denied ||
-              permission == LocationPermission.deniedForever) {
-            throw 'Location permissions are denied.';
-          }
-        }
-        Position current = await Geolocator.getCurrentPosition(locationSettings: locationSettings);
-        print(current);
-        return current;
-      });
-    } catch (e) {
-      if (kDebugMode) {
-        print('error -> $e');
+      // 2. Check Service Status
+      bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      if (!serviceEnabled) {
+        state = state.copyWith(
+          isLoading: false,
+          message: 'บริการตำแหน่งถูกปิดใช้งาน โปรดเปิด GPS.',
+        );
+        return;
       }
+
+      // 3. Check and Request Permissions
+      LocationPermission permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+        if (permission == LocationPermission.denied ||
+            permission == LocationPermission.deniedForever) {
+          state = state.copyWith(
+            isLoading: false,
+            message: 'การอนุญาตตำแหน่งถูกปฏิเสธอย่างถาวร ไม่สามารถดำเนินการต่อได้.',
+          );
+          return;
+        }
+      }
+
+      // 4. Fetch Position
+      state = state.copyWith(message: 'กำลังดึงพิกัดที่แม่นยำ...');
+
+      Position position = await Geolocator.getCurrentPosition(
+        desiredAccuracy: LocationAccuracy.high,
+        timeLimit: const Duration(seconds: 15),
+      );
+
+      // 5. Success for Position, update state
+      state = state.copyWith(position: position);
+
+      // 6. Call geocoding function for Thai address
+      await _getAddressFromPosition(position);
+    } catch (e) {
+      // 7. Error State (for initial location fetch)
+      state = state.copyWith(
+        isLoading: false,
+        message: 'เกิดข้อผิดพลาดขณะดึงตำแหน่ง: ${e.toString()}',
+      );
+      print('Location Fetch Error: $e');
     }
   }
 }
 
-final getLocationProvider = StateNotifierProvider<GetLocationNotifier, AsyncValue<Position>>((ref) {
-  return GetLocationNotifier(ref);
-});
+// --- 3. STATE NOTIFIER PROVIDER ---
+
+final locationProvider = StateNotifierProvider<LocationNotifier, LocationState>(
+  (ref) => LocationNotifier(),
+);
 
 class GetAllDestination extends StateNotifier<AsyncValue<List<dynamic>>> {
   GetAllDestination(this.ref) : super(AsyncValue.loading());
   final Ref ref;
+
   void get() async {
     print('GetAllDestination');
 
-    try {
-      state = const AsyncValue.loading();
+    // try {
+    state = const AsyncValue.loading();
 
-      state = await AsyncValue.guard(() async {
-        final localStorage = ref.watch(localStorageServiceProvider);
-        final userData = localStorage.userData;
-        print('userData');
-        print(userData);
-        if (userData.isNotEmpty) {
-          Map<String, dynamic> header = {
-            'Content-Type': 'application/json',
-            'Authorization': 'Bearer ${userData['token']}',
-          };
-          final dio = Dio();
-          String path = '${apiUrl}/api/all_destination';
-          print(path);
-          final resApi = await dio.get(
-            path,
-            options: Options(headers: header, validateStatus: (_) => true),
-          );
-          print('all_destination----x');
-          print(resApi);
-          // print(resApi.data);
-          // print(resApi.statusCode);
+    state = await AsyncValue.guard(() async {
+      final localStorage = ref.watch(localStorageServiceProvider);
+      final userData = localStorage.userData;
+      print('userData');
+      print(userData);
+      if (userData.isNotEmpty) {
+        Map<String, dynamic> header = {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ${userData['token']}',
+        };
+        final dio = Dio();
+        String path = '${apiUrl}/api/all_destination';
+        print(path);
+        final resApi = await dio.get(
+          path,
+          options: Options(headers: header, validateStatus: (_) => true),
+        );
+        // print('all_destination----x');
+        // print(resApi);
+        // print(resApi.data);
+        // print(resApi.statusCode);
 
-          if (resApi.statusCode == 200) {
-            List<dynamic> listData = resApi.data;
-            Set<Marker> markers = <Marker>{};
-            List<Marker> listMarker = [];
-            final getLocation = ref.watch(getLocationProvider);
-            if (getLocation.hasValue) {
-              var icon = await CircleAvatar(
-                backgroundColor: Colors.transparent,
-                backgroundImage: AssetImage('assets/image/driving_pin.png'),
-                radius: 20,
-                // child: Icon(Icons.delivery_dining, color: Colors.white),
-                // child: Icon(Icons.account_circle, color: xColors.color4),
-              ).toBitmapDescriptor();
+        if (resApi.statusCode == 200) {
+          List<dynamic> listData = resApi.data;
+          Set<Marker> markers = <Marker>{};
+          List<Marker> listMarker = [];
+          final distanceLimit = ref.watch(distanceLimitProvider);
+          // print('distanceLimit----x');
+          // print(distanceLimit);
+          final getLocation = ref.watch(locationProvider);
+          // print('getLocation');
+          // print(jsonEncode(getLocation.position));
+          if (getLocation.position != null) {
+            var icon = await CircleAvatar(
+              backgroundColor: Colors.transparent,
+              backgroundImage: AssetImage('assets/image/driving_pin.png'),
+              radius: 20,
+              // child: Icon(Icons.delivery_dining, color: Colors.white),
+              // child: Icon(Icons.account_circle, color: xColors.color4),
+            ).toBitmapDescriptor();
 
-              final Marker newMarker = Marker(
-                markerId: MarkerId('mLocation'),
-                position: LatLng(getLocation.value!.latitude, getLocation.value!.longitude),
-                icon: icon,
-                infoWindow: InfoWindow(
-                  title: 'ตำแหน่งปัจจุบันของคุณ',
-                  snippet: '${getLocation.value!.latitude} , ${getLocation.value!.longitude}',
-                ),
-              );
-              listMarker.add(newMarker);
-            }
-            // print('jsonList');
-            for (int i = 0; i < listData.length; i++) {
-              // final icon = await _createMarkerBitmap(listData[i]['id']);
-              //  markers.add(
-              //    Marker(
-              //      markerId: MarkerId('m${listData[i]['id']}'),
-              //      position: LatLng(listData[i]['latitude'], listData[i]['longitude']),
-              //      // icon: icon,
-              //      infoWindow: InfoWindow(title: listData[i]['device_id'], snippet: listData[i]['set_at']),
-              //    ),
-              //  );
+            final Marker newMarker = Marker(
+              markerId: MarkerId('mLocation'),
+              position: LatLng(getLocation.position!.latitude, getLocation.position!.longitude),
+              icon: icon,
+              infoWindow: InfoWindow(
+                title: 'ตำแหน่งปัจจุบันของคุณ',
+                snippet: '${getLocation.position!.latitude} , ${getLocation.position!.longitude}',
+              ),
+            );
+            listMarker.add(newMarker);
+          }
+          // print('jsonList'); jobDetail['status'] == 4
+          // listData = listData.where((x) => x['status'] != 4).toList();
+
+          for (int i = 0; i < listData.length; i++) {
+            // final icon = await _createMarkerBitmap(listData[i]['id']);
+            //  markers.add(
+            //    Marker(
+            //      markerId: MarkerId('m${listData[i]['id']}'),
+            //      position: LatLng(listData[i]['latitude'], listData[i]['longitude']),
+            //      // icon: icon,
+            //      infoWindow: InfoWindow(title: listData[i]['device_id'], snippet: listData[i]['set_at']),
+            //    ),
+            //  );
+
+            final distance = Geolocator.distanceBetween(
+              getLocation.position!.latitude,
+              getLocation.position!.longitude,
+              listData[i]['latitude'],
+              listData[i]['longitude'],
+            );
+            final distanceKm = (distance / 1000);
+            // print('object-----------z');
+            // print(distanceKm);
+            listData[i]['distanceInMeters'] = distanceKm;
+
+            if (distanceKm <= distanceLimit) {
               var icon = await MarkerWidget(txt: listData[i]['id'].toString()).toBitmapDescriptor();
               final Marker newMarker = Marker(
                 markerId: MarkerId('m${listData[i]['id']}'),
@@ -161,34 +291,82 @@ class GetAllDestination extends StateNotifier<AsyncValue<List<dynamic>>> {
                 ),
               );
               listMarker.add(newMarker);
+              var jobs_status = listData[i]['status'];
+              var jobs_msg = 'Loading...';
+              var btn_jobs = 'btn-outline-secondary';
+              var btn_disable = 'disabled';
+              var jobs_titles = 'งานใหม่';
+
+              if (jobs_status == 1) {
+                jobs_titles = 'มีงานใหม่';
+                jobs_msg = 'รับงาน';
+                btn_jobs = ' btn-success';
+                btn_disable = '';
+              }
+              if (jobs_status == 2) {
+                jobs_titles = 'ดำเนินการ';
+                jobs_msg = 'รับงานแล้ว';
+                btn_jobs = ' btn-info';
+                btn_disable = '';
+              }
+              if (jobs_status == 3) {
+                jobs_titles = 'ไกล้เสร็จแล้ว';
+                jobs_msg = 'กำลังส่ง';
+                btn_jobs = ' btn-warning';
+                btn_disable = '';
+              }
+              if (jobs_status == 4) {
+                jobs_titles = 'ส่งแล้ว';
+                jobs_msg = 'เสร็จแล้ว';
+                btn_jobs = ' btn-danger';
+                btn_disable = 'disabled';
+              }
+              listData[i]['jobs_titles'] = jobs_titles;
+              listData[i]['jobs_msg'] = jobs_msg;
             }
-            // final List<dynamic> results = listData.map((x) async {
-            //
-            //   final icon = await _createMarkerBitmap(x['id']);
-            //
-            //   return  Marker(
-            //     markerId: MarkerId('m${x['id']}'),
-            //     position: LatLng(x['latitude'], x['longitude']),
-            //     icon: icon,
-            //     infoWindow: InfoWindow(title: x['device_id'], snippet: x['set_at']),
-            //   );
-            // }).toList();
-            print('markers-----sd');
-            print(listData);
-            ref.read(listMarkerProvider.notifier).state = listMarker;
-            return listData;
-          } else {
-            throw Exception('Failed to load locations from API');
           }
+          // print('listData');
+          // print(listData);
+          // final List<dynamic> results = listData.map((x) async {
+          //
+          //   final icon = await _createMarkerBitmap(x['id']);
+          //
+          //   return  Marker(
+          //     markerId: MarkerId('m${x['id']}'),
+          //     position: LatLng(x['latitude'], x['longitude']),
+          //     icon: icon,
+          //     infoWindow: InfoWindow(title: x['device_id'], snippet: x['set_at']),
+          //   );
+          // }).toList();
+
+          // print(listData);
+          ref.read(listMarkerProvider.notifier).state = listMarker;
+          print('markers-----sd');
+          // Example of a full .when()
+
+          listData = listData.where((e) => e['distanceInMeters'] <= distanceLimit).toList();
+          if (listData.isNotEmpty) {
+            // var list = await ref.watch(getAllDestinationProvider).value!;
+            //
+
+            ref.read(destinationProvider.notifier).state = listData[0];
+
+            ref.read(setPolyLineProvider.notifier).getData();
+          }
+
+          return listData;
         } else {
-          return [];
+          throw Exception('Failed to load locations from API');
         }
-      });
-    } catch (e) {
-      if (kDebugMode) {
-        print('error -> $e');
+      } else {
+        return [];
       }
-    }
+    });
+    // } catch (e) {
+    //   if (kDebugMode) {
+    //     print('error -> $e');
+    //   }
+    // }e
   }
 }
 
@@ -230,52 +408,59 @@ Future<BitmapDescriptor> _createMarkerBitmap(String text) async {
   return BitmapDescriptor.fromBytes(byteData!.buffer.asUint8List());
 }
 
-final calculatedDistancesProvider = StreamProvider.autoDispose<List<dynamic>>((ref) {
-  // 1. Watch the stream of the user's live position
-  final userPositionAsync = ref.watch(locationStreamProvider);
-
-  // 2. Watch the list of target locations (Future is implicitly handled)
-  final targetsAsync = ref.watch(getAllDestinationProvider);
-
-  if (userPositionAsync.hasValue && targetsAsync.hasValue) {
-    final userPosition = userPositionAsync.value!;
-    final targetLocations = targetsAsync.value!;
-
-    // The "loop" happens here using .map()
-    // print('object-----------d');
-    final List<dynamic> results = targetLocations.map((x) {
-      // print(x['latitude']);
-      final distance = Geolocator.distanceBetween(
-        userPosition.latitude,
-        userPosition.longitude,
-        x['latitude'],
-        x['longitude'],
-      );
-      // print('object-----------z');
-      // print(distance);
-      return {
-        'id': x['id'],
-        'device_id': x['device_id'],
-        'set_at': x['set_at'],
-        'started_at': x['started_at'],
-        'latitude': x['latitude'],
-        'longitude': x['longitude'],
-        'status': x['status'],
-        'distanceInMeters': distance,
-      };
-    }).toList();
-
-    // Since this is a StreamProvider, we *yield* the updated list.
-    // The UI will update every time the userPositionStreamProvider yields a new value.
-    return Stream.value(results);
-  } else if (targetsAsync.isLoading || userPositionAsync.isLoading) {
-    // Return an empty list or a loading placeholder stream
-    return Stream.value([]);
-  }
-
-  // Handle error cases or permission issues
-  return Stream.error('Error fetching data or location.');
-});
+// final calculatedDistancesProvider = StreamProvider.autoDispose<List<dynamic>>((ref) {
+//   // 1. Watch the stream of the user's live position
+//   final userPositionAsync = ref.watch(locationStreamProvider);
+//
+//   // 2. Watch the list of target locations (Future is implicitly handled)
+//   final targetsAsync = ref.watch(getAllDestinationProvider);
+//   final distanceLimit = ref.watch(distanceLimitProvider);
+//   print('distanceLimit----x');
+//   print(distanceLimit);
+//
+//   if (userPositionAsync.hasValue && targetsAsync.hasValue) {
+//     final userPosition = userPositionAsync.value!;
+//     final targetLocations = targetsAsync.value!;
+//     // The "loop" happens here using .map()
+//     // print('object-----------d');
+//     List<dynamic> results = targetLocations.map((x) {
+//       // print(x['latitude']);
+//       final distance = Geolocator.distanceBetween(
+//         userPosition.latitude,
+//         userPosition.longitude,
+//         x['latitude'],
+//         x['longitude'],
+//       );
+//       final distanceKm = (distance / 1000);
+//       print('object-----------z');
+//       print(distanceKm);
+//       return {
+//         'id': x['id'],
+//         'device_id': x['device_id'],
+//         'set_at': x['set_at'],
+//         'started_at': x['started_at'],
+//         'latitude': x['latitude'],
+//         'longitude': x['longitude'],
+//         'status': x['status'],
+//         'distanceInMeters': distanceKm,
+//       };
+//     }).toList();
+//     print('results');
+//     print(results);
+//     results = results.where((e) => e['distanceInMeters'] <= 5).toList();
+//     print('results-----s');
+//     print(results);
+//     // Since this is a StreamProvider, we *yield* the updated list.
+//     // The UI will update every time the userPositionStreamProvider yields a new value.
+//     return Stream.value(results);
+//   } else if (targetsAsync.isLoading || userPositionAsync.isLoading) {
+//     // Return an empty list or a loading placeholder stream
+//     return Stream.value([]);
+//   }
+//
+//   // Handle error cases or permission issues
+//   return Stream.error('Error fetching data or location.');
+// });
 
 class MapNotifier extends StateNotifier<MapState> {
   MapNotifier() : super(MapState(polylines: <Polyline>{}));
@@ -304,18 +489,15 @@ class SetPolyLineNotifier extends Notifier<AsyncValue<void>> {
     state = const AsyncValue.loading();
 
     final result = await AsyncValue.guard(() async {
-      final userPositionAsync = ref.watch(locationStreamProvider);
+      final userPositionAsync = ref.watch(locationProvider);
       var destination = ref.watch(destinationProvider);
       LatLng _destination = LatLng(destination['latitude'], destination['longitude']);
       LatLng _currentLocation = LatLng(
-        userPositionAsync.value!.latitude,
-        userPositionAsync.value!.longitude,
+        userPositionAsync.position!.latitude,
+        userPositionAsync.position!.longitude,
       );
       final points = await getRoutePoints(_currentLocation, _destination);
 
-      print('points----x2');
-      print(points);
-      print('points----x2-z');
       if (points.isNotEmpty) {
         final bounds = _boundsFromLatLngList(points);
 
@@ -333,7 +515,7 @@ class SetPolyLineNotifier extends Notifier<AsyncValue<void>> {
         ref
             .read(googleMapProvider.notifier)
             .state
-            ?.animateCamera(CameraUpdate.newLatLngBounds(bounds, 60));
+            ?.animateCamera(CameraUpdate.newLatLngBounds(bounds, 50));
       }
     });
 
@@ -425,6 +607,7 @@ class MapState {
 
 class MarkerWidget extends ConsumerWidget {
   String txt;
+
   MarkerWidget({this.txt = '', super.key});
 
   @override
@@ -449,6 +632,7 @@ class MarkerWidget extends ConsumerWidget {
 class AcceptJobNotifier extends StateNotifier<AsyncValue<bool>> {
   AcceptJobNotifier(this.ref) : super(AsyncData(false));
   final Ref ref;
+
   Future<bool> AcceptJob(String device_id) async {
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(
@@ -513,12 +697,12 @@ class AcceptJobNotifier extends StateNotifier<AsyncValue<bool>> {
           print(path);
           //
           // print(header);
-          final userPositionAsync = ref.watch(locationStreamProvider);
+          final userPositionAsync = ref.watch(locationProvider);
           var destination = ref.watch(destinationProvider);
 
           LatLng _currentLocation = LatLng(
-            userPositionAsync.value!.latitude,
-            userPositionAsync.value!.longitude,
+            userPositionAsync.position!.latitude,
+            userPositionAsync.position!.longitude,
           );
           final resApi = await dio.post(
             path,
@@ -555,6 +739,63 @@ final acceptJobController = StateNotifierProvider<AcceptJobNotifier, AsyncValue<
   (ref) => AcceptJobNotifier(ref),
 );
 
+class MapLauncherNotifier extends Notifier<void> {
+  @override
+  void build() {
+    // No state to manage here, so the build method is simple.
+    return;
+  }
+
+  /// Constructs the Google Maps URL and launches the external app.
+  /// Omitting the source (saddr) tells Google Maps to use the device's current location.
+  Future<void> launchGoogleMapsNavigator({
+    required double destinationLat,
+    required double destinationLng,
+  }) async {
+    // The native Google Maps navigation URL
+    final uri = Uri.parse('google.navigation:q=$destinationLat,$destinationLng&mode=d');
+
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri);
+    } else {
+      // Fallback: If Google Maps app is not installed, open in browser.
+      final webUri = Uri.parse(
+        'https://www.google.com/maps/dir/?api=1&destination=$destinationLat,$destinationLng',
+      );
+      if (await canLaunchUrl(webUri)) {
+        await launchUrl(webUri, mode: LaunchMode.externalApplication);
+      } else {
+        // Handle the error gracefully, e.g., show a snackbar.
+        print('Could not launch Google Maps for navigation.');
+        // Consider throwing an exception or showing a user-friendly error message.
+        // throw 'Could not launch $uri';
+      }
+    }
+  }
+
+  Future<void> launchGoogleMapsOrAppStore() async {
+    final Uri googleMapsUri = Uri.parse('comgooglemaps://');
+    final Uri appStoreUri = Uri.parse(
+      'https://apps.apple.com/us/app/google-maps-transit-food/id585027354',
+    ); // Replace with the correct App Store URL for your region if needed
+
+    if (await canLaunchUrl(googleMapsUri)) {
+      // Google Maps is installed, launch it
+      await launchUrl(googleMapsUri);
+    } else {
+      // Google Maps is not installed, open App Store
+      if (await canLaunchUrl(appStoreUri)) {
+        await launchUrl(appStoreUri, mode: LaunchMode.externalApplication);
+      } else {
+        // Handle case where App Store link cannot be opened (unlikely)
+        print('Could not open App Store.');
+      }
+    }
+  }
+}
+
+// 2. Define the Provider
+final mapLauncherProvider = NotifierProvider<MapLauncherNotifier, void>(MapLauncherNotifier.new);
 final sheetSizeProvider = StateProvider<double>((ref) => 0.2);
 
 final draggableSheetControllerProvider = Provider<DraggableScrollableController>((ref) {

@@ -8,6 +8,7 @@ import 'package:washlover_driver/service/local_storage.dart';
 class GetProfile extends StateNotifier<AsyncValue<dynamic>> {
   GetProfile(this.ref) : super(AsyncValue.loading());
   final Ref ref;
+
   void get() async {
     print('GetProfile');
 
@@ -41,7 +42,7 @@ class GetProfile extends StateNotifier<AsyncValue<dynamic>> {
 
             return data;
           } else {
-            throw Exception('Failed to load locations from API');
+            return [];
           }
         } else {
           return [];

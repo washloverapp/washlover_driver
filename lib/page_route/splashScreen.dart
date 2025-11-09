@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:washlover_driver/page_route/controller.dart';
 import 'package:washlover_driver/theme/custom_themes.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
@@ -37,7 +38,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     double sizeH = MediaQuery.sizeOf(context).height;
-    // final getUserData = ref.watch(getUserDataProvider);
+    final getUserData = ref.watch(getUserDataProvider);
     return Scaffold(
       body: Center(
         child: Stack(
@@ -87,22 +88,19 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                 //   'WashLover Driver',
                 //   style: Theme.of(context).textTheme.headlineSmall!.copyWith(color: xColors.color1, fontWeight: FontWeight.normal,),
                 // ),
-                // SizedBox(
-                //   height: sizeH *.05,
-                //   width: sizeH *.05,
-                // ),
+                SizedBox(height: sizeH * .01),
                 // if (!getUserData.isLoading)
                 //   SizedBox(height: sizeH * .05, width: sizeH * .05),
-                // if (getUserData.isLoading)
-                //   SizedBox(
-                //     height: sizeH * .05,
-                //     width: sizeH * .05,
-                //     child: CircularProgressIndicator(
-                //       strokeCap: StrokeCap.round,
-                //       color: xColors.color1,
-                //       strokeWidth: 5,
-                //     ),
-                //   ),
+                if (getUserData.isLoading)
+                  SizedBox(
+                    height: sizeH * .05,
+                    width: sizeH * .05,
+                    child: CircularProgressIndicator(
+                      strokeCap: StrokeCap.round,
+                      color: xColors.color1,
+                      strokeWidth: 10,
+                    ),
+                  ),
               ],
             ),
           ],
