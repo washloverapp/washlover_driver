@@ -1,0 +1,384 @@
+import 'dart:convert';
+
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:intl/intl.dart';
+
+import 'package:washlover_driver/page/chat/controller.dart';
+import 'package:washlover_driver/page/history/controller.dart';
+import 'package:washlover_driver/page/home/controller.dart';
+import 'package:washlover_driver/service/api_status_controller.dart';
+import 'package:washlover_driver/theme/custom_themes.dart';
+
+class ChatScreen extends ConsumerStatefulWidget {
+  const ChatScreen({super.key});
+
+  @override
+  ConsumerState<ChatScreen> createState() => _ChatState();
+}
+
+class _ChatState extends ConsumerState<ChatScreen> {
+  final ScrollController _scrollController = ScrollController();
+  final _controller = TextEditingController();
+  FocusNode myFocusNode = FocusNode();
+  TrackingScrollController tk = TrackingScrollController();
+
+  _onScroll() {
+    // if (myFocusNode.hasFocus) {
+    //   Scrollable.ensureVisible(
+    //     context,
+    //     duration: Duration(milliseconds: 300), // Optional smooth scrolling
+    //     curve: Curves.easeOut, // Optional animation curve
+    //   );
+    // }
+    if (tk.position.userScrollDirection == ScrollDirection.reverse) {
+      print('scrolled down');
+      FocusScope.of(context).requestFocus(FocusNode());
+      Scrollable.ensureVisible(
+        myFocusNode.context!, // Use the context of the FocusNode
+        duration: Duration(milliseconds: 500),
+        curve: Curves.fastEaseInToSlowEaseOut,
+      );
+      // ref.read(slideTopProvider.notifier).state = false;
+      //the setState function
+    } else if (tk.position.userScrollDirection == ScrollDirection.forward) {
+      print('scrolled up');
+      FocusScope.of(context).requestFocus(myFocusNode);
+      Scrollable.ensureVisible(
+        myFocusNode.context!, // Use the context of the FocusNode
+        duration: Duration(milliseconds: 500),
+        curve: Curves.fastEaseInToSlowEaseOut,
+      );
+      // ref.read(slideTopProvider.notifier).state = true;
+      //setState function
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    _scrollController.dispose(); // Don't forget to dispose the controller!
+    super.dispose();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    tk.addListener(_onScroll);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(apiStatusProvider.notifier).get();
+      ref.read(getHistoryProvider.notifier).get();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    double sizeH = MediaQuery.sizeOf(context).height;
+    final state = ref.watch(apiStatusProvider);
+    final isOnline = ref.watch(isOnlineProvider);
+    final isOnlineNotifier = ref.watch(isOnlineProvider.notifier);
+    final slideTop = ref.watch(slideTopProvider);
+    final getHistory = ref.watch(getHistoryProvider);
+    // 1. WATCH: สังเกตการณ์รายการข้อความทั้งหมด
+    final messages = ref.watch(chatListProvider);
+    return PopScope(
+      // canPop: false,
+      child: Scaffold(
+        body: Column(
+          children: [
+            AnimatedContainer(
+              duration: Duration(milliseconds: 200),
+              // height: sizeH * .1 ,
+              height: slideTop ? sizeH * .12 : 0,
+              child: SafeArea(
+                bottom: false,
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 20, vertical: 0),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Row(
+                        spacing: 10,
+                        children: [
+                          InkWell(
+                            onTap: () {
+                              Navigator.of(context).pop();
+                            },
+                            child: Material(
+                              color: CupertinoColors.systemGrey6,
+                              elevation: 1,
+                              // shadowColor: CupertinoColors.systemGrey6,
+                              shape: CircleBorder(),
+                              child: Padding(
+                                padding: const EdgeInsets.all(5),
+                                child: Center(
+                                  child: Icon(
+                                    Icons.chevron_left,
+                                    color: CupertinoColors.secondaryLabel,
+                                    size: sizeH * .03,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          Row(
+                            spacing: 5,
+                            children: [
+                              Icon(Icons.account_circle, color: xColors.color1, size: sizeH * .05),
+                              Text(
+                                'คุณ ลูกค้า',
+                                style: Theme.of(context).textTheme.titleMedium!.copyWith(
+                                  color: Colors.black54,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+
+                      Padding(
+                        padding: const EdgeInsets.all(10),
+                        child: Icon(FontAwesomeIcons.phoneVolume, color: xColors.color1),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            Expanded(
+              child: state.when(
+                data: (apiState) {
+                  return Stack(
+                    children: [
+                      getHistory.when(
+                        data: (listHistory) {
+                          print('mmmmmm-----d');
+                          print(messages.length);
+                          return ListView.builder(
+                            controller: tk,
+                            // keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                            // reverse: true ทำให้ข้อความใหม่สุดอยู่ด้านล่าง
+                            reverse: true,
+                            // ต้องแสดงข้อความย้อนกลับ: messages.length - 1 - index
+                            itemCount: messages.length,
+                            itemBuilder: (context, index) {
+                              // print(jsonEncode(messages[index]));
+
+                              final message = messages[messages.length - 1 - index];
+                              return ChatBubble(message: message);
+                            },
+                          );
+                        },
+                        error: (error, s) {
+                          return Center(child: Text(error.toString()));
+                        },
+                        loading: () {
+                          return Center(
+                            child: CircularProgressIndicator(
+                              strokeCap: StrokeCap.round,
+                              color: xColors.color1,
+                            ),
+                          );
+                        },
+                      ),
+                    ],
+                  );
+                },
+                error: (error, s) {
+                  return Center(child: Text(error.toString()));
+                },
+                loading: () {
+                  return Center(
+                    child: CircularProgressIndicator(
+                      strokeCap: StrokeCap.round,
+                      color: xColors.color1,
+                    ),
+                  );
+                },
+              ),
+            ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 8.0),
+              decoration: const BoxDecoration(
+                // color: Colors.white,
+                border: Border(top: BorderSide(color: Color(0xFFEFEFEF), width: 1.0)),
+              ),
+              child: SafeArea(
+                top: false,
+                child: Row(
+                  spacing: 5,
+                  children: <Widget>[
+                    // ปุ่มแนบไฟล์
+                    // IconButton(
+                    //   icon: const Icon(Icons.add_circle_outline, color: Color(0xFF007AFF)),
+                    //   onPressed: () {},
+                    // ),
+
+                    // Custom Styled TextField
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 0),
+                        child: TextField(
+                          focusNode: myFocusNode,
+                          controller: _controller,
+                          // ใช้ Listener เพื่ออัพเดทปุ่มส่งข้อความ
+                          onChanged: (_) => setState(() {}),
+                          decoration: InputDecoration(
+                            hintStyle: TextStyle(color: Colors.grey),
+                            hintText: 'พิมพ์ข้อความ...',
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 10.0,
+                              vertical: 10.0,
+                            ),
+                            filled: true,
+
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(15.0),
+                              borderSide: BorderSide.none,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+
+                    // ปุ่มส่งข้อความ (เปลี่ยนเป็นไอคอนไมค์เมื่อว่าง)
+                    _controller.text.trim().isEmpty
+                        ? IconButton(
+                            icon: const Icon(Icons.send_rounded, color: Colors.grey),
+                            onPressed: () {}, // สำหรับอัดเสียง
+                          )
+                        : IconButton(
+                            icon: const Icon(Icons.send, color: Color(0xFF007AFF)),
+                            onPressed: () {
+                              final text = _controller.text.trim();
+                              if (text.isNotEmpty) {
+                                ref.read(chatListProvider.notifier).sendMessage(_controller.text);
+                                _controller.clear();
+                                if (_scrollController.hasClients) {
+                                  _scrollController.animateTo(
+                                    _scrollController.position.minScrollExtent - 100,
+                                    duration: Duration(milliseconds: 500),
+                                    curve: Curves.fastLinearToSlowEaseIn,
+                                  );
+                                }
+
+                                // ไม่ต้องเรียก setState() เพราะ onSend จะไปเรียก Riverpod และ rebuild UI เอง
+                              }
+                            },
+                          ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class ChatBubble extends StatelessWidget {
+  final Message message;
+  final Color senderColor = xColors.color1; // สีฟ้าสวยๆ
+  final Color receiverColor = Colors.white; // สีเทาอ่อน
+
+  ChatBubble({required this.message, Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    final isSender = message.isSentByMe;
+    final color = isSender ? senderColor : receiverColor;
+    final textColor = isSender ? Colors.white : Colors.black54;
+
+    // Align เพื่อจัด Bubble ไปทางซ้ายหรือขวา
+    return Align(
+      alignment: isSender ? Alignment.centerRight : Alignment.centerLeft,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 4.0),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          mainAxisAlignment: isSender ? MainAxisAlignment.end : MainAxisAlignment.start,
+          children: [
+            // แสดง Nip ทางซ้าย (ถ้าเป็นผู้รับ)
+            // if (!isSender)
+            //   CustomPaint(
+            //     size: const Size(10, 10),
+            //     painter: ChatNipPainter(bubbleColor: color, isSender: isSender),
+            //   ),
+
+            // จำกัดความกว้างของข้อความ
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.75),
+              child: Container(
+                margin: const EdgeInsets.symmetric(horizontal: 2),
+                padding: const EdgeInsets.all(12.0),
+                decoration: BoxDecoration(
+                  color: color,
+                  borderRadius: BorderRadius.only(
+                    topLeft: const Radius.circular(15),
+                    topRight: const Radius.circular(15),
+                    // กำหนดมุมให้ติดกับหาง (ถ้าเป็นผู้ส่ง: ล่างซ้ายกลม, ล่างขวาไม่มี. ถ้าผู้รับ: ล่างซ้ายไม่มี, ล่างขวากลม)
+                    bottomLeft: isSender ? const Radius.circular(15) : Radius.zero,
+                    bottomRight: isSender ? Radius.zero : const Radius.circular(16),
+                  ),
+                ),
+                child: Text(
+                  message.text,
+                  style: Theme.of(context).textTheme.titleMedium!.copyWith(
+                    color: textColor,
+                    fontWeight: FontWeight.normal,
+                  ),
+                ),
+              ),
+            ),
+
+            // แสดง Nip ทางขวา (ถ้าเป็นผู้ส่ง)
+            // if (isSender)
+            //   CustomPaint(
+            //     size: const Size(10, 10),
+            //     painter: ChatNipPainter(bubbleColor: color, isSender: isSender),
+            //   ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class ChatNipPainter extends CustomPainter {
+  final Color bubbleColor;
+  final bool isSender;
+
+  ChatNipPainter({required this.bubbleColor, required this.isSender});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = bubbleColor;
+    final path = Path();
+
+    // Define the coordinates for a simple triangle nip
+    if (isSender) {
+      // Nip on the right (Sender)
+      path.moveTo(size.width, size.height);
+      path.lineTo(size.width - 10, size.height);
+      path.lineTo(size.width, size.height - 10);
+      path.close();
+    } else {
+      // Nip on the left (Receiver)
+      path.moveTo(0, size.height);
+      path.lineTo(10, size.height);
+      path.lineTo(0, size.height - 10);
+      path.close();
+    }
+
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
