@@ -86,9 +86,9 @@ class _MyAppState extends ConsumerState<MyApp> {
       ],
       locale: const Locale('th', 'TH'),
       supportedLocales: [Locale('en', 'US'), Locale('th', 'TH')],
-      scrollBehavior: ScrollConfiguration.of(context).copyWith(
-        dragDevices: {PointerDeviceKind.touch, PointerDeviceKind.mouse},
-      ),
+      scrollBehavior: ScrollConfiguration.of(
+        context,
+      ).copyWith(dragDevices: {PointerDeviceKind.touch, PointerDeviceKind.mouse}),
       debugShowCheckedModeBanner: false,
     );
     // return MaterialApp(

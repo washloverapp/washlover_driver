@@ -242,7 +242,7 @@ class _HistoryState extends ConsumerState<History> {
                                             if (listHistory[i]['status'] == 2)
                                               Container(
                                                 alignment: Alignment.center,
-                                                padding: EdgeInsets.all(10),
+                                                padding: EdgeInsets.symmetric(horizontal: 10),
                                                 decoration: BoxDecoration(
                                                   color: xColors.color4,
                                                   borderRadius: BorderRadius.horizontal(
@@ -272,7 +272,7 @@ class _HistoryState extends ConsumerState<History> {
                                             if (listHistory[i]['status'] == 4)
                                               Container(
                                                 alignment: Alignment.center,
-                                                padding: EdgeInsets.all(10),
+                                                padding: EdgeInsets.symmetric(horizontal: 10),
                                                 decoration: BoxDecoration(
                                                   color: xColors.color2,
                                                   borderRadius: BorderRadius.horizontal(

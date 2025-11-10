@@ -424,6 +424,7 @@ class _OrderHomeState extends ConsumerState<OrderHome> {
                                         child: Padding(
                                           padding: const EdgeInsets.all(5),
                                           child: SingleChildScrollView(
+                                            physics: NeverScrollableScrollPhysics(),
                                             child: Column(
                                               crossAxisAlignment: CrossAxisAlignment.start,
                                               children: [
@@ -514,7 +515,7 @@ class _OrderHomeState extends ConsumerState<OrderHome> {
                                       if (jobDetail['status'] == 2)
                                         Container(
                                           alignment: Alignment.center,
-                                          padding: EdgeInsets.all(10),
+                                          padding: EdgeInsets.symmetric(horizontal: 10),
                                           decoration: BoxDecoration(
                                             color: xColors.color4,
                                             borderRadius: BorderRadius.horizontal(
@@ -542,7 +543,7 @@ class _OrderHomeState extends ConsumerState<OrderHome> {
                                       if (jobDetail['status'] == 4)
                                         Container(
                                           alignment: Alignment.center,
-                                          padding: EdgeInsets.all(10),
+                                          padding: EdgeInsets.symmetric(horizontal: 10),
                                           decoration: BoxDecoration(
                                             color: xColors.color2,
                                             borderRadius: BorderRadius.horizontal(

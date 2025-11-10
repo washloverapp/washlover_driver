@@ -1,7 +1,7 @@
 #!/bin/sh
 # This is a generated file; do not edit or check into version control.
-export "FLUTTER_ROOT=C:\src\flutter_3.35.3"
-export "FLUTTER_APPLICATION_PATH=D:\Work\Wash Lover\washlover_driver\washlover_driver"
+export "FLUTTER_ROOT=/Users/got/develop/flutter"
+export "FLUTTER_APPLICATION_PATH=/Volumes/D/Work/Wash/washlover_driver"
 export "COCOAPODS_PARALLEL_CODE_SIGN=true"
 export "FLUTTER_BUILD_DIR=build"
 export "FLUTTER_BUILD_NAME=1.0.4"

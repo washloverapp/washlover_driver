@@ -60,11 +60,11 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyAKH4A4yBpTgOUBCN7fkF1O-CadrDfqIN0',
-    appId: '1:484013744925:ios:c39cf56e2b8335481577f4',
+    appId: '1:484013744925:ios:d0d1f6c8dc613f211577f4',
     messagingSenderId: '484013744925',
     projectId: 'com-washlover-mobile',
     storageBucket: 'com-washlover-mobile.firebasestorage.app',
-    iosBundleId: 'com.washlover.mobile',
+    iosBundleId: 'com.washlover.washloverDriver',
   );
 
   static const FirebaseOptions macos = FirebaseOptions(

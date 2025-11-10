@@ -565,57 +565,113 @@ class _HomeState extends ConsumerState<Home> {
 
                         children: [
                           Expanded(
-                            child: setPolyLine.isLoading
-                                ? Material(
-                                    color: Colors.transparent,
-                                    shape: StadiumBorder(side: BorderSide(color: Colors.orange)),
-                                    child: Container(
-                                      height: sizeH * .045,
-                                      padding: const EdgeInsets.all(5),
-                                      child: Row(
-                                        mainAxisAlignment: MainAxisAlignment.center,
-                                        children: [
-                                          AspectRatio(
-                                            aspectRatio: 1,
-                                            child: CircularProgressIndicator(
-                                              valueColor: AlwaysStoppedAnimation<Color>(
-                                                xColors.color1,
-                                              ),
-                                              strokeWidth: 3,
+                            child: Column(
+                              children: [
+                                Expanded(
+                                  child: setPolyLine.isLoading
+                                      ? Material(
+                                          color: Colors.transparent,
+                                          shape: StadiumBorder(
+                                            side: BorderSide(color: Colors.orange),
+                                          ),
+                                          child: Container(
+                                            padding: EdgeInsets.all(5),
+                                            child: Row(
+                                              mainAxisAlignment: MainAxisAlignment.center,
+                                              children: [
+                                                AspectRatio(
+                                                  aspectRatio: 1,
+                                                  child: CircularProgressIndicator(
+                                                    valueColor: AlwaysStoppedAnimation<Color>(
+                                                      Colors.orange,
+                                                    ),
+                                                    strokeWidth: 3,
+                                                  ),
+                                                ),
+                                              ],
                                             ),
                                           ),
-                                        ],
-                                      ),
-                                    ),
-                                  )
-                                : InkWell(
-                                    onTap: setPolyLine.isLoading
-                                        ? null
-                                        : () {
-                                            ref.read(destinationProvider.notifier).state =
-                                                jobDetail;
-                                            var destination = ref.watch(destinationProvider);
-                                            print('destination-----x2');
-                                            print(destination);
-                                            if (destination.isNotEmpty) {
-                                              ref.read(setPolyLineProvider.notifier).getData();
-                                            }
-                                          },
+                                        )
+                                      : InkWell(
+                                          onTap: setPolyLine.isLoading
+                                              ? null
+                                              : () {
+                                                  ref.read(destinationProvider.notifier).state =
+                                                      jobDetail;
+                                                  var destination = ref.watch(destinationProvider);
+                                                  print('destination-----x2');
+                                                  print(destination);
+                                                  if (destination.isNotEmpty) {
+                                                    ref
+                                                        .read(setPolyLineProvider.notifier)
+                                                        .getData();
+                                                  }
+                                                },
+
+                                          child: Material(
+                                            color: Colors.transparent,
+                                            shape: StadiumBorder(
+                                              side: BorderSide(color: Colors.orange),
+                                            ),
+                                            child: Row(
+                                              mainAxisAlignment: MainAxisAlignment.center,
+                                              children: [
+                                                Icon(Icons.pin_drop, color: Colors.orange),
+                                                Text(
+                                                  'ระยะทาง',
+                                                  style: Theme.of(context).textTheme.titleSmall!
+                                                      .copyWith(
+                                                        color: Colors.orange,
+                                                        fontWeight: FontWeight.normal,
+                                                      ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          if (jobDetail['status'] == 2)
+                            Column(
+                              children: [
+                                Expanded(
+                                  child: InkWell(
+                                    onTap: () {
+                                      ref.read(destinationProvider.notifier).state = jobDetail;
+
+                                      var destination = ref.watch(destinationProvider);
+                                      print('destination');
+                                      print(destination);
+                                      LatLng _destination = LatLng(
+                                        destination['latitude'],
+                                        destination['longitude'],
+                                      );
+
+                                      ref
+                                          .read(mapLauncherProvider.notifier)
+                                          .launchGoogleMapsNavigator(
+                                            destinationLat: _destination.latitude,
+                                            destinationLng: _destination.longitude,
+                                          );
+                                    },
 
                                     child: Material(
                                       color: Colors.transparent,
-                                      shape: StadiumBorder(side: BorderSide(color: Colors.orange)),
+                                      shape: StadiumBorder(side: BorderSide(color: xColors.color1)),
                                       child: Padding(
-                                        padding: const EdgeInsets.all(10),
+                                        padding: const EdgeInsets.symmetric(horizontal: 5),
                                         child: Row(
+                                          spacing: 5,
                                           mainAxisAlignment: MainAxisAlignment.center,
                                           children: [
-                                            Icon(Icons.pin_drop, color: Colors.orange),
+                                            Icon(Icons.directions, color: xColors.color1),
                                             Text(
-                                              'ระยะทาง',
+                                              'นำทาง',
                                               style: Theme.of(context).textTheme.titleSmall!
                                                   .copyWith(
-                                                    color: Colors.orange,
+                                                    color: xColors.color1,
                                                     fontWeight: FontWeight.normal,
                                                   ),
                                             ),
@@ -624,69 +680,34 @@ class _HomeState extends ConsumerState<Home> {
                                       ),
                                     ),
                                   ),
-                          ),
-                          if (jobDetail['status'] == 2)
-                            InkWell(
-                              onTap: () {
-                                ref.read(destinationProvider.notifier).state = jobDetail;
-
-                                var destination = ref.watch(destinationProvider);
-                                print('destination');
-                                print(destination);
-                                LatLng _destination = LatLng(
-                                  destination['latitude'],
-                                  destination['longitude'],
-                                );
-
-                                ref
-                                    .read(mapLauncherProvider.notifier)
-                                    .launchGoogleMapsNavigator(
-                                      destinationLat: _destination.latitude,
-                                      destinationLng: _destination.longitude,
-                                    );
-                              },
-
-                              child: Material(
-                                color: Colors.transparent,
-                                shape: StadiumBorder(side: BorderSide(color: xColors.color1)),
-                                child: Padding(
-                                  padding: const EdgeInsets.all(10),
-                                  child: Row(
-                                    spacing: 5,
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Icon(Icons.directions, color: xColors.color1),
-                                      Text(
-                                        'นำทาง',
-                                        style: Theme.of(context).textTheme.titleSmall!.copyWith(
-                                          color: xColors.color1,
-                                          fontWeight: FontWeight.normal,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
                                 ),
-                              ),
+                              ],
                             ),
                           if (jobDetail['status'] == 2)
-                            InkWell(
-                              onTap: () {
-                                context.push('/Chat');
-                              },
+                            Column(
+                              children: [
+                                Expanded(
+                                  child: InkWell(
+                                    onTap: () {
+                                      context.push('/Chat');
+                                    },
 
-                              child: Material(
-                                color: Colors.transparent,
-                                shape: CircleBorder(side: BorderSide(color: xColors.color1)),
+                                    child: Material(
+                                      color: Colors.transparent,
+                                      shape: CircleBorder(side: BorderSide(color: xColors.color1)),
 
-                                child: Padding(
-                                  padding: const EdgeInsets.all(10),
-                                  child: Icon(
-                                    FontAwesomeIcons.solidMessage,
-                                    color: xColors.color1,
-                                    size: 20,
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                                        child: Icon(
+                                          FontAwesomeIcons.solidMessage,
+                                          color: xColors.color1,
+                                          size: 17,
+                                        ),
+                                      ),
+                                    ),
                                   ),
                                 ),
-                              ),
+                              ],
                             ),
                           if (jobDetail['status'] != 4 && jobDetail['status'] != 2)
                             Expanded(

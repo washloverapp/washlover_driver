@@ -255,7 +255,7 @@ class GetAllDestination extends StateNotifier<AsyncValue<List<dynamic>>> {
             listMarker.add(newMarker);
           }
           // print('jsonList'); jobDetail['status'] == 4
-          // listData = listData.where((x) => x['status'] != 4).toList();
+          listData = listData.where((x) => x['status'] != 4).toList();
 
           for (int i = 0; i < listData.length; i++) {
             // final icon = await _createMarkerBitmap(listData[i]['id']);
@@ -348,10 +348,20 @@ class GetAllDestination extends StateNotifier<AsyncValue<List<dynamic>>> {
           if (listData.isNotEmpty) {
             // var list = await ref.watch(getAllDestinationProvider).value!;
             //
-
             ref.read(destinationProvider.notifier).state = listData[0];
-
             ref.read(setPolyLineProvider.notifier).getData();
+          } else {
+            final polylinesNotifier = ref.read(polylinesProvider.notifier);
+            polylinesNotifier.clearPolylines();
+            ref
+                .read(googleMapProvider.notifier)
+                .state!
+                .animateCamera(
+                  CameraUpdate.newLatLngZoom(
+                    LatLng(getLocation.position!.latitude, getLocation.position!.longitude)!,
+                    15.0,
+                  ),
+                );
           }
 
           return listData;

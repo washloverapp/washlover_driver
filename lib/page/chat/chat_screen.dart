@@ -39,8 +39,8 @@ class _ChatState extends ConsumerState<ChatScreen> {
       FocusScope.of(context).requestFocus(FocusNode());
       Scrollable.ensureVisible(
         myFocusNode.context!, // Use the context of the FocusNode
-        duration: Duration(milliseconds: 500),
-        curve: Curves.fastEaseInToSlowEaseOut,
+        duration: Duration(milliseconds: 1000),
+        curve: Curves.fastLinearToSlowEaseIn,
       );
       // ref.read(slideTopProvider.notifier).state = false;
       //the setState function
@@ -49,7 +49,7 @@ class _ChatState extends ConsumerState<ChatScreen> {
       FocusScope.of(context).requestFocus(myFocusNode);
       Scrollable.ensureVisible(
         myFocusNode.context!, // Use the context of the FocusNode
-        duration: Duration(milliseconds: 500),
+        duration: Duration(milliseconds: 1000),
         curve: Curves.fastEaseInToSlowEaseOut,
       );
       // ref.read(slideTopProvider.notifier).state = true;
@@ -161,6 +161,7 @@ class _ChatState extends ConsumerState<ChatScreen> {
                           print(messages.length);
                           return ListView.builder(
                             controller: tk,
+
                             // keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                             // reverse: true ทำให้ข้อความใหม่สุดอยู่ด้านล่าง
                             reverse: true,
@@ -211,7 +212,7 @@ class _ChatState extends ConsumerState<ChatScreen> {
               child: SafeArea(
                 top: false,
                 child: Row(
-                  spacing: 5,
+                  spacing: 0,
                   children: <Widget>[
                     // ปุ่มแนบไฟล์
                     // IconButton(
@@ -222,7 +223,7 @@ class _ChatState extends ConsumerState<ChatScreen> {
                     // Custom Styled TextField
                     Expanded(
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 0),
+                        padding: const EdgeInsets.only(left: 5),
                         child: TextField(
                           focusNode: myFocusNode,
                           controller: _controller,
