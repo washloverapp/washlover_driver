@@ -62,8 +62,7 @@ class LocationState {
 // --- 2. STATE NOTIFIER (BUSINESS LOGIC) ---
 
 class LocationNotifier extends StateNotifier<LocationState> {
-  LocationNotifier()
-    : super(LocationState(isLoading: true, message: 'กำลังโหลดตำแหน่งอัตโนมัติ...')) {
+  LocationNotifier() : super(LocationState(isLoading: true, message: 'กำลังโหลดตำแหน่งอัตโนมัติ...')) {
     getCurrentLocation(); // Auto-load location on startup
   }
 
@@ -141,10 +140,7 @@ class LocationNotifier extends StateNotifier<LocationState> {
       // 2. Check Service Status
       bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) {
-        state = state.copyWith(
-          isLoading: false,
-          message: 'บริการตำแหน่งถูกปิดใช้งาน โปรดเปิด GPS.',
-        );
+        state = state.copyWith(isLoading: false, message: 'บริการตำแหน่งถูกปิดใช้งาน โปรดเปิด GPS.');
         return;
       }
 
@@ -152,8 +148,7 @@ class LocationNotifier extends StateNotifier<LocationState> {
       LocationPermission permission = await Geolocator.checkPermission();
       if (permission == LocationPermission.denied) {
         permission = await Geolocator.requestPermission();
-        if (permission == LocationPermission.denied ||
-            permission == LocationPermission.deniedForever) {
+        if (permission == LocationPermission.denied || permission == LocationPermission.deniedForever) {
           state = state.copyWith(
             isLoading: false,
             message: 'การอนุญาตตำแหน่งถูกปฏิเสธอย่างถาวร ไม่สามารถดำเนินการต่อได้.',
@@ -177,10 +172,7 @@ class LocationNotifier extends StateNotifier<LocationState> {
       await _getAddressFromPosition(position);
     } catch (e) {
       // 7. Error State (for initial location fetch)
-      state = state.copyWith(
-        isLoading: false,
-        message: 'เกิดข้อผิดพลาดขณะดึงตำแหน่ง: ${e.toString()}',
-      );
+      state = state.copyWith(isLoading: false, message: 'เกิดข้อผิดพลาดขณะดึงตำแหน่ง: ${e.toString()}');
       print('Location Fetch Error: $e');
     }
   }
@@ -188,9 +180,7 @@ class LocationNotifier extends StateNotifier<LocationState> {
 
 // --- 3. STATE NOTIFIER PROVIDER ---
 
-final locationProvider = StateNotifierProvider<LocationNotifier, LocationState>(
-  (ref) => LocationNotifier(),
-);
+final locationProvider = StateNotifierProvider<LocationNotifier, LocationState>((ref) => LocationNotifier());
 
 class GetAllDestination extends StateNotifier<AsyncValue<List<dynamic>>> {
   GetAllDestination(this.ref) : super(AsyncValue.loading());
@@ -285,10 +275,7 @@ class GetAllDestination extends StateNotifier<AsyncValue<List<dynamic>>> {
                 markerId: MarkerId('m${listData[i]['id']}'),
                 position: LatLng(listData[i]['latitude'], listData[i]['longitude']),
                 icon: icon,
-                infoWindow: InfoWindow(
-                  title: listData[i]['device_id'],
-                  snippet: listData[i]['set_at'],
-                ),
+                infoWindow: InfoWindow(title: listData[i]['device_id'], snippet: listData[i]['set_at']),
               );
               listMarker.add(newMarker);
               var jobs_status = listData[i]['status'];
@@ -342,26 +329,34 @@ class GetAllDestination extends StateNotifier<AsyncValue<List<dynamic>>> {
           // print(listData);
           ref.read(listMarkerProvider.notifier).state = listMarker;
           print('markers-----sd');
+          print(listData);
           // Example of a full .when()
 
           listData = listData.where((e) => e['distanceInMeters'] <= distanceLimit).toList();
           if (listData.isNotEmpty) {
             // var list = await ref.watch(getAllDestinationProvider).value!;
-            //
+
+            print('listData-----x');
             ref.read(destinationProvider.notifier).state = listData[0];
             ref.read(setPolyLineProvider.notifier).getData();
           } else {
+            print('listData-----xq');
             final polylinesNotifier = ref.read(polylinesProvider.notifier);
             polylinesNotifier.clearPolylines();
-            ref
-                .read(googleMapProvider.notifier)
-                .state!
-                .animateCamera(
-                  CameraUpdate.newLatLngZoom(
-                    LatLng(getLocation.position!.latitude, getLocation.position!.longitude)!,
-                    15.0,
-                  ),
-                );
+            print(ref.watch(googleMapProvider));
+            if (ref.watch(googleMapProvider) != null) {
+              ref
+                  .read(googleMapProvider.notifier)
+                  .state!
+                  .animateCamera(
+                    CameraUpdate.newLatLngZoom(
+                      LatLng(getLocation.position!.latitude, getLocation.position!.longitude)!,
+                      15.0,
+                    ),
+                  );
+            }
+
+            print('listData-----x2q');
           }
 
           return listData;
@@ -380,10 +375,9 @@ class GetAllDestination extends StateNotifier<AsyncValue<List<dynamic>>> {
   }
 }
 
-final getAllDestinationProvider =
-    StateNotifierProvider<GetAllDestination, AsyncValue<List<dynamic>>>((ref) {
-      return GetAllDestination(ref);
-    });
+final getAllDestinationProvider = StateNotifierProvider<GetAllDestination, AsyncValue<List<dynamic>>>((ref) {
+  return GetAllDestination(ref);
+});
 
 double calculateDistance(double lat1, double lon1, double lat2, double lon2) {
   // Geolocator provides a convenient method
@@ -407,10 +401,7 @@ Future<BitmapDescriptor> _createMarkerBitmap(String text) async {
     textDirection: TextDirection.ltr,
   )..layout();
 
-  textPainter.paint(
-    canvas,
-    Offset(size / 2 - textPainter.width / 2, size / 2 - textPainter.height / 2),
-  );
+  textPainter.paint(canvas, Offset(size / 2 - textPainter.width / 2, size / 2 - textPainter.height / 2));
 
   final image = await recorder.endRecording().toImage(size.toInt(), size.toInt());
   final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
@@ -502,10 +493,7 @@ class SetPolyLineNotifier extends Notifier<AsyncValue<void>> {
       final userPositionAsync = ref.watch(locationProvider);
       var destination = ref.watch(destinationProvider);
       LatLng _destination = LatLng(destination['latitude'], destination['longitude']);
-      LatLng _currentLocation = LatLng(
-        userPositionAsync.position!.latitude,
-        userPositionAsync.position!.longitude,
-      );
+      LatLng _currentLocation = LatLng(userPositionAsync.position!.latitude, userPositionAsync.position!.longitude);
       final points = await getRoutePoints(_currentLocation, _destination);
 
       if (points.isNotEmpty) {
@@ -514,18 +502,10 @@ class SetPolyLineNotifier extends Notifier<AsyncValue<void>> {
         final polylinesNotifier = ref.read(polylinesProvider.notifier);
         polylinesNotifier.clearPolylines();
         polylinesNotifier.addPolyline(
-          Polyline(
-            polylineId: const PolylineId('route'),
-            points: points,
-            color: Colors.orange,
-            width: 5,
-          ),
+          Polyline(polylineId: const PolylineId('route'), points: points, color: Colors.orange, width: 5),
         );
 
-        ref
-            .read(googleMapProvider.notifier)
-            .state
-            ?.animateCamera(CameraUpdate.newLatLngBounds(bounds, 50));
+        ref.read(googleMapProvider.notifier).state?.animateCamera(CameraUpdate.newLatLngBounds(bounds, 50));
       }
     });
 
@@ -538,9 +518,7 @@ class SetPolyLineNotifier extends Notifier<AsyncValue<void>> {
 }
 
 // 3. The Provider
-final setPolyLineProvider = NotifierProvider<SetPolyLineNotifier, AsyncValue<void>>(
-  SetPolyLineNotifier.new,
-);
+final setPolyLineProvider = NotifierProvider<SetPolyLineNotifier, AsyncValue<void>>(SetPolyLineNotifier.new);
 
 Future<List<LatLng>> getRoutePoints(LatLng origin, LatLng destination) async {
   final apiKey = 'AIzaSyBF058dNvS_jaxJRp_buRM5DoPaVojsmEs';
@@ -628,11 +606,9 @@ class MarkerWidget extends ConsumerWidget {
       radius: 20,
       child: Text(
         txt,
-        style: Theme.of(context).textTheme.titleMedium!.copyWith(
-          color: Colors.white,
-          fontWeight: FontWeight.bold,
-          height: 1,
-        ),
+        style: Theme.of(
+          context,
+        ).textTheme.titleMedium!.copyWith(color: Colors.white, fontWeight: FontWeight.bold, height: 1),
       ),
       // child: Icon(Icons.account_circle, color: xColors.color4),
     );
@@ -710,10 +686,7 @@ class AcceptJobNotifier extends StateNotifier<AsyncValue<bool>> {
           final userPositionAsync = ref.watch(locationProvider);
           var destination = ref.watch(destinationProvider);
 
-          LatLng _currentLocation = LatLng(
-            userPositionAsync.position!.latitude,
-            userPositionAsync.position!.longitude,
-          );
+          LatLng _currentLocation = LatLng(userPositionAsync.position!.latitude, userPositionAsync.position!.longitude);
           final resApi = await dio.post(
             path,
             data: {'latitude': _currentLocation.latitude, 'longitude': _currentLocation.longitude},
@@ -745,9 +718,7 @@ class AcceptJobNotifier extends StateNotifier<AsyncValue<bool>> {
   }
 }
 
-final acceptJobController = StateNotifierProvider<AcceptJobNotifier, AsyncValue<bool>>(
-  (ref) => AcceptJobNotifier(ref),
-);
+final acceptJobController = StateNotifierProvider<AcceptJobNotifier, AsyncValue<bool>>((ref) => AcceptJobNotifier(ref));
 
 class MapLauncherNotifier extends Notifier<void> {
   @override
@@ -758,10 +729,7 @@ class MapLauncherNotifier extends Notifier<void> {
 
   /// Constructs the Google Maps URL and launches the external app.
   /// Omitting the source (saddr) tells Google Maps to use the device's current location.
-  Future<void> launchGoogleMapsNavigator({
-    required double destinationLat,
-    required double destinationLng,
-  }) async {
+  Future<void> launchGoogleMapsNavigator({required double destinationLat, required double destinationLng}) async {
     // The native Google Maps navigation URL
     final uri = Uri.parse('google.navigation:q=$destinationLat,$destinationLng&mode=d');
 
@@ -769,9 +737,7 @@ class MapLauncherNotifier extends Notifier<void> {
       await launchUrl(uri);
     } else {
       // Fallback: If Google Maps app is not installed, open in browser.
-      final webUri = Uri.parse(
-        'https://www.google.com/maps/dir/?api=1&destination=$destinationLat,$destinationLng',
-      );
+      final webUri = Uri.parse('https://www.google.com/maps/dir/?api=1&destination=$destinationLat,$destinationLng');
       if (await canLaunchUrl(webUri)) {
         await launchUrl(webUri, mode: LaunchMode.externalApplication);
       } else {

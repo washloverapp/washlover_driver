@@ -6,12 +6,14 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:intl/intl.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'package:washlover_driver/page/chat/controller.dart';
 import 'package:washlover_driver/page/history/controller.dart';
 import 'package:washlover_driver/page/home/controller.dart';
 import 'package:washlover_driver/service/api_status_controller.dart';
 import 'package:washlover_driver/theme/custom_themes.dart';
+import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 
 class ChatScreen extends ConsumerStatefulWidget {
   const ChatScreen({super.key});
@@ -54,6 +56,16 @@ class _ChatState extends ConsumerState<ChatScreen> {
       );
       // ref.read(slideTopProvider.notifier).state = true;
       //setState function
+    }
+  }
+
+  Future<void> makePhoneCall(String phoneNumber) async {
+    final Uri launchUri = Uri(scheme: 'tel', path: phoneNumber);
+
+    if (await canLaunchUrl(launchUri)) {
+      await launchUrl(launchUri);
+    } else {
+      throw 'Could not launch $launchUri';
     }
   }
 
@@ -131,19 +143,70 @@ class _ChatState extends ConsumerState<ChatScreen> {
                               Icon(Icons.account_circle, color: xColors.color1, size: sizeH * .05),
                               Text(
                                 'คุณ ลูกค้า',
-                                style: Theme.of(context).textTheme.titleMedium!.copyWith(
-                                  color: Colors.black54,
-                                  fontWeight: FontWeight.bold,
-                                ),
+                                style: Theme.of(
+                                  context,
+                                ).textTheme.titleMedium!.copyWith(color: Colors.black54, fontWeight: FontWeight.bold),
                               ),
                             ],
                           ),
                         ],
                       ),
 
-                      Padding(
-                        padding: const EdgeInsets.all(10),
-                        child: Icon(FontAwesomeIcons.phoneVolume, color: xColors.color1),
+                      InkWell(
+                        onTap: () {
+                          showCupertinoModalPopup<void>(
+                            context: context,
+                            builder: (BuildContext context) => CupertinoActionSheet(
+                              // title: const Text('โทรหา'),
+                              message: Text(
+                                'หมายเลขโทรศัพท์',
+                                style: Theme.of(context).textTheme.titleMedium!.copyWith(fontWeight: FontWeight.bold),
+                              ),
+
+                              actions: <CupertinoActionSheetAction>[
+                                CupertinoActionSheetAction(
+                                  /// This parameter indicates the action would be a default
+                                  /// default behavior, turns the action's text to bold text.
+                                  isDefaultAction: true,
+                                  onPressed: () async {
+                                    Navigator.pop(context);
+                                    makePhoneCall('0123456789');
+
+                                    // launchUrl(Uri(scheme: 'tel', path: '0123456789'));
+                                  },
+                                  child: Text(
+                                    '0123456789',
+                                    style: Theme.of(context).textTheme.titleLarge!.copyWith(
+                                      color: xColors.color1,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                                // CupertinoActionSheetAction(
+                                //   onPressed: () {
+                                //     Navigator.pop(context);
+                                //   },
+                                //   child: const Text('Action'),
+                                // ),
+                                // CupertinoActionSheetAction(
+                                //   /// This parameter indicates the action would perform
+                                //   /// a destructive action such as delete or exit and turns
+                                //   /// the action's text color to red.
+                                //   isDestructiveAction: true,
+                                //   onPressed: () {
+                                //     Navigator.pop(context);
+                                //   },
+                                //   child: const Text('Destructive Action'),
+                                // ),
+                              ],
+                            ),
+                          );
+                          // launchUrl(Uri(scheme: 'tel', path: '0123456789'));
+                        },
+                        child: Padding(
+                          padding: const EdgeInsets.all(10),
+                          child: Icon(FontAwesomeIcons.phoneVolume, color: xColors.color1),
+                        ),
                       ),
                     ],
                   ),
@@ -180,10 +243,7 @@ class _ChatState extends ConsumerState<ChatScreen> {
                         },
                         loading: () {
                           return Center(
-                            child: CircularProgressIndicator(
-                              strokeCap: StrokeCap.round,
-                              color: xColors.color1,
-                            ),
+                            child: CircularProgressIndicator(strokeCap: StrokeCap.round, color: xColors.color1),
                           );
                         },
                       ),
@@ -195,10 +255,7 @@ class _ChatState extends ConsumerState<ChatScreen> {
                 },
                 loading: () {
                   return Center(
-                    child: CircularProgressIndicator(
-                      strokeCap: StrokeCap.round,
-                      color: xColors.color1,
-                    ),
+                    child: CircularProgressIndicator(strokeCap: StrokeCap.round, color: xColors.color1),
                   );
                 },
               ),
@@ -232,10 +289,7 @@ class _ChatState extends ConsumerState<ChatScreen> {
                           decoration: InputDecoration(
                             hintStyle: TextStyle(color: Colors.grey),
                             hintText: 'พิมพ์ข้อความ...',
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 10.0,
-                              vertical: 10.0,
-                            ),
+                            contentPadding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 10.0),
                             filled: true,
 
                             border: OutlineInputBorder(
@@ -330,10 +384,9 @@ class ChatBubble extends StatelessWidget {
                 ),
                 child: Text(
                   message.text,
-                  style: Theme.of(context).textTheme.titleMedium!.copyWith(
-                    color: textColor,
-                    fontWeight: FontWeight.normal,
-                  ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleMedium!.copyWith(color: textColor, fontWeight: FontWeight.normal),
                 ),
               ),
             ),
