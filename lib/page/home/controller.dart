@@ -342,19 +342,19 @@ class GetAllDestination extends StateNotifier<AsyncValue<List<dynamic>>> {
           } else {
             print('listData-----xq');
             final polylinesNotifier = ref.read(polylinesProvider.notifier);
+
             polylinesNotifier.clearPolylines();
-            print(ref.watch(googleMapProvider));
-            if (ref.watch(googleMapProvider) != null) {
-              ref
-                  .read(googleMapProvider.notifier)
-                  .state!
-                  .animateCamera(
-                    CameraUpdate.newLatLngZoom(
-                      LatLng(getLocation.position!.latitude, getLocation.position!.longitude)!,
-                      15.0,
-                    ),
-                  );
-            }
+            // if (ref.watch(googleMapProvider) != null) {
+            //   ref
+            //       .read(googleMapProvider.notifier)
+            //       .state!
+            //       .animateCamera(
+            //         CameraUpdate.newLatLngZoom(
+            //           LatLng(getLocation.position!.latitude, getLocation.position!.longitude)!,
+            //           15.0,
+            //         ),
+            //       );
+            // }
 
             print('listData-----x2q');
           }

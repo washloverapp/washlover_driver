@@ -82,7 +82,7 @@ class _ChatState extends ConsumerState<ChatScreen> {
     tk.addListener(_onScroll);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(apiStatusProvider.notifier).get();
-      ref.read(getHistoryProvider.notifier).get();
+      ref.read(chatListProvider.notifier).getMessages();
     });
   }
 
@@ -93,7 +93,7 @@ class _ChatState extends ConsumerState<ChatScreen> {
     final isOnline = ref.watch(isOnlineProvider);
     final isOnlineNotifier = ref.watch(isOnlineProvider.notifier);
     final slideTop = ref.watch(slideTopProvider);
-    final getHistory = ref.watch(getHistoryProvider);
+
     // 1. WATCH: สังเกตการณ์รายการข้อความทั้งหมด
     final messages = ref.watch(chatListProvider);
     return PopScope(
@@ -218,33 +218,19 @@ class _ChatState extends ConsumerState<ChatScreen> {
                 data: (apiState) {
                   return Stack(
                     children: [
-                      getHistory.when(
-                        data: (listHistory) {
-                          print('mmmmmm-----d');
-                          print(messages.length);
-                          return ListView.builder(
-                            controller: tk,
+                      ListView.builder(
+                        controller: tk,
 
-                            // keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-                            // reverse: true ทำให้ข้อความใหม่สุดอยู่ด้านล่าง
-                            reverse: true,
-                            // ต้องแสดงข้อความย้อนกลับ: messages.length - 1 - index
-                            itemCount: messages.length,
-                            itemBuilder: (context, index) {
-                              // print(jsonEncode(messages[index]));
+                        // keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                        // reverse: true ทำให้ข้อความใหม่สุดอยู่ด้านล่าง
+                        reverse: true,
+                        // ต้องแสดงข้อความย้อนกลับ: messages.length - 1 - index
+                        itemCount: messages.length,
+                        itemBuilder: (context, index) {
+                          // print(jsonEncode(messages[index]));
 
-                              final message = messages[messages.length - 1 - index];
-                              return ChatBubble(message: message);
-                            },
-                          );
-                        },
-                        error: (error, s) {
-                          return Center(child: Text(error.toString()));
-                        },
-                        loading: () {
-                          return Center(
-                            child: CircularProgressIndicator(strokeCap: StrokeCap.round, color: xColors.color1),
-                          );
+                          final message = messages[messages.length - 1 - index];
+                          return ChatBubble(message: message);
                         },
                       ),
                     ],
@@ -354,7 +340,7 @@ class ChatBubble extends StatelessWidget {
     return Align(
       alignment: isSender ? Alignment.centerRight : Alignment.centerLeft,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 4.0),
+        padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 2.0),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           mainAxisAlignment: isSender ? MainAxisAlignment.end : MainAxisAlignment.start,
@@ -370,16 +356,16 @@ class ChatBubble extends StatelessWidget {
             ConstrainedBox(
               constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.75),
               child: Container(
-                margin: const EdgeInsets.symmetric(horizontal: 2),
-                padding: const EdgeInsets.all(12.0),
+                margin: const EdgeInsets.symmetric(horizontal: 0),
+                padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 5),
                 decoration: BoxDecoration(
                   color: color,
                   borderRadius: BorderRadius.only(
-                    topLeft: const Radius.circular(15),
-                    topRight: const Radius.circular(15),
+                    topLeft: const Radius.circular(10),
+                    topRight: const Radius.circular(10),
                     // กำหนดมุมให้ติดกับหาง (ถ้าเป็นผู้ส่ง: ล่างซ้ายกลม, ล่างขวาไม่มี. ถ้าผู้รับ: ล่างซ้ายไม่มี, ล่างขวากลม)
-                    bottomLeft: isSender ? const Radius.circular(15) : Radius.zero,
-                    bottomRight: isSender ? Radius.zero : const Radius.circular(16),
+                    bottomLeft: isSender ? const Radius.circular(10) : Radius.zero,
+                    bottomRight: isSender ? Radius.zero : const Radius.circular(10),
                   ),
                 ),
                 child: Text(

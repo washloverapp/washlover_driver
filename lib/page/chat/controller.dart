@@ -48,6 +48,51 @@ class GetListMessenger extends StateNotifier<List<Message>> {
     state = x;
   }
 
+  void getMessages() async {
+    final localStorage = ref.watch(localStorageServiceProvider);
+    final userData = localStorage.userData;
+    if (userData.isNotEmpty) {
+      Map<String, dynamic> header = {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ${userData['token']}',
+      };
+
+      final dio = Dio();
+      String path = '${apiUrl}/api/chat/history';
+      print(path);
+      //
+      // print(header);
+
+      final resApi = await dio.get(
+        path,
+
+        // data: {'device_id': device_id},
+        options: Options(headers: header, validateStatus: (_) => true),
+      );
+      print(resApi);
+      print(resApi.data['status']);
+      // print(resApi.data['data']);
+      print(resApi.statusCode);
+      if (resApi.statusCode == 200) {
+        final newMessage = Message(
+          id: DateTime.now().millisecondsSinceEpoch.toString(),
+          text: 'text',
+          senderId: 'user123', // Assume current user is 'user123'
+          timestamp: DateTime.now(),
+        );
+        state = [...state, newMessage];
+      } else {
+        // final newMessage = Message(
+        //   id: DateTime.now().millisecondsSinceEpoch.toString(),
+        //   text: 'error',
+        //   senderId: 'user123', // Assume current user is 'user123'
+        //   timestamp: DateTime.now(),
+        // );
+        // state = [...state, newMessage];
+      }
+    }
+  }
+
   void sendMessage(String text) {
     if (text.trim().isEmpty) return;
 

@@ -60,22 +60,12 @@ class _accountState extends ConsumerState<account> {
                                     ),
                                   ],
                                 ),
-                                child: ClipOval(
-                                  child: Icon(
-                                    Icons.account_circle,
-                                    size: 100,
-                                    color: xColors.color1,
-                                  ),
-                                ),
+                                child: ClipOval(child: Icon(Icons.account_circle, size: 100, color: xColors.color1)),
                               ),
                               SizedBox(height: 16),
                               Text(
                                 profile['nickname'] ?? '',
-                                style: TextStyle(
-                                  fontSize: 24,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.black87,
-                                ),
+                                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.black87),
                               ),
                               const SizedBox(height: 8),
                               Container(
@@ -83,20 +73,14 @@ class _accountState extends ConsumerState<account> {
                                 decoration: BoxDecoration(
                                   color: Colors.white.withOpacity(0.7),
                                   borderRadius: BorderRadius.circular(20),
-                                  border: Border.all(
-                                    color: Colors.white.withOpacity(0.5),
-                                    width: 1,
-                                  ),
+                                  border: Border.all(color: Colors.white.withOpacity(0.5), width: 1),
                                 ),
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     Icon(Icons.account_box, color: Colors.amber.shade700, size: 20),
                                     const SizedBox(width: 8),
-                                    Text(
-                                      profile['role'] ?? '',
-                                      style: TextStyle(fontSize: 16, color: Colors.black54),
-                                    ),
+                                    Text(profile['role'] ?? '', style: TextStyle(fontSize: 16, color: Colors.black54)),
                                   ],
                                 ),
                               ),
@@ -123,11 +107,7 @@ class _accountState extends ConsumerState<account> {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              StatItem(
-                                order: profile['points'].toString(),
-                                label: 'แต้มสะสม',
-                                color: xColors.color2,
-                              ),
+                              StatItem(order: profile['points'].toString(), label: 'แต้มสะสม', color: xColors.color2),
                               SizedBox(width: 40),
                               StatItem(
                                 order: profile['balance'].toString(),
@@ -188,9 +168,7 @@ class _accountState extends ConsumerState<account> {
                               MenuItem(
                                 icon: Icons.pin_drop,
                                 label:
-                                    profile['last_latitude'].toString() +
-                                    ', ' +
-                                    profile['last_longitude'].toString(),
+                                    profile['last_latitude'].toString() + ', ' + profile['last_longitude'].toString(),
                                 iconColor: xColors.color1,
                                 onTap: () {
                                   // Navigator.push(
@@ -230,11 +208,7 @@ class _accountState extends ConsumerState<account> {
                               SizedBox(width: 8),
                               Text(
                                 profile['phone'] ?? '',
-                                style: TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.white,
-                                ),
+                                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white),
                               ),
                             ],
                           ),
@@ -270,12 +244,8 @@ class _accountState extends ConsumerState<account> {
                                 Icon(Icons.logout, color: Colors.white, size: 24),
                                 SizedBox(width: 8),
                                 Text(
-                                  'Logout',
-                                  style: TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.white,
-                                  ),
+                                  'ออกจากระบบ',
+                                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white),
                                 ),
                               ],
                             ),
@@ -334,13 +304,7 @@ class MenuItem extends StatelessWidget {
   final Color iconColor;
   final VoidCallback onTap;
 
-  const MenuItem({
-    super.key,
-    required this.icon,
-    required this.label,
-    required this.iconColor,
-    required this.onTap,
-  });
+  const MenuItem({super.key, required this.icon, required this.label, required this.iconColor, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -353,10 +317,7 @@ class MenuItem extends StatelessWidget {
           children: [
             Container(
               padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: iconColor.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(12),
-              ),
+              decoration: BoxDecoration(color: iconColor.withOpacity(0.1), borderRadius: BorderRadius.circular(12)),
               child: Icon(icon, color: iconColor),
             ),
             const SizedBox(width: 16),

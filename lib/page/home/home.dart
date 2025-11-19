@@ -33,7 +33,8 @@ class _HomeState extends ConsumerState<Home> {
       ref.read(apiStatusProvider.notifier).get();
 
       final isOnline = ref.watch(isOnlineProvider);
-      if (!isOnline) {
+      if (isOnline) {
+        print('isOnline-x');
         ref.read(getAllDestinationProvider.notifier).get();
       }
     });
@@ -83,10 +84,9 @@ class _HomeState extends ConsumerState<Home> {
                               Text(
                                 'คุณ ทดสอบ',
 
-                                style: Theme.of(context).textTheme.titleMedium!.copyWith(
-                                  color: Colors.black54,
-                                  fontWeight: FontWeight.bold,
-                                ),
+                                style: Theme.of(
+                                  context,
+                                ).textTheme.titleMedium!.copyWith(color: Colors.black54, fontWeight: FontWeight.bold),
                               ),
                             ],
                           ),
@@ -135,23 +135,21 @@ class _HomeState extends ConsumerState<Home> {
                                                 Text(
                                                   'Offline',
                                                   textAlign: TextAlign.center,
-                                                  style: Theme.of(context).textTheme.titleMedium!
-                                                      .copyWith(
-                                                        color: Colors.grey,
-                                                        fontWeight: FontWeight.bold,
-                                                        height: 1,
-                                                      ),
+                                                  style: Theme.of(context).textTheme.titleMedium!.copyWith(
+                                                    color: Colors.grey,
+                                                    fontWeight: FontWeight.bold,
+                                                    height: 1,
+                                                  ),
                                                 ),
                                               ],
                                             ),
                                             location.isLoading
                                                 ? Text(
                                                     location.message,
-                                                    style: Theme.of(context).textTheme.titleMedium!
-                                                        .copyWith(
-                                                          color: xColors.color1,
-                                                          fontWeight: FontWeight.normal,
-                                                        ),
+                                                    style: Theme.of(context).textTheme.titleMedium!.copyWith(
+                                                      color: xColors.color1,
+                                                      fontWeight: FontWeight.normal,
+                                                    ),
                                                   )
                                                 : location.address == null
                                                 ? Container()
@@ -159,24 +157,18 @@ class _HomeState extends ConsumerState<Home> {
                                                     children: [
                                                       Text(
                                                         'ตำแหน่งของคุณ',
-                                                        style: Theme.of(context)
-                                                            .textTheme
-                                                            .titleLarge!
-                                                            .copyWith(
-                                                              color: Colors.grey,
-                                                              fontWeight: FontWeight.normal,
-                                                            ),
+                                                        style: Theme.of(context).textTheme.titleLarge!.copyWith(
+                                                          color: Colors.grey,
+                                                          fontWeight: FontWeight.normal,
+                                                        ),
                                                       ),
                                                       Text(
                                                         location.address!,
                                                         textAlign: TextAlign.center,
-                                                        style: Theme.of(context)
-                                                            .textTheme
-                                                            .titleMedium!
-                                                            .copyWith(
-                                                              color: xColors.color1,
-                                                              fontWeight: FontWeight.normal,
-                                                            ),
+                                                        style: Theme.of(context).textTheme.titleMedium!.copyWith(
+                                                          color: xColors.color1,
+                                                          fontWeight: FontWeight.normal,
+                                                        ),
                                                       ),
                                                     ],
                                                   ),
@@ -191,9 +183,7 @@ class _HomeState extends ConsumerState<Home> {
                                                 : GestureDetector(
                                                     onTap: () async {
                                                       isOnlineNotifier.state = !isOnline;
-                                                      ref
-                                                          .read(getAllDestinationProvider.notifier)
-                                                          .get();
+                                                      ref.read(getAllDestinationProvider.notifier).get();
                                                     },
                                                     child: Card(
                                                       color: xColors.color2,
@@ -211,14 +201,11 @@ class _HomeState extends ConsumerState<Home> {
                                                           children: [
                                                             Text(
                                                               !isOnline ? "เปิดออนไลน์" : "ออนไลน์",
-                                                              style: Theme.of(context)
-                                                                  .textTheme
-                                                                  .titleMedium!
-                                                                  .copyWith(
-                                                                    color: Colors.white,
-                                                                    fontWeight: FontWeight.bold,
-                                                                    height: 1,
-                                                                  ),
+                                                              style: Theme.of(context).textTheme.titleMedium!.copyWith(
+                                                                color: Colors.white,
+                                                                fontWeight: FontWeight.bold,
+                                                                height: 1,
+                                                              ),
                                                             ),
                                                           ],
                                                         ),
@@ -237,10 +224,7 @@ class _HomeState extends ConsumerState<Home> {
                                   )
                                 : GoogleMap(
                                     initialCameraPosition: CameraPosition(
-                                      target: LatLng(
-                                        location.position!.latitude,
-                                        location.position!.longitude,
-                                      ),
+                                      target: LatLng(location.position!.latitude, location.position!.longitude),
                                       zoom: 12,
                                     ),
                                     markers: Set<Marker>.of(listMarker),
@@ -251,10 +235,7 @@ class _HomeState extends ConsumerState<Home> {
 
                                       controller.animateCamera(
                                         CameraUpdate.newLatLngZoom(
-                                          LatLng(
-                                            location.position!.latitude,
-                                            location.position!.longitude,
-                                          )!,
+                                          LatLng(location.position!.latitude, location.position!.longitude)!,
                                           14.0,
                                         ),
                                       );
@@ -278,17 +259,13 @@ class _HomeState extends ConsumerState<Home> {
                                       for (int i = 0; i < listDistanceLimit.length; i++)
                                         InkWell(
                                           onTap: () {
-                                            ref
-                                                .read(distanceLimitProvider.notifier)
-                                                .state = double.parse(
+                                            ref.read(distanceLimitProvider.notifier).state = double.parse(
                                               listDistanceLimit[i]['value'].toString(),
                                             );
                                             ref.read(getAllDestinationProvider.notifier).get();
                                           },
                                           child: Material(
-                                            color:
-                                                ref.watch(distanceLimitProvider) ==
-                                                    listDistanceLimit[i]['value']
+                                            color: ref.watch(distanceLimitProvider) == listDistanceLimit[i]['value']
                                                 ? xColors.color1
                                                 : Colors.white,
                                             elevation: 10,
@@ -298,16 +275,14 @@ class _HomeState extends ConsumerState<Home> {
                                               padding: const EdgeInsets.all(20),
                                               child: Text(
                                                 '${NumberFormat('#,###').format(listDistanceLimit[i]['value'])} กม.',
-                                                style: Theme.of(context).textTheme.titleMedium!
-                                                    .copyWith(
-                                                      color:
-                                                          ref.watch(distanceLimitProvider) ==
-                                                              listDistanceLimit[i]['value']
-                                                          ? Colors.white
-                                                          : xColors.color1,
-                                                      fontWeight: FontWeight.bold,
-                                                      height: 1,
-                                                    ),
+                                                style: Theme.of(context).textTheme.titleMedium!.copyWith(
+                                                  color:
+                                                      ref.watch(distanceLimitProvider) == listDistanceLimit[i]['value']
+                                                      ? Colors.white
+                                                      : xColors.color1,
+                                                  fontWeight: FontWeight.bold,
+                                                  height: 1,
+                                                ),
                                               ),
                                             ),
                                           ),
@@ -325,10 +300,7 @@ class _HomeState extends ConsumerState<Home> {
                     },
                     loading: () {
                       return Center(
-                        child: CircularProgressIndicator(
-                          strokeCap: StrokeCap.round,
-                          color: xColors.color1,
-                        ),
+                        child: CircularProgressIndicator(strokeCap: StrokeCap.round, color: xColors.color1),
                       );
                     },
                   ),
@@ -460,19 +432,14 @@ class _HomeState extends ConsumerState<Home> {
                             Stack(
                               alignment: Alignment.topCenter,
                               children: [
-                                Icon(
-                                  FontAwesomeIcons.locationPin,
-                                  color: xColors.color1,
-                                  size: sizeH * .065,
-                                ),
+                                Icon(FontAwesomeIcons.locationPin, color: xColors.color1, size: sizeH * .065),
                                 Container(
                                   padding: EdgeInsets.only(top: 10),
                                   child: Text(
                                     jobDetail['id'].toString(),
-                                    style: Theme.of(context).textTheme.titleLarge!.copyWith(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.bold,
-                                    ),
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.titleLarge!.copyWith(color: Colors.white, fontWeight: FontWeight.bold),
                                   ),
                                 ),
                               ],
@@ -490,14 +457,16 @@ class _HomeState extends ConsumerState<Home> {
                                           Icon(Icons.account_circle, color: xColors.color1),
                                           Text(
                                             jobDetail['jobs_titles'].toString() ?? '',
-                                            style: Theme.of(context).textTheme.titleMedium!
-                                                .copyWith(fontWeight: FontWeight.bold, height: 1),
+                                            style: Theme.of(
+                                              context,
+                                            ).textTheme.titleMedium!.copyWith(fontWeight: FontWeight.bold, height: 1),
                                           ),
 
                                           Text(
                                             '(รหัส : ${jobDetail['device_id'].toString().length >= 11 ? jobDetail['device_id'].toString().substring(5, 11) : jobDetail['device_id'].toString() ?? ''})',
-                                            style: Theme.of(context).textTheme.titleMedium!
-                                                .copyWith(fontWeight: FontWeight.bold, height: 1),
+                                            style: Theme.of(
+                                              context,
+                                            ).textTheme.titleMedium!.copyWith(fontWeight: FontWeight.bold, height: 1),
                                           ),
                                         ],
                                       ),
@@ -508,9 +477,9 @@ class _HomeState extends ConsumerState<Home> {
                                           Icon(Icons.social_distance, color: xColors.color1),
                                           Text(
                                             'ระยะทาง ${NumberFormat('#,##0.00').format(jobDetail['distanceInMeters'] ?? 0)} กม.',
-                                            style: Theme.of(context).textTheme.titleSmall!.copyWith(
-                                              fontWeight: FontWeight.normal,
-                                            ),
+                                            style: Theme.of(
+                                              context,
+                                            ).textTheme.titleSmall!.copyWith(fontWeight: FontWeight.normal),
                                           ),
                                         ],
                                       ),
@@ -536,11 +505,10 @@ class _HomeState extends ConsumerState<Home> {
                                               scrollDirection: Axis.horizontal,
                                               child: Text(
                                                 "${double.parse(jobDetail['latitude'].toString()).toStringAsFixed(4)}, ${double.parse(jobDetail['longitude'].toString()).toStringAsFixed(4)}",
-                                                style: Theme.of(context).textTheme.titleSmall!
-                                                    .copyWith(
-                                                      fontWeight: FontWeight.normal,
-                                                      height: 1,
-                                                    ),
+                                                style: Theme.of(context).textTheme.titleSmall!.copyWith(
+                                                  fontWeight: FontWeight.normal,
+                                                  height: 1,
+                                                ),
                                               ),
                                             ),
                                           ),
@@ -571,9 +539,7 @@ class _HomeState extends ConsumerState<Home> {
                                   child: setPolyLine.isLoading
                                       ? Material(
                                           color: Colors.transparent,
-                                          shape: StadiumBorder(
-                                            side: BorderSide(color: Colors.orange),
-                                          ),
+                                          shape: StadiumBorder(side: BorderSide(color: Colors.orange)),
                                           child: Container(
                                             padding: EdgeInsets.all(5),
                                             child: Row(
@@ -582,9 +548,7 @@ class _HomeState extends ConsumerState<Home> {
                                                 AspectRatio(
                                                   aspectRatio: 1,
                                                   child: CircularProgressIndicator(
-                                                    valueColor: AlwaysStoppedAnimation<Color>(
-                                                      Colors.orange,
-                                                    ),
+                                                    valueColor: AlwaysStoppedAnimation<Color>(Colors.orange),
                                                     strokeWidth: 3,
                                                   ),
                                                 ),
@@ -596,34 +560,28 @@ class _HomeState extends ConsumerState<Home> {
                                           onTap: setPolyLine.isLoading
                                               ? null
                                               : () {
-                                                  ref.read(destinationProvider.notifier).state =
-                                                      jobDetail;
+                                                  ref.read(destinationProvider.notifier).state = jobDetail;
                                                   var destination = ref.watch(destinationProvider);
                                                   print('destination-----x2');
                                                   print(destination);
                                                   if (destination.isNotEmpty) {
-                                                    ref
-                                                        .read(setPolyLineProvider.notifier)
-                                                        .getData();
+                                                    ref.read(setPolyLineProvider.notifier).getData();
                                                   }
                                                 },
 
                                           child: Material(
                                             color: Colors.transparent,
-                                            shape: StadiumBorder(
-                                              side: BorderSide(color: Colors.orange),
-                                            ),
+                                            shape: StadiumBorder(side: BorderSide(color: Colors.orange)),
                                             child: Row(
                                               mainAxisAlignment: MainAxisAlignment.center,
                                               children: [
                                                 Icon(Icons.pin_drop, color: Colors.orange),
                                                 Text(
                                                   'ระยะทาง',
-                                                  style: Theme.of(context).textTheme.titleSmall!
-                                                      .copyWith(
-                                                        color: Colors.orange,
-                                                        fontWeight: FontWeight.normal,
-                                                      ),
+                                                  style: Theme.of(context).textTheme.titleSmall!.copyWith(
+                                                    color: Colors.orange,
+                                                    fontWeight: FontWeight.normal,
+                                                  ),
                                                 ),
                                               ],
                                             ),
@@ -644,10 +602,7 @@ class _HomeState extends ConsumerState<Home> {
                                       var destination = ref.watch(destinationProvider);
                                       print('destination');
                                       print(destination);
-                                      LatLng _destination = LatLng(
-                                        destination['latitude'],
-                                        destination['longitude'],
-                                      );
+                                      LatLng _destination = LatLng(destination['latitude'], destination['longitude']);
 
                                       ref
                                           .read(mapLauncherProvider.notifier)
@@ -669,11 +624,10 @@ class _HomeState extends ConsumerState<Home> {
                                             Icon(Icons.directions, color: xColors.color1),
                                             Text(
                                               'นำทาง',
-                                              style: Theme.of(context).textTheme.titleSmall!
-                                                  .copyWith(
-                                                    color: xColors.color1,
-                                                    fontWeight: FontWeight.normal,
-                                                  ),
+                                              style: Theme.of(context).textTheme.titleSmall!.copyWith(
+                                                color: xColors.color1,
+                                                fontWeight: FontWeight.normal,
+                                              ),
                                             ),
                                           ],
                                         ),
@@ -698,11 +652,7 @@ class _HomeState extends ConsumerState<Home> {
 
                                       child: Padding(
                                         padding: const EdgeInsets.symmetric(horizontal: 10),
-                                        child: Icon(
-                                          FontAwesomeIcons.solidMessage,
-                                          color: xColors.color1,
-                                          size: 17,
-                                        ),
+                                        child: Icon(FontAwesomeIcons.solidMessage, color: xColors.color1, size: 17),
                                       ),
                                     ),
                                   ),
@@ -721,9 +671,7 @@ class _HomeState extends ConsumerState<Home> {
                                           child: AspectRatio(
                                             aspectRatio: 1,
                                             child: CircularProgressIndicator.adaptive(
-                                              valueColor: AlwaysStoppedAnimation<Color>(
-                                                xColors.color1,
-                                              ),
+                                              valueColor: AlwaysStoppedAnimation<Color>(xColors.color1),
                                               strokeWidth: 3,
                                             ),
                                           ),
@@ -737,8 +685,7 @@ class _HomeState extends ConsumerState<Home> {
                                                   return;
                                                 }
                                                 print(jobDetail['status']);
-                                                ref.read(jobDetailProvider.notifier).state =
-                                                    jobDetail;
+                                                ref.read(jobDetailProvider.notifier).state = jobDetail;
                                                 Navigator.push(
                                                   context,
                                                   CupertinoModalPopupRoute(
@@ -762,11 +709,7 @@ class _HomeState extends ConsumerState<Home> {
                                                       print('AcceptJob--------------x');
                                                       // print(save);
                                                       if (save) {
-                                                        ref
-                                                            .read(
-                                                              getAllDestinationProvider.notifier,
-                                                            )
-                                                            .get();
+                                                        ref.read(getAllDestinationProvider.notifier).get();
                                                       }
                                                     }
                                                   }
@@ -774,9 +717,7 @@ class _HomeState extends ConsumerState<Home> {
                                               },
 
                                         child: Material(
-                                          color: jobDetail['status'] == 2
-                                              ? xColors.color1
-                                              : Colors.green,
+                                          color: jobDetail['status'] == 2 ? xColors.color1 : Colors.green,
                                           shape: StadiumBorder(),
                                           child: Padding(
                                             padding: const EdgeInsets.all(10),
@@ -786,14 +727,11 @@ class _HomeState extends ConsumerState<Home> {
                                               children: [
                                                 Icon(Icons.work_outline, color: Colors.white),
                                                 Text(
-                                                  jobDetail['status'] == 2
-                                                      ? 'ปิดงาน'
-                                                      : jobDetail['jobs_msg'] ?? '',
-                                                  style: Theme.of(context).textTheme.titleMedium!
-                                                      .copyWith(
-                                                        color: Colors.white,
-                                                        fontWeight: FontWeight.bold,
-                                                      ),
+                                                  jobDetail['status'] == 2 ? 'ปิดงาน' : jobDetail['jobs_msg'] ?? '',
+                                                  style: Theme.of(context).textTheme.titleMedium!.copyWith(
+                                                    color: Colors.white,
+                                                    fontWeight: FontWeight.bold,
+                                                  ),
                                                 ),
                                               ],
                                             ),
@@ -824,10 +762,9 @@ class _HomeState extends ConsumerState<Home> {
                         quarterTurns: 1,
                         child: Text(
                           jobDetail['jobs_msg'] ?? '',
-                          style: Theme.of(context).textTheme.titleSmall!.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                          ),
+                          style: Theme.of(
+                            context,
+                          ).textTheme.titleSmall!.copyWith(color: Colors.white, fontWeight: FontWeight.bold),
                         ),
                       ),
                     ],
@@ -849,10 +786,9 @@ class _HomeState extends ConsumerState<Home> {
                         quarterTurns: 1,
                         child: Text(
                           jobDetail['jobs_msg'] ?? '',
-                          style: Theme.of(context).textTheme.titleSmall!.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                          ),
+                          style: Theme.of(
+                            context,
+                          ).textTheme.titleSmall!.copyWith(color: Colors.white, fontWeight: FontWeight.bold),
                         ),
                       ),
                     ],
