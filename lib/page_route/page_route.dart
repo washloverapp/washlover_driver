@@ -1,4 +1,5 @@
 // กำหนด GoRouter สำหรับจัดการเส้นทาง
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -16,6 +17,35 @@ import 'package:washlover_driver/page_route/splashScreen.dart';
 
 final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
 final GlobalKey<NavigatorState> _shellNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'shell');
+
+// --- 2. ฟังก์ชันจัดการ Navigation ด้วย GoRouter ---
+void handleFCMNavigation(RemoteMessage message) {
+  final Map<String, dynamic> payload = message.data;
+  print(payload);
+  final String? path = payload['screen'];
+
+  if (path == null) {
+    print('❌ Data Payload ไม่มี Path/route สำหรับ GoRouter');
+    return;
+  }
+
+  // แปลง data payload ทั้งหมดให้เป็น Query Parameters
+  // Ex: /productDetail?id=P1001&category=watches
+  final Uri uri = Uri(
+    path: path,
+    queryParameters: {
+      for (final entry in payload.entries)
+        if (entry.key != 'path') entry.key: entry.value.toString(),
+    },
+  );
+
+  final String targetPath = uri.toString();
+  print('✅ GoRouter Redirecting to: $targetPath');
+
+  // สั่งนำทางโดยใช้ Global Key
+  _rootNavigatorKey.currentContext?.go(targetPath);
+}
+
 final appRouterProvider = Provider<GoRouter>((ref) {
   final getUserData = ref.watch(getUserDataProvider);
   // final userData = auth;

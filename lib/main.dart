@@ -9,6 +9,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:washlover_driver/page_route/page_route.dart';
 import 'package:washlover_driver/service/api_status_controller.dart';
+import 'package:washlover_driver/service/local_storage.dart';
 import 'package:washlover_driver/theme/controller.dart';
 import 'package:washlover_driver/theme/custom_themes.dart';
 
@@ -22,6 +23,7 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   // If you're going to use other Firebase services in the background, such as Firestore,
   // make sure you call `initializeApp` before using other Firebase services.
   print('Handling a background message ${message.messageId}');
+  print('Handling a background message ${message.data}');
 }
 
 void main() async {
@@ -36,13 +38,28 @@ void main() async {
     ),
   );
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
-  // await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  // FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
-  // FirebaseMessaging.onMessage.listen(_firebaseMessagingBackgroundHandler);
-  // await FirebaseMessaging.instance.requestPermission(provisional: true);
-  // var token = await FirebaseMessaging.instance.getToken();
-  // print('token');
-  // print(token);
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+  FirebaseMessaging.onMessage.listen(_firebaseMessagingBackgroundHandler);
+  await FirebaseMessaging.instance.requestPermission(
+    alert: true,
+    announcement: false,
+    badge: true,
+    carPlay: false,
+    criticalAlert: false,
+    provisional: false,
+    sound: true,
+  );
+  // 2. จัดการข้อความเริ่มต้น (Terminated)
+  // ต้องจัดการใน main() ก่อน runApp() เพื่อให้ไม่พลาดการนำทาง
+  RemoteMessage? initialMessage = await FirebaseMessaging.instance.getInitialMessage();
+  if (initialMessage != null) {
+    // ใช้ Future.delayed เพื่อให้ GoRouter มีเวลา Initialize ก่อน
+    Future.delayed(Duration.zero, () {
+      print('🟡 คลิก Notification: นำทางจาก Background ด้วย GoRouter --- runApp()');
+      handleFCMNavigation(initialMessage);
+    });
+  }
   runApp(ProviderScope(child: const MyApp()));
 }
 
@@ -58,12 +75,25 @@ class _MyAppState extends ConsumerState<MyApp> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await ref.read(apiStatus).getEndpoint();
       ref.read(apiStatusProvider.notifier).get();
+
+      var token = await FirebaseMessaging.instance.getToken();
+      print('token');
+      print(token);
+      final localStorageNotifier = ref.read(localStorageServiceProvider.notifier);
+      localStorageNotifier.saveTokenMobile(token!);
+      // localStorageNotifier.getTokenMobile();
 
       // ref.read(listProductTypeProvider.notifier).get();
       // ref.read(listLevelSweetProvider.notifier).get();
       // ref.read(listPlatformProvider.notifier).get();
       // ref.read(listProductOrderProvider.notifier).get(ref);
+      // ตั้งค่า Listener สำหรับการคลิก Notification ขณะแอปฯ อยู่ใน Background
+      FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
+        print('🟡 คลิก Notification: นำทางจาก Background ด้วย GoRouter -- MyApp');
+        handleFCMNavigation(message);
+      });
     });
   }
 

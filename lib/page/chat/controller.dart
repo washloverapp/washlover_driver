@@ -1,9 +1,9 @@
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
+import 'package:washlover_driver/page/chat/socket.io.dart';
 import 'package:washlover_driver/service/apiUrl.dart';
 import 'package:washlover_driver/service/local_storage.dart';
 
@@ -11,15 +11,19 @@ final onTapMenu = StateProvider<bool>((ref) => false);
 final slideTopProvider = StateProvider<bool>((ref) => true);
 
 class Message {
-  final String id;
-  final String text;
-  final String senderId; // ID ของผู้ส่ง (เช่น 'user123' คือตัวเรา)
+  final String msg;
+  final String user; // ID ของผู้ส่ง (เช่น 'user123' คือตัวเรา)
   final DateTime timestamp;
 
-  Message({required this.id, required this.text, required this.senderId, required this.timestamp});
+  Message({required this.msg, required this.user, required this.timestamp});
 
-  // Property ที่ช่วยตรวจสอบว่าเป็นข้อความของเราเองหรือไม่
-  bool get isSentByMe => senderId == 'user123';
+  factory Message.fromJson(Map<String, dynamic> json) {
+    return Message(
+      msg: json['msg'] as String,
+      user: json['user'] as String,
+      timestamp: DateTime.parse(json['timestamp'] as String),
+    );
+  }
 }
 
 class GetListMessenger extends StateNotifier<List<Message>> {
@@ -32,82 +36,91 @@ class GetListMessenger extends StateNotifier<List<Message>> {
   void build() {
     var x = [
       Message(
-        id: '1',
-        text: 'สวัสดีครับ เป็นยังไงบ้าง?',
-        senderId: 'user456',
+        msg: 'สวัสดีครับ เป็นยังไงบ้าง?',
+        user: 'user456',
         timestamp: DateTime.now().subtract(const Duration(minutes: 5)),
       ),
       Message(
-        id: '2',
-        text: 'สบายดีครับ! คุณล่ะ?',
-        senderId: 'user123',
+        msg: 'สบายดีครับ! คุณล่ะ?',
+        user: 'user123',
         timestamp: DateTime.now().subtract(const Duration(minutes: 4)),
       ),
     ];
 
     state = x;
   }
-
-  void getMessages() async {
-    final localStorage = ref.watch(localStorageServiceProvider);
-    final userData = localStorage.userData;
-    if (userData.isNotEmpty) {
-      Map<String, dynamic> header = {
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer ${userData['token']}',
-      };
-
-      final dio = Dio();
-      String path = '${apiUrl}/api/chat/history';
-      print(path);
-      //
-      // print(header);
-
-      final resApi = await dio.get(
-        path,
-
-        // data: {'device_id': device_id},
-        options: Options(headers: header, validateStatus: (_) => true),
-      );
-      print(resApi);
-      print(resApi.data['status']);
-      // print(resApi.data['data']);
-      print(resApi.statusCode);
-      if (resApi.statusCode == 200) {
-        final newMessage = Message(
-          id: DateTime.now().millisecondsSinceEpoch.toString(),
-          text: 'text',
-          senderId: 'user123', // Assume current user is 'user123'
-          timestamp: DateTime.now(),
-        );
-        state = [...state, newMessage];
-      } else {
-        // final newMessage = Message(
-        //   id: DateTime.now().millisecondsSinceEpoch.toString(),
-        //   text: 'error',
-        //   senderId: 'user123', // Assume current user is 'user123'
-        //   timestamp: DateTime.now(),
-        // );
-        // state = [...state, newMessage];
-      }
-    }
-  }
-
-  void sendMessage(String text) {
-    if (text.trim().isEmpty) return;
-
-    final newMessage = Message(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
-      text: text,
-      senderId: 'user123', // Assume current user is 'user123'
-      timestamp: DateTime.now(),
-    );
-
-    // Update state immutably
-    state = [...state, newMessage];
-  }
 }
 
 final chatListProvider = StateNotifierProvider<GetListMessenger, List<Message>>((ref) {
   return GetListMessenger(ref);
 });
+
+//-------------------
+
+// State เป็นรายการข้อความทั้งหมด
+typedef ChatState = List<Message>;
+
+final chatNotifierProvider = StateNotifierProvider<ChatNotifier, ChatState>((ref) {
+  final service = SocketService();
+
+  return ChatNotifier(service);
+});
+
+class ChatNotifier extends StateNotifier<ChatState> {
+  final SocketService _socketService;
+
+  // ChatNotifier(this._socketService) : super([]) {
+  // 3. เริ่มฟัง Stream จาก SocketService ทันทีที่ Notifier ถูกสร้าง
+  //   _socketService.messageStream.listen((newMessage) {
+  //     // เมื่อได้รับข้อความใหม่ ให้เพิ่มข้อความนั้นลงในรายการสถานะ (state)
+  //     // Riverpod จะแจ้งเตือน UI ให้ทำการ rebuild
+  //     print('newMessage');
+  //     print(newMessage);
+  //     state = [...state, newMessage];
+  //   });
+  // }
+
+  ChatNotifier(this._socketService) : super([]);
+
+  // เมธอดสำหรับส่งข้อความ (UI จะเรียกเมธอดนี้)
+  void send(String text, String senderId, String room) {
+    _socketService.sendMessage(text, senderId, room);
+
+    // *ทางเลือก*: เพิ่มข้อความที่ส่งทันทีในรายการแชทก่อนรอการตอบกลับจาก server
+    // เพื่อให้ UI รู้สึกว่าเร็วขึ้น (Optimistic Update)
+    final tempMessage = Message(msg: text, user: senderId, timestamp: DateTime.now());
+    state = [...state, tempMessage];
+  }
+
+  void addChat(Message tempMessage) {
+    // *ทางเลือก*: เพิ่มข้อความที่ส่งทันทีในรายการแชทก่อนรอการตอบกลับจาก server
+    // เพื่อให้ UI รู้สึกว่าเร็วขึ้น (Optimistic Update)
+    // final tempMessage = Message(msg: text, user: senderId, timestamp: DateTime.now());
+    state = [...state, tempMessage];
+  }
+
+  void clearChat() {
+    // *ทางเลือก*: เพิ่มข้อความที่ส่งทันทีในรายการแชทก่อนรอการตอบกลับจาก server
+    // เพื่อให้ UI รู้สึกว่าเร็วขึ้น (Optimistic Update)
+    // final tempMessage = Message(msg: text, user: senderId, timestamp: DateTime.now());
+    state = [];
+  }
+
+  Future<void> getChat(String room) async {
+    print('getChat');
+    final dio = Dio();
+    String path = '${kSocketUrl}/api/history/${room}';
+    print(path);
+    final resApi = await dio.get(path);
+
+    print('resApi----s');
+    print(resApi.statusCode);
+    print(resApi.data);
+    if (resApi.statusCode == 200) {
+      List<dynamic> jsonList = resApi.data;
+      List<Message> listMessage = jsonList.map((item) => Message.fromJson(item)).toList();
+
+      state = listMessage;
+    }
+  }
+}

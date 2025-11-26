@@ -9,7 +9,7 @@ class GetProfile extends StateNotifier<AsyncValue<dynamic>> {
   GetProfile(this.ref) : super(AsyncValue.loading());
   final Ref ref;
 
-  void get() async {
+  Future<void> get() async {
     print('GetProfile');
 
     try {

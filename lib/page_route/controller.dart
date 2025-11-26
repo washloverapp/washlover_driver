@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:washlover_driver/page/Acount/controller.dart';
 import 'package:washlover_driver/page/home/controller.dart';
 import 'package:washlover_driver/service/apiUrl.dart';
 import 'package:washlover_driver/service/api_status_controller.dart';
@@ -124,14 +125,11 @@ class GetUserDataNotifier extends StateNotifier<AsyncValue<Map<String, dynamic>>
   }
 }
 
-final getUserDataProvider =
-    StateNotifierProvider<GetUserDataNotifier, AsyncValue<Map<String, dynamic>>>(
-      (ref) => GetUserDataNotifier(ref),
-    );
-
-final loadDataProvider = StateNotifierProvider<LoadDataNotifier, AsyncValue<void>>(
-  (ref) => LoadDataNotifier(ref),
+final getUserDataProvider = StateNotifierProvider<GetUserDataNotifier, AsyncValue<Map<String, dynamic>>>(
+  (ref) => GetUserDataNotifier(ref),
 );
+
+final loadDataProvider = StateNotifierProvider<LoadDataNotifier, AsyncValue<void>>((ref) => LoadDataNotifier(ref));
 
 class LoadDataNotifier extends StateNotifier<AsyncValue<void>> {
   LoadDataNotifier(this.ref) : super(AsyncValue.data([]));
@@ -143,6 +141,7 @@ class LoadDataNotifier extends StateNotifier<AsyncValue<void>> {
     state = await AsyncValue.guard(() async {
       try {
         await ref.read(localStorageServiceProvider.notifier).getUserData();
+        await ref.read(getProfileProvider.notifier).get();
 
         // ref.read(menuSelectedIndex.notifier).changeIndex(0);
         // ref.read(listAscTypeProvider.notifier).get();

@@ -1,8 +1,6 @@
-import 'dart:convert';
 import 'dart:ui' as ui;
 
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
@@ -719,6 +717,198 @@ class AcceptJobNotifier extends StateNotifier<AsyncValue<bool>> {
 }
 
 final acceptJobController = StateNotifierProvider<AcceptJobNotifier, AsyncValue<bool>>((ref) => AcceptJobNotifier(ref));
+
+class EndJobNotifier extends StateNotifier<AsyncValue<bool>> {
+  EndJobNotifier(this.ref) : super(AsyncData(false));
+  final Ref ref;
+
+  Future<bool> endJob(String device_id) async {
+    state = const AsyncValue.loading();
+    state = await AsyncValue.guard(
+      () async {
+        final localStorage = ref.watch(localStorageServiceProvider);
+        final userData = localStorage.userData;
+        if (userData.isNotEmpty) {
+          Map<String, dynamic> header = {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ${userData['token']}',
+          };
+
+          final dio = Dio();
+          String path = '${apiUrl}/api/update_status';
+          print(path);
+          //
+          // print(header);
+
+          final resApi = await dio.post(
+            path,
+
+            data: {'device_id': device_id, 'new_status': 4},
+            options: Options(headers: header, validateStatus: (_) => true),
+          );
+          print(resApi);
+          // print(resApi.data['status']);
+          // print(resApi.data['data']);
+          print(resApi.statusCode);
+          if (resApi.statusCode == 200) {
+            return true;
+          } else {
+            return false;
+          }
+        } else {
+          return false;
+        }
+      },
+
+      // else{
+      //   return false;
+      // }
+    );
+    if (state.hasError) {
+      throw "${state.error}";
+    }
+    return state.value!;
+  }
+
+  Future<bool> saveLocation(String device_id) async {
+    state = const AsyncValue.loading();
+    state = await AsyncValue.guard(
+      () async {
+        final localStorage = ref.watch(localStorageServiceProvider);
+        final userData = localStorage.userData;
+        if (userData.isNotEmpty) {
+          Map<String, dynamic> header = {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ${userData['token']}',
+          };
+          final dio = Dio();
+          String path = '${apiUrl}/api/save_location';
+          print(path);
+          //
+          // print(header);
+          final userPositionAsync = ref.watch(locationProvider);
+          var destination = ref.watch(destinationProvider);
+
+          LatLng _currentLocation = LatLng(userPositionAsync.position!.latitude, userPositionAsync.position!.longitude);
+          final resApi = await dio.post(
+            path,
+            data: {
+              'device_id': device_id,
+              'job_id': device_id,
+              'latitude': _currentLocation.latitude,
+              'longitude': _currentLocation.longitude,
+              'speed': userPositionAsync.position!.speed,
+              'accuracy': userPositionAsync.position!.accuracy,
+              'timestamp': DateTime.now().toIso8601String(),
+            },
+
+            options: Options(headers: header, validateStatus: (_) => true),
+          );
+          print(resApi);
+          // print(resApi.data['status']);
+          // print(resApi.data['data']);
+          print(resApi.statusCode);
+          if (resApi.statusCode == 200) {
+            return true;
+          } else {
+            return false;
+          }
+        } else {
+          return false;
+        }
+      },
+
+      // else{
+      //   return false;
+      // }
+    );
+    if (state.hasError) {
+      throw "${state.error}";
+    }
+    return state.value!;
+  }
+}
+
+final endJobController = StateNotifierProvider<EndJobNotifier, AsyncValue<bool>>((ref) => EndJobNotifier(ref));
+
+class SendNotifyNotifier extends StateNotifier<AsyncValue<bool>> {
+  SendNotifyNotifier(this.ref) : super(AsyncData(false));
+  final Ref ref;
+
+  Future<bool> sendNotify(String token) async {
+    state = const AsyncValue.loading();
+    state = await AsyncValue.guard(() async {
+      final localStorage = ref.watch(localStorageServiceProvider);
+      final userData = localStorage.userData;
+      if (userData.isNotEmpty) {
+        final Dio dio = Dio();
+        Map<String, dynamic> header = {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ${userData['token']}',
+        };
+        final Map<String, dynamic> data = {
+          "token": token,
+          "title": "แจ้งเตือน API ใหม่!",
+          "body": "ระบบได้ส่งข้อความผ่าน API",
+          "data": {"screen": "/History", "product_id": "P12345"},
+        };
+        String path = 'http://192.168.1.183:3000/send-fcm-driver';
+        print(path);
+        print(token);
+        final response = await dio.post(
+          path,
+          data: data,
+          options: Options(headers: header, validateStatus: (_) => true),
+        );
+        if (response.statusCode == 200 && response.data['success'] == true) {
+          print("✅ ส่งข้อความ FCM สำเร็จจาก Flutter.");
+          return true;
+        } else {
+          print("❌ ส่งข้อความ FCM ล้มเหลว. Server Response: ${response.data}");
+          return false;
+        }
+        // Map<String, dynamic> header = {
+        //   'Content-Type': 'application/json',
+        //   'Authorization': 'Bearer ${userData['token']}',
+        // };
+
+        //
+        // print(header);
+
+        // final resApi = await dio.post(
+        //   path,
+        //
+        //   data: {
+        //     "token": token,
+        //     "title": "แจ้งเตือน API ใหม่!",
+        //     "body": "ระบบได้ส่งข้อความผ่าน Express.js API",
+        //     "data": {"screen": "product_details", "product_id": "P12345"},
+        //   },
+        //   options: Options(headers: header, validateStatus: (_) => true),
+        // );
+        // print(resApi);
+        // // print(resApi.data['status']);
+        // // print(resApi.data['data']);
+        // print(resApi.statusCode);
+        // if (resApi.statusCode == 200) {
+        //   return true;
+        // } else {
+        //   return false;
+        // }
+      } else {
+        return false;
+      }
+    });
+    if (state.hasError) {
+      throw "${state.error}";
+    }
+    return state.value!;
+  }
+}
+
+final sendNotifyController = StateNotifierProvider<SendNotifyNotifier, AsyncValue<bool>>(
+  (ref) => SendNotifyNotifier(ref),
+);
 
 class MapLauncherNotifier extends Notifier<void> {
   @override

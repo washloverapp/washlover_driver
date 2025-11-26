@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:washlover_driver/page/Login/controller.dart';
+import 'package:washlover_driver/page_route/controller.dart';
 import 'package:washlover_driver/service/local_storage.dart';
 import 'package:washlover_driver/theme/custom_themes.dart';
 // import '../../widgets/snackbar.dart';
@@ -50,18 +51,16 @@ class _sign_loginState extends ConsumerState<sign_login> {
                   controller: _phoneController,
                   validator: (value) => value!.isEmpty ? 'กรอกเบอร์โทร' : null,
 
-                  style: Theme.of(context).textTheme.titleMedium!.copyWith(
-                    color: Colors.black,
-                    fontWeight: FontWeight.normal,
-                  ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleMedium!.copyWith(color: Colors.black, fontWeight: FontWeight.normal),
 
                   decoration: InputDecoration(
                     contentPadding: EdgeInsets.zero,
                     // icon: Icon(icon, color: xColors.color1, size: 22.0),
-                    hintStyle: Theme.of(context).textTheme.titleSmall!.copyWith(
-                      color: Colors.black54,
-                      fontWeight: FontWeight.normal,
-                    ),
+                    hintStyle: Theme.of(
+                      context,
+                    ).textTheme.titleSmall!.copyWith(color: Colors.black54, fontWeight: FontWeight.normal),
                     filled: true,
                     fillColor: CupertinoColors.systemFill,
                     prefixIcon: Padding(
@@ -95,11 +94,9 @@ class _sign_loginState extends ConsumerState<sign_login> {
                       borderRadius: BorderRadius.circular(10),
                       borderSide: BorderSide(color: Colors.grey),
                     ),
-                    errorStyle: Theme.of(context).textTheme.labelLarge!.copyWith(
-                      color: xColors.color2,
-                      fontWeight: FontWeight.normal,
-                      height: 1,
-                    ),
+                    errorStyle: Theme.of(
+                      context,
+                    ).textTheme.labelLarge!.copyWith(color: xColors.color2, fontWeight: FontWeight.normal, height: 1),
                   ),
 
                   keyboardType: TextInputType.number,
@@ -111,18 +108,16 @@ class _sign_loginState extends ConsumerState<sign_login> {
                   controller: _passwordController,
                   validator: (value) => value!.isEmpty ? 'กรอกรหัสผ่าน' : null,
 
-                  style: Theme.of(context).textTheme.titleMedium!.copyWith(
-                    color: Colors.black,
-                    fontWeight: FontWeight.normal,
-                  ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleMedium!.copyWith(color: Colors.black, fontWeight: FontWeight.normal),
                   obscureText: _obscurePassword,
                   decoration: InputDecoration(
                     contentPadding: EdgeInsets.zero,
                     // icon: Icon(icon, color: xColors.color1, size: 22.0),
-                    hintStyle: Theme.of(context).textTheme.titleSmall!.copyWith(
-                      color: Colors.black54,
-                      fontWeight: FontWeight.normal,
-                    ),
+                    hintStyle: Theme.of(
+                      context,
+                    ).textTheme.titleSmall!.copyWith(color: Colors.black54, fontWeight: FontWeight.normal),
                     filled: true,
                     fillColor: CupertinoColors.systemFill,
                     prefixIcon: Icon(FontAwesomeIcons.key, color: xColors.color1),
@@ -160,11 +155,9 @@ class _sign_loginState extends ConsumerState<sign_login> {
                       borderRadius: BorderRadius.circular(10),
                       borderSide: BorderSide(color: Colors.grey),
                     ),
-                    errorStyle: Theme.of(context).textTheme.labelLarge!.copyWith(
-                      color: xColors.color2,
-                      fontWeight: FontWeight.normal,
-                      height: 1,
-                    ),
+                    errorStyle: Theme.of(
+                      context,
+                    ).textTheme.labelLarge!.copyWith(color: xColors.color2, fontWeight: FontWeight.normal, height: 1),
                   ),
                   keyboardType: TextInputType.text,
                 ),
@@ -179,10 +172,7 @@ class _sign_loginState extends ConsumerState<sign_login> {
               borderRadius: BorderRadius.circular(25),
               child: Container(
                 // margin: const EdgeInsets.only(top: 140.0),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(25),
-                  color: xColors.color1,
-                ),
+                decoration: BoxDecoration(borderRadius: BorderRadius.circular(25), color: xColors.color1),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -219,12 +209,10 @@ class _sign_loginState extends ConsumerState<sign_login> {
                           // print(data.isEmpty);
                           if (data.isNotEmpty) {
                             localStorage.saveUserData(data);
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text('เข้าสู่ระบบสำเร็จ'),
-                                backgroundColor: xColors.suc,
-                              ),
-                            );
+                            ref.read(getUserDataProvider.notifier).getData();
+                            ScaffoldMessenger.of(
+                              context,
+                            ).showSnackBar(SnackBar(content: Text('เข้าสู่ระบบสำเร็จ'), backgroundColor: xColors.suc));
                             context.go('/home');
                           } else {
                             ScaffoldMessenger.of(context).showSnackBar(
@@ -238,11 +226,9 @@ class _sign_loginState extends ConsumerState<sign_login> {
                       },
                       child: Text(
                         'LOGIN',
-                        style: Theme.of(context).textTheme.titleMedium!.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                          height: 1,
-                        ),
+                        style: Theme.of(
+                          context,
+                        ).textTheme.titleMedium!.copyWith(color: Colors.white, fontWeight: FontWeight.bold, height: 1),
                       ),
                     ),
                   ],

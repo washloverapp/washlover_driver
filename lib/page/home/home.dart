@@ -2,16 +2,18 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:intl/intl.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:washlover_driver/page/Layouts/controller.dart';
 import 'package:washlover_driver/page/home/alert_comfirm.dart';
-import 'package:washlover_driver/page/home/driverpage.dart';
+import 'package:washlover_driver/page/home/alert_endJob.dart';
 import 'package:washlover_driver/service/api_status_controller.dart';
+import 'package:washlover_driver/service/fcm_service.dart';
+import 'package:washlover_driver/service/local_storage.dart';
 import 'package:washlover_driver/theme/custom_themes.dart';
-
+import 'dart:io' show Platform;
 import 'controller.dart'; // ถ้าคุณใช้ map style
 
 class Home extends ConsumerStatefulWidget {
@@ -22,9 +24,6 @@ class Home extends ConsumerStatefulWidget {
 }
 
 class _HomeState extends ConsumerState<Home> {
-  String _orderCodes = '';
-  int _acceptedOrders = 0;
-
   @override
   void initState() {
     super.initState();
@@ -56,7 +55,7 @@ class _HomeState extends ConsumerState<Home> {
     final getAllDestination = ref.watch(getAllDestinationProvider);
 
     final location = ref.watch(locationProvider);
-    final locationNotifier = ref.read(locationProvider.notifier);
+
     final listDistanceLimit = ref.watch(listDistanceLimitProvider);
 
     return PopScope(
@@ -182,6 +181,11 @@ class _HomeState extends ConsumerState<Home> {
                                                 ? Container()
                                                 : GestureDetector(
                                                     onTap: () async {
+                                                      // final localStorage = ref.watch(localStorageServiceProvider);
+                                                      // final token = localStorage.tokenMobile;
+                                                      // print('sendNotification');
+                                                      // print(token);
+                                                      // ref.read(sendNotifyController.notifier).sendNotify(token);
                                                       isOnlineNotifier.state = !isOnline;
                                                       ref.read(getAllDestinationProvider.notifier).get();
                                                     },
@@ -499,19 +503,78 @@ class _HomeState extends ConsumerState<Home> {
                                         spacing: 5,
                                         children: [
                                           Icon(Icons.location_on, color: xColors.color1),
-
-                                          Expanded(
-                                            child: SingleChildScrollView(
-                                              scrollDirection: Axis.horizontal,
-                                              child: Text(
-                                                "${double.parse(jobDetail['latitude'].toString()).toStringAsFixed(4)}, ${double.parse(jobDetail['longitude'].toString()).toStringAsFixed(4)}",
-                                                style: Theme.of(context).textTheme.titleSmall!.copyWith(
-                                                  fontWeight: FontWeight.normal,
-                                                  height: 1,
-                                                ),
-                                              ),
-                                            ),
+                                          Text(
+                                            "${double.parse(jobDetail['latitude'].toString()).toStringAsFixed(4)}, ${double.parse(jobDetail['longitude'].toString()).toStringAsFixed(4)}",
+                                            style: Theme.of(
+                                              context,
+                                            ).textTheme.titleSmall!.copyWith(fontWeight: FontWeight.normal, height: 1),
                                           ),
+                                          setPolyLine.isLoading
+                                              ? Material(
+                                                  color: Colors.transparent,
+                                                  shape: StadiumBorder(side: BorderSide(color: Colors.orange)),
+                                                  child: Padding(
+                                                    padding: const EdgeInsets.symmetric(horizontal: 15.0, vertical: 5),
+                                                    child: Stack(
+                                                      alignment: AlignmentGeometry.center,
+                                                      children: [
+                                                        // Icon(Icons.pin_drop, color: Colors.orange),
+                                                        Text(
+                                                          '       ',
+                                                          style: Theme.of(context).textTheme.titleSmall!.copyWith(
+                                                            color: Colors.orange,
+                                                            fontWeight: FontWeight.normal,
+                                                            height: 1,
+                                                          ),
+                                                        ),
+                                                        SizedBox(
+                                                          width: 10,
+                                                          height: 10,
+                                                          child: CircularProgressIndicator(
+                                                            strokeCap: StrokeCap.round,
+                                                            color: Colors.orange,
+                                                            strokeWidth: 3,
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                )
+                                              : InkWell(
+                                                  onTap: setPolyLine.isLoading
+                                                      ? null
+                                                      : () {
+                                                          ref.read(destinationProvider.notifier).state = jobDetail;
+                                                          var destination = ref.watch(destinationProvider);
+                                                          print('destination-----x2');
+                                                          print(destination);
+                                                          if (destination.isNotEmpty) {
+                                                            ref.read(setPolyLineProvider.notifier).getData();
+                                                          }
+                                                        },
+
+                                                  child: Material(
+                                                    color: Colors.transparent,
+                                                    shape: StadiumBorder(side: BorderSide(color: Colors.orange)),
+                                                    child: Padding(
+                                                      padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 5),
+                                                      child: Row(
+                                                        mainAxisAlignment: MainAxisAlignment.center,
+                                                        children: [
+                                                          // Icon(Icons.pin_drop, color: Colors.orange),
+                                                          Text(
+                                                            'ระยะทาง',
+                                                            style: Theme.of(context).textTheme.titleSmall!.copyWith(
+                                                              color: Colors.orange,
+                                                              fontWeight: FontWeight.normal,
+                                                              height: 1,
+                                                            ),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
                                         ],
                                       ),
                                     ],
@@ -532,65 +595,89 @@ class _HomeState extends ConsumerState<Home> {
                         crossAxisAlignment: CrossAxisAlignment.end,
 
                         children: [
-                          Expanded(
-                            child: Column(
-                              children: [
-                                Expanded(
-                                  child: setPolyLine.isLoading
-                                      ? Material(
-                                          color: Colors.transparent,
-                                          shape: StadiumBorder(side: BorderSide(color: Colors.orange)),
-                                          child: Container(
-                                            padding: EdgeInsets.all(5),
-                                            child: Row(
-                                              mainAxisAlignment: MainAxisAlignment.center,
-                                              children: [
-                                                AspectRatio(
-                                                  aspectRatio: 1,
-                                                  child: CircularProgressIndicator(
-                                                    valueColor: AlwaysStoppedAnimation<Color>(Colors.orange),
-                                                    strokeWidth: 3,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        )
-                                      : InkWell(
-                                          onTap: setPolyLine.isLoading
-                                              ? null
-                                              : () {
-                                                  ref.read(destinationProvider.notifier).state = jobDetail;
-                                                  var destination = ref.watch(destinationProvider);
-                                                  print('destination-----x2');
-                                                  print(destination);
-                                                  if (destination.isNotEmpty) {
-                                                    ref.read(setPolyLineProvider.notifier).getData();
-                                                  }
-                                                },
-
-                                          child: Material(
+                          if (jobDetail['status'] != 1)
+                            Expanded(
+                              child: Column(
+                                children: [
+                                  Expanded(
+                                    child: ref.watch(endJobController).isLoading
+                                        ? Material(
                                             color: Colors.transparent,
                                             shape: StadiumBorder(side: BorderSide(color: Colors.orange)),
-                                            child: Row(
-                                              mainAxisAlignment: MainAxisAlignment.center,
-                                              children: [
-                                                Icon(Icons.pin_drop, color: Colors.orange),
-                                                Text(
-                                                  'ระยะทาง',
-                                                  style: Theme.of(context).textTheme.titleSmall!.copyWith(
-                                                    color: Colors.orange,
-                                                    fontWeight: FontWeight.normal,
+                                            child: Container(
+                                              padding: EdgeInsets.all(5),
+                                              child: Row(
+                                                mainAxisAlignment: MainAxisAlignment.center,
+                                                children: [
+                                                  AspectRatio(
+                                                    aspectRatio: 1,
+                                                    child: CircularProgressIndicator(
+                                                      valueColor: AlwaysStoppedAnimation<Color>(Colors.orange),
+                                                      strokeWidth: 3,
+                                                    ),
                                                   ),
-                                                ),
-                                              ],
+                                                ],
+                                              ),
+                                            ),
+                                          )
+                                        : InkWell(
+                                            onTap: ref.watch(endJobController).isLoading
+                                                ? null
+                                                : () async {
+                                                    print(jobDetail);
+                                                    ref.read(jobDetailProvider.notifier).state = jobDetail;
+                                                    Navigator.push(
+                                                      context,
+                                                      CupertinoModalPopupRoute(
+                                                        barrierColor: Colors.black54.withOpacity(.5),
+                                                        builder: (context) {
+                                                          return AlertEndjob(1);
+                                                        },
+                                                      ),
+                                                    ).then((value) async {
+                                                      print(value);
+                                                      if (value != null) {
+                                                        bool save = await ref
+                                                            .read(endJobController.notifier)
+                                                            .saveLocation(jobDetail['device_id']);
+                                                        print('saveLocation--------------x');
+                                                        // print(save);
+                                                        if (save) {
+                                                          bool save = await ref
+                                                              .read(endJobController.notifier)
+                                                              .endJob(jobDetail['device_id']);
+                                                          print('endJob--------------x');
+                                                          // print(save);
+                                                          if (save) {
+                                                            ref.read(getAllDestinationProvider.notifier).get();
+                                                          }
+                                                        }
+                                                      }
+                                                    });
+                                                  },
+                                            child: Material(
+                                              color: Colors.transparent,
+                                              shape: StadiumBorder(side: BorderSide(color: xColors.color4)),
+                                              child: Row(
+                                                spacing: 5,
+                                                mainAxisAlignment: MainAxisAlignment.center,
+                                                children: [
+                                                  Icon(Icons.save, color: xColors.color4),
+                                                  Text(
+                                                    'ปิดงาน',
+                                                    style: Theme.of(context).textTheme.titleSmall!.copyWith(
+                                                      color: xColors.color4,
+                                                      fontWeight: FontWeight.normal,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
                                             ),
                                           ),
-                                        ),
-                                ),
-                              ],
+                                  ),
+                                ],
+                              ),
                             ),
-                          ),
                           if (jobDetail['status'] == 2)
                             Column(
                               children: [
@@ -604,12 +691,16 @@ class _HomeState extends ConsumerState<Home> {
                                       print(destination);
                                       LatLng _destination = LatLng(destination['latitude'], destination['longitude']);
 
-                                      ref
-                                          .read(mapLauncherProvider.notifier)
-                                          .launchGoogleMapsNavigator(
-                                            destinationLat: _destination.latitude,
-                                            destinationLng: _destination.longitude,
-                                          );
+                                      if (Platform.isAndroid) {
+                                        ref
+                                            .read(mapLauncherProvider.notifier)
+                                            .launchGoogleMapsNavigator(
+                                              destinationLat: _destination.latitude,
+                                              destinationLng: _destination.longitude,
+                                            );
+                                      } else {
+                                        ref.read(mapLauncherProvider.notifier).launchGoogleMapsOrAppStore();
+                                      }
                                     },
 
                                     child: Material(
@@ -643,6 +734,7 @@ class _HomeState extends ConsumerState<Home> {
                                 Expanded(
                                   child: InkWell(
                                     onTap: () {
+                                      ref.read(destinationProvider.notifier).state = jobDetail;
                                       context.push('/Chat');
                                     },
 
@@ -659,7 +751,7 @@ class _HomeState extends ConsumerState<Home> {
                                 ),
                               ],
                             ),
-                          if (jobDetail['status'] != 4 && jobDetail['status'] != 2)
+                          if (jobDetail['status'] == 1)
                             Expanded(
                               child: Padding(
                                 padding: const EdgeInsets.symmetric(horizontal: 0),
@@ -681,9 +773,6 @@ class _HomeState extends ConsumerState<Home> {
                                         onTap: ref.watch(acceptJobController).isLoading
                                             ? null
                                             : () async {
-                                                if (jobDetail['status'] == 4) {
-                                                  return;
-                                                }
                                                 print(jobDetail['status']);
                                                 ref.read(jobDetailProvider.notifier).state = jobDetail;
                                                 Navigator.push(
@@ -716,26 +805,29 @@ class _HomeState extends ConsumerState<Home> {
                                                 });
                                               },
 
-                                        child: Material(
-                                          color: jobDetail['status'] == 2 ? xColors.color1 : Colors.green,
-                                          shape: StadiumBorder(),
-                                          child: Padding(
-                                            padding: const EdgeInsets.all(10),
-                                            child: Row(
-                                              spacing: 5,
-                                              mainAxisAlignment: MainAxisAlignment.center,
-                                              children: [
-                                                Icon(Icons.work_outline, color: Colors.white),
-                                                Text(
-                                                  jobDetail['status'] == 2 ? 'ปิดงาน' : jobDetail['jobs_msg'] ?? '',
-                                                  style: Theme.of(context).textTheme.titleMedium!.copyWith(
-                                                    color: Colors.white,
-                                                    fontWeight: FontWeight.bold,
-                                                  ),
+                                        child: Column(
+                                          children: [
+                                            Expanded(
+                                              child: Material(
+                                                color: jobDetail['status'] == 2 ? xColors.color1 : Colors.green,
+                                                shape: StadiumBorder(),
+                                                child: Row(
+                                                  spacing: 5,
+                                                  mainAxisAlignment: MainAxisAlignment.center,
+                                                  children: [
+                                                    Icon(Icons.work_outline, color: Colors.white),
+                                                    Text(
+                                                      jobDetail['status'] == 2 ? 'ปิดงาน' : jobDetail['jobs_msg'] ?? '',
+                                                      style: Theme.of(context).textTheme.titleMedium!.copyWith(
+                                                        color: Colors.white,
+                                                        fontWeight: FontWeight.bold,
+                                                      ),
+                                                    ),
+                                                  ],
                                                 ),
-                                              ],
+                                              ),
                                             ),
-                                          ),
+                                          ],
                                         ),
                                       ),
                               ),

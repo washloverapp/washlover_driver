@@ -5,15 +5,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:washlover_driver/page/Acount/controller.dart';
 
 import 'package:washlover_driver/page/chat/controller.dart';
-import 'package:washlover_driver/page/history/controller.dart';
+import 'package:washlover_driver/page/chat/socket.io.dart';
 import 'package:washlover_driver/page/home/controller.dart';
 import 'package:washlover_driver/service/api_status_controller.dart';
 import 'package:washlover_driver/theme/custom_themes.dart';
-import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 
 class ChatScreen extends ConsumerStatefulWidget {
   const ChatScreen({super.key});
@@ -37,7 +36,7 @@ class _ChatState extends ConsumerState<ChatScreen> {
     //   );
     // }
     if (tk.position.userScrollDirection == ScrollDirection.reverse) {
-      print('scrolled down');
+      // print('scrolled down');
       FocusScope.of(context).requestFocus(FocusNode());
       Scrollable.ensureVisible(
         myFocusNode.context!, // Use the context of the FocusNode
@@ -47,7 +46,7 @@ class _ChatState extends ConsumerState<ChatScreen> {
       // ref.read(slideTopProvider.notifier).state = false;
       //the setState function
     } else if (tk.position.userScrollDirection == ScrollDirection.forward) {
-      print('scrolled up');
+      // print('scrolled up');
       FocusScope.of(context).requestFocus(myFocusNode);
       Scrollable.ensureVisible(
         myFocusNode.context!, // Use the context of the FocusNode
@@ -72,7 +71,11 @@ class _ChatState extends ConsumerState<ChatScreen> {
   @override
   void dispose() {
     _controller.dispose();
-    _scrollController.dispose(); // Don't forget to dispose the controller!
+    _scrollController.dispose();
+    final service = SocketService();
+
+    // Cleanup: เมื่อ Provider ถูก Dispose ให้ยกเลิกการเชื่อมต่อ
+    service.disconnect();
     super.dispose();
   }
 
@@ -81,21 +84,40 @@ class _ChatState extends ConsumerState<ChatScreen> {
     super.initState();
     tk.addListener(_onScroll);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(apiStatusProvider.notifier).get();
-      ref.read(chatListProvider.notifier).getMessages();
+      ref.read(chatNotifierProvider.notifier).clearChat();
+      final service = SocketService();
+      // เชื่อมต่อทันทีที่ Provider ถูกสร้างขึ้น
+      var destination = ref.watch(destinationProvider);
+      var profile = ref.watch(getProfileProvider);
+      print(destination);
+      print(profile);
+      service.connect(profile.value['nickname'], destination['device_id'], ref);
     });
   }
 
   @override
   Widget build(BuildContext context) {
     double sizeH = MediaQuery.sizeOf(context).height;
-    final state = ref.watch(apiStatusProvider);
-    final isOnline = ref.watch(isOnlineProvider);
-    final isOnlineNotifier = ref.watch(isOnlineProvider.notifier);
-    final slideTop = ref.watch(slideTopProvider);
 
-    // 1. WATCH: สังเกตการณ์รายการข้อความทั้งหมด
-    final messages = ref.watch(chatListProvider);
+    // Watch สถานะของข้อความทั้งหมด
+    final messages = ref.watch(chatNotifierProvider);
+
+    // อ่าน Notifier เพื่อเข้าถึงฟังก์ชัน send()
+    final chatNotifier = ref.read(chatNotifierProvider.notifier);
+
+    // สมมติว่านี่คือ ID ผู้ใช้งานปัจจุบันของคุณ
+
+    var destination = ref.watch(destinationProvider);
+    var profile = ref.watch(getProfileProvider);
+
+    var room = destination['device_id'];
+    var currentUsername = profile.value['nickname'];
+
+    final Color senderColor = xColors.color1; // สีฟ้าสวยๆ
+    final Color receiverColor = Colors.white; // สีเทาอ่อน
+
+    print(messages.length);
+
     return PopScope(
       // canPop: false,
       child: Scaffold(
@@ -104,7 +126,7 @@ class _ChatState extends ConsumerState<ChatScreen> {
             AnimatedContainer(
               duration: Duration(milliseconds: 200),
               // height: sizeH * .1 ,
-              height: slideTop ? sizeH * .12 : 0,
+              // height: slideTop ? sizeH * .12 : 0,
               child: SafeArea(
                 bottom: false,
                 child: Padding(
@@ -213,39 +235,131 @@ class _ChatState extends ConsumerState<ChatScreen> {
                 ),
               ),
             ),
+
             Expanded(
-              child: state.when(
-                data: (apiState) {
-                  return Stack(
-                    children: [
-                      ListView.builder(
-                        controller: tk,
+              child: Stack(
+                children: [
+                  ListView.builder(
+                    controller: tk,
 
-                        // keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-                        // reverse: true ทำให้ข้อความใหม่สุดอยู่ด้านล่าง
-                        reverse: true,
-                        // ต้องแสดงข้อความย้อนกลับ: messages.length - 1 - index
-                        itemCount: messages.length,
-                        itemBuilder: (context, index) {
-                          // print(jsonEncode(messages[index]));
+                    // keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                    // reverse: true ทำให้ข้อความใหม่สุดอยู่ด้านล่าง
+                    reverse: true,
+                    // ต้องแสดงข้อความย้อนกลับ: messages.length - 1 - index
+                    itemCount: messages.length,
+                    itemBuilder: (context, index) {
+                      // print(jsonEncode(messages[index]));
+                      // print(messages[index].msg);
+                      //       //if (messages.length > 2) {
+                      //   String Hour_before = messages[index - 2 - index].timestamp.hour.toString().padLeft(2, '0');
+                      //   // Format the minute to be 2 digits
+                      //   String Minute_before = messages[index - 2 - index].timestamp.minute.toString().padLeft(2, '0');
+                      //   // String displayTime_before = '$Hour_before:$Minute_before';
+                      // }
 
-                          final message = messages[messages.length - 1 - index];
-                          return ChatBubble(message: message);
-                        },
-                      ),
-                    ],
-                  );
-                },
-                error: (error, s) {
-                  return Center(child: Text(error.toString()));
-                },
-                loading: () {
-                  return Center(
-                    child: CircularProgressIndicator(strokeCap: StrokeCap.round, color: xColors.color1),
-                  );
-                },
+                      var message = messages[messages.length - 1 - index];
+                      var currentUsername = profile.value['nickname'];
+                      final isSender = message.user == currentUsername;
+                      final color = isSender ? senderColor : receiverColor;
+                      final textColor = isSender ? Colors.white : Colors.black54;
+                      final timeColor = isSender ? Colors.white54 : Colors.grey.shade500;
+
+                      // Format the hour to be 2 digits
+                      String formattedHour = message.timestamp.hour.toString().padLeft(2, '0');
+                      // Format the minute to be 2 digits
+                      String formattedMinute = message.timestamp.minute.toString().padLeft(2, '0');
+
+                      String displayTime = '$formattedHour:$formattedMinute';
+
+                      return Align(
+                        alignment: isSender ? Alignment.centerRight : Alignment.centerLeft,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 2.0),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            mainAxisAlignment: isSender ? MainAxisAlignment.end : MainAxisAlignment.start,
+                            children: [
+                              // แสดง Nip ทางซ้าย (ถ้าเป็นผู้รับ)
+                              // if (!isSender)
+                              //   CustomPaint(
+                              //     size: const Size(10, 10),
+                              //     painter: ChatNipPainter(bubbleColor: color, isSender: isSender),
+                              //   ),
+
+                              // จำกัดความกว้างของข้อความ
+                              ConstrainedBox(
+                                constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.85),
+                                child: Container(
+                                  margin: const EdgeInsets.symmetric(horizontal: 0),
+                                  padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 5),
+                                  decoration: BoxDecoration(
+                                    color: color,
+                                    borderRadius: BorderRadius.only(
+                                      topLeft: const Radius.circular(10),
+                                      topRight: const Radius.circular(10),
+                                      // กำหนดมุมให้ติดกับหาง (ถ้าเป็นผู้ส่ง: ล่างซ้ายกลม, ล่างขวาไม่มี. ถ้าผู้รับ: ล่างซ้ายไม่มี, ล่างขวากลม)
+                                      bottomLeft: isSender ? const Radius.circular(10) : Radius.zero,
+                                      bottomRight: isSender ? Radius.zero : const Radius.circular(10),
+                                    ),
+                                  ),
+                                  child: SelectionArea(
+                                    child: Column(
+                                      crossAxisAlignment: isSender ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          message.msg,
+                                          style: Theme.of(context).textTheme.titleMedium!.copyWith(
+                                            color: textColor,
+                                            fontWeight: FontWeight.normal,
+                                          ),
+                                        ),
+                                        Text(
+                                          displayTime,
+                                          style: Theme.of(context).textTheme.titleSmall!.copyWith(
+                                            color: timeColor,
+                                            fontWeight: FontWeight.normal,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+
+                              // แสดง Nip ทางขวา (ถ้าเป็นผู้ส่ง)
+                              // if (isSender)
+                              //   CustomPaint(
+                              //     size: const Size(10, 10),
+                              //     painter: ChatNipPainter(bubbleColor: color, isSender: isSender),
+                              //   ),
+                            ],
+                          ),
+                        ),
+                      );
+                      // return ChatBubble(message: message);
+
+                      // final message = messages[index];
+                      // final isMe = message.senderId == currentUserId;
+                      //
+                      // return Align(
+                      //   alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
+                      //   child: Container(
+                      //     padding: const EdgeInsets.all(10),
+                      //     margin: const EdgeInsets.symmetric(vertical: 5, horizontal: 8),
+                      //     decoration: BoxDecoration(
+                      //       color: isMe ? Colors.blue[100] : Colors.grey[200],
+                      //       borderRadius: BorderRadius.circular(12),
+                      //     ),
+                      //     child: Text(message.text),
+                      //   ),
+                      // );
+                    },
+                  ),
+                ],
               ),
             ),
+
+            // ช่องสำหรับพิมพ์ข้อความ
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 8.0),
               decoration: const BoxDecoration(
@@ -283,6 +397,10 @@ class _ChatState extends ConsumerState<ChatScreen> {
                               borderSide: BorderSide.none,
                             ),
                           ),
+                          keyboardType: TextInputType.multiline,
+                          minLines: 1,
+                          // Start with one line
+                          maxLines: null, // Allow unlimited lines
                         ),
                       ),
                     ),
@@ -298,7 +416,8 @@ class _ChatState extends ConsumerState<ChatScreen> {
                             onPressed: () {
                               final text = _controller.text.trim();
                               if (text.isNotEmpty) {
-                                ref.read(chatListProvider.notifier).sendMessage(_controller.text);
+                                chatNotifier.send(_controller.text, currentUsername, room);
+
                                 _controller.clear();
                                 if (_scrollController.hasClients) {
                                   _scrollController.animateTo(
@@ -332,7 +451,7 @@ class ChatBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isSender = message.isSentByMe;
+    final isSender = message.user == '';
     final color = isSender ? senderColor : receiverColor;
     final textColor = isSender ? Colors.white : Colors.black54;
 
@@ -369,7 +488,7 @@ class ChatBubble extends StatelessWidget {
                   ),
                 ),
                 child: Text(
-                  message.text,
+                  message.msg,
                   style: Theme.of(
                     context,
                   ).textTheme.titleMedium!.copyWith(color: textColor, fontWeight: FontWeight.normal),

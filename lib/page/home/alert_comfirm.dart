@@ -140,10 +140,7 @@ class _ProductCartState extends ConsumerState<AlertComfirm> {
                                       height: sizeH * .07,
                                       width: sizeH * .07,
                                       alignment: Alignment.center,
-                                      decoration: const BoxDecoration(
-                                        color: Colors.blue,
-                                        shape: BoxShape.circle,
-                                      ),
+                                      decoration: const BoxDecoration(color: Colors.blue, shape: BoxShape.circle),
                                       child: Text(
                                         jobDetail['id'].toString(),
                                         style: Theme.of(context).textTheme.headlineLarge!.copyWith(
@@ -160,18 +157,10 @@ class _ProductCartState extends ConsumerState<AlertComfirm> {
                                           Row(
                                             children: [
                                               Text(
-                                                'รหัส : ',
-                                                style: Theme.of(context).textTheme.titleMedium!
-                                                    .copyWith(fontWeight: FontWeight.bold),
-                                              ),
-                                              Expanded(
-                                                child: SingleChildScrollView(
-                                                  scrollDirection: Axis.horizontal,
-                                                  child: Text(
-                                                    jobDetail['device_id'].toString() ?? '',
-                                                    style: Theme.of(context).textTheme.titleMedium!
-                                                        .copyWith(fontWeight: FontWeight.bold),
-                                                  ),
+                                                '(รหัส : ${jobDetail['device_id'].toString().length >= 11 ? jobDetail['device_id'].toString().substring(5, 11) : jobDetail['device_id'].toString() ?? ''})',
+                                                style: Theme.of(context).textTheme.titleMedium!.copyWith(
+                                                  fontWeight: FontWeight.bold,
+                                                  height: 1,
                                                 ),
                                               ),
                                             ],
@@ -179,8 +168,9 @@ class _ProductCartState extends ConsumerState<AlertComfirm> {
 
                                           Text(
                                             'ระยะทาง ${NumberFormat('#,##0.00').format(jobDetail['distanceInMeters'] ?? 0)} กม.',
-                                            style: Theme.of(context).textTheme.titleMedium!
-                                                .copyWith(fontWeight: FontWeight.normal),
+                                            style: Theme.of(
+                                              context,
+                                            ).textTheme.titleMedium!.copyWith(fontWeight: FontWeight.normal),
                                           ),
                                         ],
                                       ),
@@ -216,10 +206,7 @@ class _ProductCartState extends ConsumerState<AlertComfirm> {
 
                                       borderRadius: BorderRadius.circular(30),
                                       child: Container(
-                                        decoration: ShapeDecoration(
-                                          color: xColors.color1,
-                                          shape: StadiumBorder(),
-                                        ),
+                                        decoration: ShapeDecoration(color: xColors.color1, shape: StadiumBorder()),
 
                                         child: Row(
                                           mainAxisAlignment: MainAxisAlignment.center,
@@ -232,19 +219,16 @@ class _ProductCartState extends ConsumerState<AlertComfirm> {
                                                 children: [
                                                   Icon(
                                                     Icons.delivery_dining,
-                                                    color: widget.type == 0
-                                                        ? xColors.color1
-                                                        : Colors.white,
+                                                    color: widget.type == 0 ? xColors.color1 : Colors.white,
                                                     size: 22,
                                                   ),
                                                   Text(
                                                     'กดรับงาน',
-                                                    style: Theme.of(context).textTheme.titleLarge!
-                                                        .copyWith(
-                                                          color: Colors.white,
-                                                          fontWeight: FontWeight.normal,
-                                                          height: 1,
-                                                        ),
+                                                    style: Theme.of(context).textTheme.titleLarge!.copyWith(
+                                                      color: Colors.white,
+                                                      fontWeight: FontWeight.normal,
+                                                      height: 1,
+                                                    ),
                                                   ),
                                                 ],
                                               ),
@@ -268,9 +252,7 @@ class _ProductCartState extends ConsumerState<AlertComfirm> {
                                           child: Material(
                                             color: CupertinoColors.systemGrey5,
                                             elevation: 0,
-                                            borderRadius: BorderRadius.horizontal(
-                                              left: Radius.circular(30),
-                                            ),
+                                            borderRadius: BorderRadius.horizontal(left: Radius.circular(30)),
                                             child: Row(
                                               mainAxisAlignment: MainAxisAlignment.center,
 
@@ -279,12 +261,11 @@ class _ProductCartState extends ConsumerState<AlertComfirm> {
                                                   padding: const EdgeInsets.all(15),
                                                   child: Text(
                                                     'ยกเลิก',
-                                                    style: Theme.of(context).textTheme.titleLarge!
-                                                        .copyWith(
-                                                          color: xColors.color1,
-                                                          fontWeight: FontWeight.normal,
-                                                          height: 1,
-                                                        ),
+                                                    style: Theme.of(context).textTheme.titleLarge!.copyWith(
+                                                      color: xColors.color1,
+                                                      fontWeight: FontWeight.normal,
+                                                      height: 1,
+                                                    ),
                                                   ),
                                                 ),
                                               ],
@@ -318,9 +299,7 @@ class _ProductCartState extends ConsumerState<AlertComfirm> {
                                             color: xColors.color1,
 
                                             elevation: 0,
-                                            borderRadius: BorderRadius.horizontal(
-                                              right: Radius.circular(30),
-                                            ),
+                                            borderRadius: BorderRadius.horizontal(right: Radius.circular(30)),
                                             child: Row(
                                               mainAxisAlignment: MainAxisAlignment.center,
                                               children: [
@@ -328,12 +307,11 @@ class _ProductCartState extends ConsumerState<AlertComfirm> {
                                                   padding: const EdgeInsets.all(15),
                                                   child: Text(
                                                     'ตกลง',
-                                                    style: Theme.of(context).textTheme.titleLarge!
-                                                        .copyWith(
-                                                          color: Colors.white,
-                                                          fontWeight: FontWeight.normal,
-                                                          height: 1,
-                                                        ),
+                                                    style: Theme.of(context).textTheme.titleLarge!.copyWith(
+                                                      color: Colors.white,
+                                                      fontWeight: FontWeight.normal,
+                                                      height: 1,
+                                                    ),
                                                   ),
                                                 ),
                                               ],

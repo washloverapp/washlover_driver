@@ -7,9 +7,9 @@
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:484013744925:android:0c15a81c134c01cb1577f4",
+        "mobilesdk_app_id": "1:484013744925:android:6c0f635d27f836731577f4",
         "android_client_info": {
-          "package_name": "com.washlover.mobile"
+          "package_name": "com.washlover.washloverDriver"
         }
       },
       "oauth_client": [],
