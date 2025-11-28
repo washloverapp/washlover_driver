@@ -125,95 +125,95 @@ class _accountState extends ConsumerState<account> {
                         ),
                         const SizedBox(height: 24),
                         // Menu section
-                        Container(
-                          margin: const EdgeInsets.symmetric(horizontal: 24),
-                          padding: const EdgeInsets.all(20),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.7),
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(color: Colors.white.withOpacity(0.5), width: 1),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.1),
-                                blurRadius: 10,
-                                offset: const Offset(0, 5),
-                              ),
-                            ],
-                          ),
-                          child: Column(
-                            children: [
-                              MenuItem(
-                                icon: Icons.comment,
-                                label: profile['device_id'] ?? '',
-                                iconColor: Colors.blue.shade300,
-                                onTap: () {
-                                  print('รีวิวถูกแตะ!');
-                                  // Navigator.push(
-                                  //   context,
-                                  //   MaterialPageRoute(builder: (context) => const comment()),
-                                  // );
-                                },
-                              ),
-                              MenuItem(
-                                icon: Icons.timelapse,
-                                label: profile['last_active'] ?? '',
-                                iconColor: xColors.color2,
-                                onTap: () {
-                                  // Navigator.push(
-                                  //   context,
-                                  //   MaterialPageRoute(builder: (context) => DoctorListPage()),
-                                  // );
-                                },
-                              ),
-                              MenuItem(
-                                icon: Icons.pin_drop,
-                                label:
-                                    profile['last_latitude'].toString() + ', ' + profile['last_longitude'].toString(),
-                                iconColor: xColors.color1,
-                                onTap: () {
-                                  // Navigator.push(
-                                  //   context,
-                                  //   MaterialPageRoute(builder: (context) => DoctorListPage()),
-                                  // );
-                                },
-                              ),
-                            ],
-                          ),
-                        ),
+                        // Container(
+                        //   margin: const EdgeInsets.symmetric(horizontal: 24),
+                        //   padding: const EdgeInsets.all(20),
+                        //   decoration: BoxDecoration(
+                        //     color: Colors.white.withOpacity(0.7),
+                        //     borderRadius: BorderRadius.circular(20),
+                        //     border: Border.all(color: Colors.white.withOpacity(0.5), width: 1),
+                        //     boxShadow: [
+                        //       BoxShadow(
+                        //         color: Colors.black.withOpacity(0.1),
+                        //         blurRadius: 10,
+                        //         offset: const Offset(0, 5),
+                        //       ),
+                        //     ],
+                        //   ),
+                        //   child: Column(
+                        //     children: [
+                        //       MenuItem(
+                        //         icon: Icons.comment,
+                        //         label: profile['device_id'] ?? '',
+                        //         iconColor: Colors.blue.shade300,
+                        //         onTap: () {
+                        //           print('รีวิวถูกแตะ!');
+                        //           // Navigator.push(
+                        //           //   context,
+                        //           //   MaterialPageRoute(builder: (context) => const comment()),
+                        //           // );
+                        //         },
+                        //       ),
+                        //       MenuItem(
+                        //         icon: Icons.timelapse,
+                        //         label: profile['last_active'] ?? '',
+                        //         iconColor: xColors.color2,
+                        //         onTap: () {
+                        //           // Navigator.push(
+                        //           //   context,
+                        //           //   MaterialPageRoute(builder: (context) => DoctorListPage()),
+                        //           // );
+                        //         },
+                        //       ),
+                        //       MenuItem(
+                        //         icon: Icons.pin_drop,
+                        //         label:
+                        //             profile['last_latitude'].toString() + ', ' + profile['last_longitude'].toString(),
+                        //         iconColor: xColors.color1,
+                        //         onTap: () {
+                        //           // Navigator.push(
+                        //           //   context,
+                        //           //   MaterialPageRoute(builder: (context) => DoctorListPage()),
+                        //           // );
+                        //         },
+                        //       ),
+                        //     ],
+                        //   ),
+                        // ),
                         const SizedBox(height: 24),
                         // Phone number button
-                        Container(
-                          margin: const EdgeInsets.symmetric(horizontal: 24),
-                          width: double.infinity,
-                          height: 60,
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: [xColors.color2, Colors.orange.shade500],
-                              begin: Alignment.centerLeft,
-                              end: Alignment.centerRight,
-                            ),
-                            borderRadius: BorderRadius.circular(30),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.orange.withOpacity(0.3),
-                                blurRadius: 10,
-                                offset: const Offset(0, 5),
-                              ),
-                            ],
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(Icons.phone, color: Colors.white, size: 24),
-                              SizedBox(width: 8),
-                              Text(
-                                profile['phone'] ?? '',
-                                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 10),
+                        // Container(
+                        //   margin: const EdgeInsets.symmetric(horizontal: 24),
+                        //   width: double.infinity,
+                        //   height: 60,
+                        //   decoration: BoxDecoration(
+                        //     gradient: LinearGradient(
+                        //       colors: [xColors.color2, Colors.orange.shade500],
+                        //       begin: Alignment.centerLeft,
+                        //       end: Alignment.centerRight,
+                        //     ),
+                        //     borderRadius: BorderRadius.circular(30),
+                        //     boxShadow: [
+                        //       BoxShadow(
+                        //         color: Colors.orange.withOpacity(0.3),
+                        //         blurRadius: 10,
+                        //         offset: const Offset(0, 5),
+                        //       ),
+                        //     ],
+                        //   ),
+                        //   child: Row(
+                        //     mainAxisAlignment: MainAxisAlignment.center,
+                        //     children: [
+                        //       Icon(Icons.phone, color: Colors.white, size: 24),
+                        //       SizedBox(width: 8),
+                        //       Text(
+                        //         profile['phone'] ?? '',
+                        //         style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white),
+                        //       ),
+                        //     ],
+                        //   ),
+                        // ),
+                        // const SizedBox(height: 10),
                         InkWell(
                           onTap: () {
                             ref.read(getUserDataProvider.notifier).logout();

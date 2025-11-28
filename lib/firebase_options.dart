@@ -61,7 +61,7 @@ class DefaultFirebaseOptions {
     messagingSenderId: '484013744925',
     projectId: 'com-washlover-mobile',
     storageBucket: 'com-washlover-mobile.firebasestorage.app',
-    iosBundleId: 'com.washlover.washloverDriver',
+    iosBundleId: 'com.washlover.Driver',
   );
 
   static const FirebaseOptions macos = FirebaseOptions(
@@ -70,7 +70,7 @@ class DefaultFirebaseOptions {
     messagingSenderId: '484013744925',
     projectId: 'com-washlover-mobile',
     storageBucket: 'com-washlover-mobile.firebasestorage.app',
-    iosBundleId: 'com.washlover.washloverDriver',
+    iosBundleId: 'com.washlover.Driver',
   );
 
   static const FirebaseOptions windows = FirebaseOptions(

@@ -87,56 +87,55 @@ class _LoginState extends ConsumerState<Login> {
                       Padding(padding: const EdgeInsets.all(10), child: sign_login()),
 
                       // Expanded(child: Container()),
-                      Row(
-                        spacing: 10,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            'สร้างบัญชี',
-                            style: Theme.of(context).textTheme.titleMedium!.copyWith(
-                              color: CupertinoColors.secondaryLabel,
-                              fontWeight: FontWeight.normal,
-                              height: 1,
-                            ),
-                          ),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              InkWell(
-                                onTap: () {
-                                  Navigator.push(
-                                    context,
-                                    CupertinoPageRoute(builder: (context) => RegisterDriver()),
-                                  );
-                                },
-                                child: Container(
-                                  decoration: BoxDecoration(
-                                    border: Border(
-                                      bottom: BorderSide(color: xColors.color1, width: .5),
-                                    ),
-                                  ),
-
-                                  child: Row(
-                                    spacing: 5,
-                                    children: [
-                                      Icon(Icons.delivery_dining, color: xColors.color1),
-                                      Text(
-                                        'สมัคร (คนขับรถ)',
-                                        style: Theme.of(context).textTheme.titleMedium!.copyWith(
-                                          color: xColors.color1,
-                                          fontWeight: FontWeight.bold,
-                                          height: 1,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-
+                      // Row(
+                      //   spacing: 10,
+                      //   mainAxisAlignment: MainAxisAlignment.center,
+                      //   children: [
+                      //     Text(
+                      //       'สร้างบัญชี',
+                      //       style: Theme.of(context).textTheme.titleMedium!.copyWith(
+                      //         color: CupertinoColors.secondaryLabel,
+                      //         fontWeight: FontWeight.normal,
+                      //         height: 1,
+                      //       ),
+                      //     ),
+                      //     Row(
+                      //       mainAxisAlignment: MainAxisAlignment.center,
+                      //       children: [
+                      //         InkWell(
+                      //           onTap: () {
+                      //             Navigator.push(
+                      //               context,
+                      //               CupertinoPageRoute(builder: (context) => RegisterDriver()),
+                      //             );
+                      //           },
+                      //           child: Container(
+                      //             decoration: BoxDecoration(
+                      //               border: Border(
+                      //                 bottom: BorderSide(color: xColors.color1, width: .5),
+                      //               ),
+                      //             ),
+                      //
+                      //             child: Row(
+                      //               spacing: 5,
+                      //               children: [
+                      //                 Icon(Icons.delivery_dining, color: xColors.color1),
+                      //                 Text(
+                      //                   'สมัคร (คนขับรถ)',
+                      //                   style: Theme.of(context).textTheme.titleMedium!.copyWith(
+                      //                     color: xColors.color1,
+                      //                     fontWeight: FontWeight.bold,
+                      //                     height: 1,
+                      //                   ),
+                      //                 ),
+                      //               ],
+                      //             ),
+                      //           ),
+                      //         ),
+                      //       ],
+                      //     ),
+                      //   ],
+                      // ),
                       SizedBox(height: 10),
                     ],
                   ),
