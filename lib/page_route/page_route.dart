@@ -54,6 +54,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 
   getUserData.when(
     data: (UserData) {
+      // return page = '/home';
       if (UserData.isNotEmpty) {
         return page = '/home';
       } else {

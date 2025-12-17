@@ -38,7 +38,14 @@ class _LocationScreenState extends ConsumerState<LocationScreen> {
                 // style: data.mapStyle,
                 mapType: MapType.normal,
                 initialCameraPosition: CameraPosition(target: currentLocation, zoom: 18.5, tilt: 0, bearing: 0),
-                markers: {Marker(alpha: 1, icon: data.markerIcon ?? BitmapDescriptor.defaultMarker, markerId: const MarkerId('currentLocation'), position: currentLocation)},
+                markers: {
+                  Marker(
+                    alpha: 1,
+                    icon: data.markerIcon ?? BitmapDescriptor.defaultMarker,
+                    markerId: const MarkerId('currentLocation'),
+                    position: currentLocation,
+                  ),
+                },
 
                 // scrollGesturesEnabled: false,
                 // zoomGesturesEnabled: false,
@@ -47,7 +54,8 @@ class _LocationScreenState extends ConsumerState<LocationScreen> {
                 // myLocationButtonEnabled: false,
                 // tiltGesturesEnabled: false,
                 // rotateGesturesEnabled: false,
-                onMapCreated: (GoogleMapController controller) => ref.read(mapProvider.notifier).setController(controller),
+                onMapCreated: (GoogleMapController controller) =>
+                    ref.read(mapProvider.notifier).setController(controller),
               );
       },
       loading: () {
@@ -68,7 +76,7 @@ class MarkerWidget extends ConsumerWidget {
     return CircleAvatar(
       // backgroundColor: xColors.color1,
       backgroundImage: AssetImage('assets/image/logo.jpg'),
-       radius: 25,
+      radius: 25,
       child: Icon(Icons.account_circle, color: xColors.color4),
     );
   }

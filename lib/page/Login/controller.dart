@@ -19,6 +19,7 @@ final pageProvider = StateNotifierProvider<PageNotifier, int>((ref) {
 
 class CheckLoginNotifier extends StateNotifier<AsyncValue<Map<String, dynamic>>> {
   CheckLoginNotifier() : super(AsyncData(Map<String, dynamic>()));
+
   Future<Map<String, dynamic>> checkLogin(String user, String pass) async {
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(() async {
@@ -58,17 +59,10 @@ class CheckLoginNotifier extends StateNotifier<AsyncValue<Map<String, dynamic>>>
   }
 }
 
-final checkLoginController =
-    StateNotifierProvider<CheckLoginNotifier, AsyncValue<Map<String, dynamic>>>(
-      (ref) => CheckLoginNotifier(),
-    );
+final checkLoginController = StateNotifierProvider<CheckLoginNotifier, AsyncValue<Map<String, dynamic>>>(
+  (ref) => CheckLoginNotifier(),
+);
 
-final phoneControllerProvider = StateProvider<TextEditingController>(
-  (ref) => TextEditingController(),
-);
-final passControllerProvider = StateProvider<TextEditingController>(
-  (ref) => TextEditingController(),
-);
-final nameControllerProvider = StateProvider<TextEditingController>(
-  (ref) => TextEditingController(),
-);
+final phoneControllerProvider = StateProvider<TextEditingController>((ref) => TextEditingController());
+final passControllerProvider = StateProvider<TextEditingController>((ref) => TextEditingController());
+final nameControllerProvider = StateProvider<TextEditingController>((ref) => TextEditingController());

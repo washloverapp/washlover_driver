@@ -13,7 +13,6 @@ import 'package:washlover_driver/theme/custom_themes.dart';
 
 import 'controller.dart';
 
-
 class MapMenu extends ConsumerStatefulWidget {
   const MapMenu({super.key});
 
@@ -53,6 +52,7 @@ class _MapMenuState extends ConsumerState<MapMenu> {
   String _formatSize(double size) {
     return (size * 100).toStringAsFixed(1);
   }
+
   @override
   initState() {
     super.initState();
@@ -68,10 +68,9 @@ class _MapMenuState extends ConsumerState<MapMenu> {
       ref.read(locationProvider.notifier).initializeLocation();
       ref.read(mapProvider.notifier).marker();
       ref.read(getMarkerProvider.notifier).get();
-
-
     });
   }
+
   Set<Marker> _markers = {};
   void _addMarker(LatLng tappedPoint) {
     final String markerIdVal = 'marker_id_${_markers.length}';
@@ -110,7 +109,6 @@ class _MapMenuState extends ConsumerState<MapMenu> {
     return PopScope(
       canPop: false,
       child: Scaffold(
-
         // extendBody: true,
         // backgroundColor: CupertinoColors.lightBackgroundGray,
         // appBar: slideTop ? AppBar(toolbarHeight: 0, backgroundColor: xColors.color1) : null,
@@ -150,124 +148,122 @@ class _MapMenuState extends ConsumerState<MapMenu> {
             //     ],
             //   ),
             // ),
-             Column(
-               children: [
-                 Expanded(
-                   child: state.when(
-                      data: (userData) {
-                        // print('userData');
-                        // print(userData);
-                        if (userData) {
-                          // print('userData-1');
-                          return mapState.when(
-                            data: (data) {
-                              return currentLocation == null
-                                  ? const Center(child: CircularProgressIndicator())
-                                  : GoogleMap(
-                                // polygons: polygon.value == null ? {} : {polygon.value!},
-                                // scrollGesturesEnabled: true,
-                                // style: data.mapStyle,
-                                // markers: Set<Marker>.of(
-                                //   [
-                                //     Marker(
-                                //       markerId: MarkerId('1'),
-                                //
-                                //       position: LatLng(16.429714983754874,102.84084163606167),
-                                //       infoWindow: InfoWindow(
-                                //         title: 'Wash Lover a',
-                                //
-                                //       ),
-                                //
-                                //     ), Marker(
-                                //     markerId: MarkerId('11'),
-                                //
-                                //       position: LatLng(16.440498425653473,102.82421328127384),
-                                //       infoWindow: InfoWindow(
-                                //         title: 'Wash Lover a',
-                                //
-                                //       ),
-                                //
-                                //     ), Marker(
-                                //     markerId: MarkerId('12'),
-                                //
-                                //       position: LatLng(16.461994383102013,102.83157929778099),
-                                //       infoWindow: InfoWindow(
-                                //         title: 'Wash Lover a',
-                                //
-                                //       ),
-                                //
-                                //     ),
-                                //
-                                //   ]
-                                // ),
-
-
-                                mapType: MapType.normal,
-                                initialCameraPosition: CameraPosition(target: currentLocation, zoom: 13.5, tilt: 10, bearing: 10),
-                                 markers: Set<Marker>.of(listMarker),
-                                onTap: (argument) {
-                                  print(argument.latitude);
-                                  print(argument.longitude);
-                                  // markerNotifier.addMarker(argument);
-
-                                },
-                                zoomControlsEnabled: false,
-                                myLocationButtonEnabled: false,
-                                myLocationEnabled: true,
-                                // myLocationButtonEnabled: true,
-                                // scrollGesturesEnabled: false,
-                                // zoomGesturesEnabled: false,
-                                // zoomControlsEnabled: false,
-                                // myLocationEnabled: false,
-                                // myLocationButtonEnabled: false,
-                                // tiltGesturesEnabled: false,
-                                // rotateGesturesEnabled: false,
-                                onMapCreated: (GoogleMapController controller) => ref.read(mapProvider.notifier).setController(controller),
-                              );
-
-
-
-                            },
-                            loading: () {
-                              return const Center(child: CircularProgressIndicator()); // แสดงขณะโหลด
-                            },
-                            error: (error, stackTrace) {
-                              return Center(child: Text('Error: $error')); // แสดงข้อผิดพลาด
-                            },
-                          );
-                        } else {
-                          return Center(
-                            child: CircularProgressIndicator(strokeCap: StrokeCap.round, color: xColors.color1),
-                          );
-                        }
-                      },
-                      error: (error, s) {
-                        return Center(child: Text(error.toString()));
-                      },
-                      loading: () {
+            Column(
+              children: [
+                Expanded(
+                  child: state.when(
+                    data: (userData) {
+                      // print('userData');
+                      // print(userData);
+                      if (userData) {
+                        // print('userData-1');
+                        return mapState.when(
+                          data: (data) {
+                            return currentLocation == null
+                                ? const Center(child: CircularProgressIndicator())
+                                : GoogleMap(
+                                    // polygons: polygon.value == null ? {} : {polygon.value!},
+                                    // scrollGesturesEnabled: true,
+                                    // style: data.mapStyle,
+                                    // markers: Set<Marker>.of(
+                                    //   [
+                                    //     Marker(
+                                    //       markerId: MarkerId('1'),
+                                    //
+                                    //       position: LatLng(16.429714983754874,102.84084163606167),
+                                    //       infoWindow: InfoWindow(
+                                    //         title: 'Wash Lover a',
+                                    //
+                                    //       ),
+                                    //
+                                    //     ), Marker(
+                                    //     markerId: MarkerId('11'),
+                                    //
+                                    //       position: LatLng(16.440498425653473,102.82421328127384),
+                                    //       infoWindow: InfoWindow(
+                                    //         title: 'Wash Lover a',
+                                    //
+                                    //       ),
+                                    //
+                                    //     ), Marker(
+                                    //     markerId: MarkerId('12'),
+                                    //
+                                    //       position: LatLng(16.461994383102013,102.83157929778099),
+                                    //       infoWindow: InfoWindow(
+                                    //         title: 'Wash Lover a',
+                                    //
+                                    //       ),
+                                    //
+                                    //     ),
+                                    //
+                                    //   ]
+                                    // ),
+                                    mapType: MapType.normal,
+                                    initialCameraPosition: CameraPosition(
+                                      target: currentLocation,
+                                      zoom: 13.5,
+                                      tilt: 10,
+                                      bearing: 10,
+                                    ),
+                                    markers: Set<Marker>.of(listMarker),
+                                    onTap: (argument) {
+                                      print(argument.latitude);
+                                      print(argument.longitude);
+                                      // markerNotifier.addMarker(argument);
+                                    },
+                                    zoomControlsEnabled: false,
+                                    myLocationButtonEnabled: false,
+                                    myLocationEnabled: true,
+                                    // myLocationButtonEnabled: true,
+                                    // scrollGesturesEnabled: false,
+                                    // zoomGesturesEnabled: false,
+                                    // zoomControlsEnabled: false,
+                                    // myLocationEnabled: false,
+                                    // myLocationButtonEnabled: false,
+                                    // tiltGesturesEnabled: false,
+                                    // rotateGesturesEnabled: false,
+                                    onMapCreated: (GoogleMapController controller) =>
+                                        ref.read(mapProvider.notifier).setController(controller),
+                                  );
+                          },
+                          loading: () {
+                            return const Center(child: CircularProgressIndicator()); // แสดงขณะโหลด
+                          },
+                          error: (error, stackTrace) {
+                            return Center(child: Text('Error: $error')); // แสดงข้อผิดพลาด
+                          },
+                        );
+                      } else {
                         return Center(
                           child: CircularProgressIndicator(strokeCap: StrokeCap.round, color: xColors.color1),
                         );
-                      },
-                    ),
-                 ),
-                 AnimatedContainer(
-                   curve: Curves.fastEaseInToSlowEaseOut,
-                   duration: Duration(milliseconds: 200),
-                   height: (sizeH * .1),
-                 )
-               ],
-             ),
+                      }
+                    },
+                    error: (error, s) {
+                      return Center(child: Text(error.toString()));
+                    },
+                    loading: () {
+                      return Center(
+                        child: CircularProgressIndicator(strokeCap: StrokeCap.round, color: xColors.color1),
+                      );
+                    },
+                  ),
+                ),
+                AnimatedContainer(
+                  curve: Curves.fastEaseInToSlowEaseOut,
+                  duration: Duration(milliseconds: 200),
+                  height: (sizeH * .1),
+                ),
+              ],
+            ),
             DraggableScrollableSheet(
               controller: controller,
               minChildSize: .2,
-               maxChildSize: .5,
+              maxChildSize: .5,
               initialChildSize: 0.2,
-
 
               // snapSizes: const [0.25, 0.5, 0.8], // Sheet snaps to these heights
               // snap: true,
-
               builder: (BuildContext context, scrollController) {
                 // double currentOffset = scrollController.offset;
                 // print('currentOffset');
@@ -276,8 +272,6 @@ class _MapMenuState extends ConsumerState<MapMenu> {
                 return ListLocation(scrollController);
               },
             ),
-
-
           ],
         ),
       ),

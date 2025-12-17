@@ -6,7 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart' hide LatLng, InfoWindow;
+import 'package:google_navigation_flutter/google_navigation_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:washlover_driver/service/apiUrl.dart';
 import 'package:washlover_driver/service/local_storage.dart';
@@ -16,7 +17,7 @@ import 'package:widget_to_marker/widget_to_marker.dart';
 final isOnlineProvider = StateProvider<bool>((ref) => false);
 final userLocationProvider = StateProvider<LatLng?>((ref) => null);
 final listAllDestinationProvider = StateProvider<List<dynamic>>((ref) => []);
-final listMarkerProvider = StateProvider<List<Marker>>((ref) => []);
+// final listMarkerProvider = StateProvider<List<Marker>>((ref) => []);
 // final polylinesProvider = StateProvider<Set<Polyline>>((ref) => {});
 final googleMapProvider = StateProvider<GoogleMapController?>((ref) => null);
 final destinationProvider = StateProvider<Map<String, dynamic>>((ref) => <String, dynamic>{});
@@ -61,7 +62,7 @@ class LocationState {
 
 class LocationNotifier extends StateNotifier<LocationState> {
   LocationNotifier() : super(LocationState(isLoading: true, message: 'กำลังโหลดตำแหน่งอัตโนมัติ...')) {
-    getCurrentLocation(); // Auto-load location on startup
+    // getCurrentLocation(); // Auto-load location on startup
   }
 
   /// Helper to construct a readable address from a Placemark.
@@ -184,7 +185,7 @@ class GetAllDestination extends StateNotifier<AsyncValue<List<dynamic>>> {
   GetAllDestination(this.ref) : super(AsyncValue.loading());
   final Ref ref;
 
-  void get() async {
+  Future<void> get() async {
     print('GetAllDestination');
 
     // try {
@@ -207,15 +208,15 @@ class GetAllDestination extends StateNotifier<AsyncValue<List<dynamic>>> {
           path,
           options: Options(headers: header, validateStatus: (_) => true),
         );
-        // print('all_destination----x');
-        // print(resApi);
+        print('all_destination----x');
+        print(resApi);
         // print(resApi.data);
         // print(resApi.statusCode);
 
         if (resApi.statusCode == 200) {
           List<dynamic> listData = resApi.data;
-          Set<Marker> markers = <Marker>{};
-          List<Marker> listMarker = [];
+          // Set<Marker> markers = <Marker>{};
+          // List<Marker> listMarker = [];
           final distanceLimit = ref.watch(distanceLimitProvider);
           // print('distanceLimit----x');
           // print(distanceLimit);
@@ -231,16 +232,16 @@ class GetAllDestination extends StateNotifier<AsyncValue<List<dynamic>>> {
               // child: Icon(Icons.account_circle, color: xColors.color4),
             ).toBitmapDescriptor();
 
-            final Marker newMarker = Marker(
-              markerId: MarkerId('mLocation'),
-              position: LatLng(getLocation.position!.latitude, getLocation.position!.longitude),
-              icon: icon,
-              infoWindow: InfoWindow(
-                title: 'ตำแหน่งปัจจุบันของคุณ',
-                snippet: '${getLocation.position!.latitude} , ${getLocation.position!.longitude}',
-              ),
-            );
-            listMarker.add(newMarker);
+            // final Marker newMarker = Marker(
+            //   markerId: MarkerId('mLocation'),
+            //   position: LatLng(getLocation.position!.latitude, getLocation.position!.longitude),
+            //   icon: icon,
+            //   infoWindow: InfoWindow(
+            //     title: 'ตำแหน่งปัจจุบันของคุณ',
+            //     snippet: '${getLocation.position!.latitude} , ${getLocation.position!.longitude}',
+            //   ),
+            // );
+            // listMarker.add(newMarker);
           }
           // print('jsonList'); jobDetail['status'] == 4
           listData = listData.where((x) => x['status'] != 4).toList();
@@ -269,13 +270,13 @@ class GetAllDestination extends StateNotifier<AsyncValue<List<dynamic>>> {
 
             if (distanceKm <= distanceLimit) {
               var icon = await MarkerWidget(txt: listData[i]['id'].toString()).toBitmapDescriptor();
-              final Marker newMarker = Marker(
-                markerId: MarkerId('m${listData[i]['id']}'),
-                position: LatLng(listData[i]['latitude'], listData[i]['longitude']),
-                icon: icon,
-                infoWindow: InfoWindow(title: listData[i]['device_id'], snippet: listData[i]['set_at']),
-              );
-              listMarker.add(newMarker);
+              // final Marker newMarker = Marker(
+              //   markerId: MarkerId('m${listData[i]['id']}'),
+              //   position: LatLng(listData[i]['latitude'], listData[i]['longitude']),
+              //   icon: icon,
+              //   infoWindow: InfoWindow(title: listData[i]['device_id'], snippet: listData[i]['set_at']),
+              // );
+              // listMarker.add(newMarker);
               var jobs_status = listData[i]['status'];
               var jobs_msg = 'Loading...';
               var btn_jobs = 'btn-outline-secondary';
@@ -325,23 +326,25 @@ class GetAllDestination extends StateNotifier<AsyncValue<List<dynamic>>> {
           // }).toList();
 
           // print(listData);
-          ref.read(listMarkerProvider.notifier).state = listMarker;
+          // ref.read(listMarkerProvider.notifier).state = listMarker;
           print('markers-----sd');
           print(listData);
           // Example of a full .when()
 
           listData = listData.where((e) => e['distanceInMeters'] <= distanceLimit).toList();
+
           if (listData.isNotEmpty) {
             // var list = await ref.watch(getAllDestinationProvider).value!;
 
             print('listData-----x');
             ref.read(destinationProvider.notifier).state = listData[0];
-            ref.read(setPolyLineProvider.notifier).getData();
+            // ref.read(setPolyLineProvider.notifier).getData(_controller);
           } else {
             print('listData-----xq');
-            final polylinesNotifier = ref.read(polylinesProvider.notifier);
-
-            polylinesNotifier.clearPolylines();
+            GoogleMapsNavigator.clearDestinations();
+            // final polylinesNotifier = ref.read(polylinesProvider.notifier);
+            //
+            // polylinesNotifier.clearPolylines();
             // if (ref.watch(googleMapProvider) != null) {
             //   ref
             //       .read(googleMapProvider.notifier)
@@ -461,19 +464,19 @@ Future<BitmapDescriptor> _createMarkerBitmap(String text) async {
 //   return Stream.error('Error fetching data or location.');
 // });
 
-class MapNotifier extends StateNotifier<MapState> {
-  MapNotifier() : super(MapState(polylines: <Polyline>{}));
+// class MapNotifier extends StateNotifier<MapState> {
+//   MapNotifier() : super(MapState(polylines: <Polyline>{}));
+//
+//   void addPolyline(Polyline polyline) {
+//     state = state.copyWith(polylines: {...state.polylines, polyline});
+//   }
+//
+//   void clearPolylines() {
+//     state = state.copyWith(polylines: {});
+//   }
+// }
 
-  void addPolyline(Polyline polyline) {
-    state = state.copyWith(polylines: {...state.polylines, polyline});
-  }
-
-  void clearPolylines() {
-    state = state.copyWith(polylines: {});
-  }
-}
-
-final polylinesProvider = StateNotifierProvider<MapNotifier, MapState>((ref) => MapNotifier());
+// final polylinesProvider = StateNotifierProvider<MapNotifier, MapState>((ref) => MapNotifier());
 
 class SetPolyLineNotifier extends Notifier<AsyncValue<void>> {
   @override
@@ -483,28 +486,62 @@ class SetPolyLineNotifier extends Notifier<AsyncValue<void>> {
   }
 
   // 2. The async method that performs the side effect
-  Future<void> getData() async {
+  Future<void> getData(GoogleNavigationViewController? _controller) async {
     // Set state to loading
     state = const AsyncValue.loading();
 
     final result = await AsyncValue.guard(() async {
-      final userPositionAsync = ref.watch(locationProvider);
-      var destination = ref.watch(destinationProvider);
-      LatLng _destination = LatLng(destination['latitude'], destination['longitude']);
-      LatLng _currentLocation = LatLng(userPositionAsync.position!.latitude, userPositionAsync.position!.longitude);
-      final points = await getRoutePoints(_currentLocation, _destination);
+      // final userPositionAsync = ref.watch(locationProvider);
+      var _destination = ref.watch(destinationProvider);
+      // LatLng _destination = LatLng(destination['latitude'], destination['longitude']);
+      // LatLng _currentLocation = LatLng(userPositionAsync.position!.latitude, userPositionAsync.position!.longitude);
+      // final points = await getRoutePoints(_currentLocation, _destination);
+      //
+      // if (points.isNotEmpty) {
+      //   final bounds = _boundsFromLatLngList(points);
+      //
+      //   final polylinesNotifier = ref.read(polylinesProvider.notifier);
+      //   polylinesNotifier.clearPolylines();
+      //   polylinesNotifier.addPolyline(
+      //     Polyline(polylineId: const PolylineId('route'), points: points, color: Colors.orange, width: 5),
+      //   );
+      //
+      //   ref.read(googleMapProvider.notifier).state?.animateCamera(CameraUpdate.newLatLngBounds(bounds, 50));
+      // }
+      print(_destination);
+      final destination = Destinations(
+        waypoints: [
+          NavigationWaypoint.withLatLngTarget(
+            title: "Siam Paragon",
+            target: LatLng(latitude: _destination['latitude'], longitude: _destination['longitude']),
+          ),
+        ],
+        displayOptions: NavigationDisplayOptions(
+          showDestinationMarkers: true,
+          showTrafficLights: true,
+          showStopSigns: true,
+        ),
+        routingOptions: RoutingOptions(
+          travelMode: NavigationTravelMode.driving,
+          // avoidHighways: true,
+          // avoidTolls: true,
+          // avoidFerries: true,
+        ),
+      );
+      // var location = await _controller!.getMyLocation();
 
-      if (points.isNotEmpty) {
-        final bounds = _boundsFromLatLngList(points);
-
-        final polylinesNotifier = ref.read(polylinesProvider.notifier);
-        polylinesNotifier.clearPolylines();
-        polylinesNotifier.addPolyline(
-          Polyline(polylineId: const PolylineId('route'), points: points, color: Colors.orange, width: 5),
-        );
-
-        ref.read(googleMapProvider.notifier).state?.animateCamera(CameraUpdate.newLatLngBounds(bounds, 50));
-      }
+      // List<MarkerOptions> x = [
+      //   MarkerOptions(
+      //     position: LatLng(latitude: _destination['latitude'], longitude: _destination['longitude']),
+      //     infoWindow: InfoWindow(title: "จุดหมาย", snippet: "กรุงเทพมหานคร"),
+      //     alpha: 1.0, // ความโปร่งใส (0.0 - 1.0)
+      //     icon: ImageDescriptor(registeredImageId: 'ddd'),
+      //   ),
+      // ];
+      // await _controller?.addMarkers(x);
+      await GoogleMapsNavigator.setDestinations(destination);
+      await _controller?.showRouteOverview();
+      await _controller?.setPadding(EdgeInsets.all(10));
     });
 
     state = result;
@@ -518,78 +555,79 @@ class SetPolyLineNotifier extends Notifier<AsyncValue<void>> {
 // 3. The Provider
 final setPolyLineProvider = NotifierProvider<SetPolyLineNotifier, AsyncValue<void>>(SetPolyLineNotifier.new);
 
-Future<List<LatLng>> getRoutePoints(LatLng origin, LatLng destination) async {
-  final apiKey = 'AIzaSyBF058dNvS_jaxJRp_buRM5DoPaVojsmEs';
-  final url =
-      'https://maps.googleapis.com/maps/api/directions/json?origin=${origin.latitude},${origin.longitude}&destination=${destination.latitude},${destination.longitude}&key=$apiKey';
-  final dio = Dio();
-  final response = await dio.get(url);
-  if (response.statusCode == 200) {
-    final Map<String, dynamic> data = response.data;
-    if ((data['routes'] as List).isNotEmpty) {
-      final encodedPolyline = data['routes'][0]['overview_polyline']['points'];
-      return decodePolyline(encodedPolyline);
-    }
-  }
-  return [];
-}
+// Future<List<LatLng>> getRoutePoints(LatLng origin, LatLng destination) async {
+//   final apiKey = 'AIzaSyDHHnoFgRbZzudVXem5OKNRVxxKAmHEmlE';
+//   final url =
+//       'https://maps.googleapis.com/maps/api/directions/json?origin=${origin.latitude},${origin.longitude}&destination=${destination.latitude},${destination.longitude}&key=$apiKey';
+//   final dio = Dio();
+//   final response = await dio.get(url);
+//   print(response);
+//   if (response.statusCode == 200) {
+//     final Map<String, dynamic> data = response.data;
+//     if ((data['routes'] as List).isNotEmpty) {
+//       final encodedPolyline = data['routes'][0]['overview_polyline']['points'];
+//       return decodePolyline(encodedPolyline);
+//     }
+//   }
+//   return [];
+// }
 
-List<LatLng> decodePolyline(String encoded) {
-  List<LatLng> poly = [];
-  int index = 0, len = encoded.length;
-  int lat = 0, lng = 0;
+// List<LatLng> decodePolyline(String encoded) {
+//   List<LatLng> poly = [];
+//   int index = 0, len = encoded.length;
+//   int lat = 0, lng = 0;
+//
+//   while (index < len) {
+//     int b, shift = 0, result = 0;
+//     do {
+//       b = encoded.codeUnitAt(index++) - 63;
+//       result |= (b & 0x1f) << shift;
+//       shift += 5;
+//     } while (b >= 0x20);
+//     int dlat = ((result & 1) != 0) ? ~(result >> 1) : (result >> 1);
+//     lat += dlat;
+//
+//     shift = 0;
+//     result = 0;
+//     do {
+//       b = encoded.codeUnitAt(index++) - 63;
+//       result |= (b & 0x1f) << shift;
+//       shift += 5;
+//     } while (b >= 0x20);
+//     int dlng = ((result & 1) != 0) ? ~(result >> 1) : (result >> 1);
+//     lng += dlng;
+//
+//     poly.add(LatLng(lat / 1E5, lng / 1E5));
+//   }
+//   return poly;
+// }
+//
+// LatLngBounds _boundsFromLatLngList(List<LatLng> points) {
+//   double minLat = points.first.latitude;
+//   double maxLat = points.first.latitude;
+//   double minLng = points.first.longitude;
+//   double maxLng = points.first.longitude;
+//
+//   for (final p in points) {
+//     if (p.latitude < minLat) minLat = p.latitude;
+//     if (p.latitude > maxLat) maxLat = p.latitude;
+//     if (p.longitude < minLng) minLng = p.longitude;
+//     if (p.longitude > maxLng) maxLng = p.longitude;
+//   }
+//
+//   return LatLngBounds(southwest: LatLng(minLat, minLng), northeast: LatLng(maxLat, maxLng));
+// }
 
-  while (index < len) {
-    int b, shift = 0, result = 0;
-    do {
-      b = encoded.codeUnitAt(index++) - 63;
-      result |= (b & 0x1f) << shift;
-      shift += 5;
-    } while (b >= 0x20);
-    int dlat = ((result & 1) != 0) ? ~(result >> 1) : (result >> 1);
-    lat += dlat;
-
-    shift = 0;
-    result = 0;
-    do {
-      b = encoded.codeUnitAt(index++) - 63;
-      result |= (b & 0x1f) << shift;
-      shift += 5;
-    } while (b >= 0x20);
-    int dlng = ((result & 1) != 0) ? ~(result >> 1) : (result >> 1);
-    lng += dlng;
-
-    poly.add(LatLng(lat / 1E5, lng / 1E5));
-  }
-  return poly;
-}
-
-LatLngBounds _boundsFromLatLngList(List<LatLng> points) {
-  double minLat = points.first.latitude;
-  double maxLat = points.first.latitude;
-  double minLng = points.first.longitude;
-  double maxLng = points.first.longitude;
-
-  for (final p in points) {
-    if (p.latitude < minLat) minLat = p.latitude;
-    if (p.latitude > maxLat) maxLat = p.latitude;
-    if (p.longitude < minLng) minLng = p.longitude;
-    if (p.longitude > maxLng) maxLng = p.longitude;
-  }
-
-  return LatLngBounds(southwest: LatLng(minLat, minLng), northeast: LatLng(maxLat, maxLng));
-}
-
-class MapState {
-  final Set<Polyline> polylines;
-
-  const MapState({required this.polylines});
-
-  // Method for immutable updates
-  MapState copyWith({Set<Polyline>? polylines}) {
-    return MapState(polylines: polylines ?? this.polylines);
-  }
-}
+// class MapState {
+//   final Set<Polyline> polylines;
+//
+//   const MapState({required this.polylines});
+//
+//   // Method for immutable updates
+//   MapState copyWith({Set<Polyline>? polylines}) {
+//     return MapState(polylines: polylines ?? this.polylines);
+//   }
+// }
 
 class MarkerWidget extends ConsumerWidget {
   String txt;
@@ -684,7 +722,10 @@ class AcceptJobNotifier extends StateNotifier<AsyncValue<bool>> {
           final userPositionAsync = ref.watch(locationProvider);
           var destination = ref.watch(destinationProvider);
 
-          LatLng _currentLocation = LatLng(userPositionAsync.position!.latitude, userPositionAsync.position!.longitude);
+          LatLng _currentLocation = LatLng(
+            latitude: userPositionAsync.position!.latitude,
+            longitude: userPositionAsync.position!.longitude,
+          );
           final resApi = await dio.post(
             path,
             data: {'latitude': _currentLocation.latitude, 'longitude': _currentLocation.longitude},
@@ -789,7 +830,10 @@ class EndJobNotifier extends StateNotifier<AsyncValue<bool>> {
           final userPositionAsync = ref.watch(locationProvider);
           var destination = ref.watch(destinationProvider);
 
-          LatLng _currentLocation = LatLng(userPositionAsync.position!.latitude, userPositionAsync.position!.longitude);
+          LatLng _currentLocation = LatLng(
+            latitude: userPositionAsync.position!.latitude,
+            longitude: userPositionAsync.position!.longitude,
+          );
           final resApi = await dio.post(
             path,
             data: {
@@ -982,3 +1026,4 @@ final draggableSheetControllerProvider = Provider<DraggableScrollableController>
 
   return controller;
 });
+final isNavigatorSizeProvider = StateProvider<double>((ref) => 0.2);

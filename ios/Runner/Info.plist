@@ -31,6 +31,8 @@
         </array>
         <key>LSRequiresIPhoneOS</key>
         <true />
+        <key>NSCameraUsageDescription</key>
+        <string>You need to provide camera access to scanning the QR Code.</string>
         <key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
         <string>Washlover Driver uses your location to show nearby laundry services, manage
             pickup/dropoff, and estimate accurate service times while you're using the app. While
@@ -44,6 +46,8 @@
             requested at the customer's requested pick-up point on the map and calculates the
             distance or estimated pick-up/drop-off time accurately.
         </string>
+        <key>NSPhotoLibraryUsageDescription</key>
+        <string>You need to provide photo album access to upload profile image.</string>
         <key>UIApplicationSupportsIndirectInputEvents</key>
         <true />
         <key>UIBackgroundModes</key>
@@ -64,12 +68,9 @@
             <string>UIInterfaceOrientationPortrait</string>
             <string>UIInterfaceOrientationPortraitUpsideDown</string>
         </array>
-        <key>NSCameraUsageDescription</key>
-        <string>You need to provide camera access to scanning the QR Code.</string>
-        <key>NSPhotoLibraryUsageDescription</key>
-        <string>You need to provide photo album access to upload profile image.</string>
-        <key>NSContactsUsageDescription</key>
-        <string>You need to provide contact access to link and manage contacts.</string>
-
+        <key>NSLocationUsageDescription</key>
+        <string>Older devices need location.</string>
+        <key>NSLocationAlwaysUsageDescription</key>
+        <string>This app needs access to location when in the background.</string>
     </dict>
 </plist>

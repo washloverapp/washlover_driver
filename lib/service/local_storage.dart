@@ -1,9 +1,12 @@
 import 'dart:convert';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:washlover_driver/service/apiUrl.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb, TargetPlatform;
 
 /// In this file, we write all the code needed to store and get data from the
 /// local storage using the plugin shared_preferences. In this file,
@@ -19,6 +22,7 @@ class LocalStorageService extends ChangeNotifier {
   Map<String, dynamic> _userData = Map<String, dynamic>();
 
   Map<String, dynamic> get userData => _userData;
+
   set userData(Map<String, dynamic> value) {
     _userData = value;
     notifyListeners();
@@ -46,10 +50,15 @@ class LocalStorageService extends ChangeNotifier {
     await write(_userDataKey, jsonEncode(data));
   }
 
+  Future<void> saveIsNavigator(bool data) async {
+    await writeBool('IsNavigator', data);
+  }
+
   final String _auth_token = "auth_token";
   final String _usernameKey = "username";
   final String _passwordKey = "password";
   final String _rememberKey = "remember";
+
   // final String _userLoginKey = "userLogin";
   final String _tokenMobileKey = "tokenMobile";
   String? userToken;
@@ -57,21 +66,25 @@ class LocalStorageService extends ChangeNotifier {
   String? _password;
   bool? _remember;
   String? _tokenMobile;
+
   get tokenMobile => _tokenMobile;
 
   bool? get remember => _remember;
+
   set remember(bool? value) {
     _remember = value;
     notifyListeners();
   }
 
   String? get username => _username;
+
   set username(String? value) {
     _username = value;
     notifyListeners();
   }
 
   String? get password => _password;
+
   set password(String? value) {
     _password = value;
     notifyListeners();
@@ -132,7 +145,8 @@ class LocalStorageService extends ChangeNotifier {
   }
 
   Future<String> getUsername() async {
-    return await read(_usernameKey) ?? '';
+    _username = await read(_usernameKey) ?? '';
+    return _username ?? '';
   }
 
   Future<void> savePassword(String value) async {
@@ -147,10 +161,15 @@ class LocalStorageService extends ChangeNotifier {
     await prefs.remove(_auth_token);
   }
 
-  Future<String> getPassword() async => await read(_passwordKey) ?? '';
+  Future<String> getPassword() async {
+    _password = await read(_passwordKey) ?? '';
+    return _password ?? '';
+  }
 
   String? _applicationVersion;
+
   String? get applicationVersion => _applicationVersion;
+
   Future<void> initialize() async {
     final PackageInfo packageInfo = await PackageInfo.fromPlatform();
     _applicationVersion = packageInfo.version;
@@ -176,6 +195,42 @@ class LocalStorageService extends ChangeNotifier {
   Future<String> getTokenMobile() async {
     _tokenMobile = await read(_tokenMobileKey);
     return await read(_tokenMobileKey) ?? '';
+  }
+
+  Future<Map<String, dynamic>> saveTokenFcmApi() async {
+    final dio = Dio();
+    String path = 'https://fcm.washlover.com/api/add-subscription';
+    print(path);
+
+    print('saveTokenFcmApi-----sx');
+    print(_username);
+    print(_password);
+    var platform = 'android';
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
+      platform = 'ios';
+    }
+    print(platform);
+    var subData = {
+      'endpoint': "app://${platform}",
+      'keys': {'auth': "", 'p256dh': ""},
+      'token': _tokenMobile,
+      'platform': platform,
+    };
+    var dataJson = {'customer_id': _username, 'subscription_json': subData};
+    final resApi = await dio.post(
+      path,
+      data: dataJson,
+      options: Options(validateStatus: (_) => true),
+    );
+    print('resApi-------saveTokenFcmApi');
+    print(resApi);
+    print('resApi-------saveTokenFcmApi==x');
+    print(resApi.statusCode);
+    Map<String, dynamic> res = Map<String, dynamic>();
+    if (resApi.statusCode == 200) {
+      res = resApi.data;
+    }
+    return {};
   }
 }
 

@@ -79,7 +79,7 @@ class _MyAppState extends ConsumerState<MyApp> {
       ref.read(apiStatusProvider.notifier).get();
 
       var token = await FirebaseMessaging.instance.getToken();
-      print('token');
+      print('token-get');
       print(token);
       final localStorageNotifier = ref.read(localStorageServiceProvider.notifier);
       localStorageNotifier.saveTokenMobile(token!);

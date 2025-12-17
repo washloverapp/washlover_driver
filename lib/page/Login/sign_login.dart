@@ -208,8 +208,11 @@ class _sign_loginState extends ConsumerState<sign_login> {
                           // print(data.isNotEmpty);
                           // print(data.isEmpty);
                           if (data.isNotEmpty) {
+                            localStorage.saveUsername(_phoneController.text);
+                            localStorage.savePassword(_passwordController.text);
                             localStorage.saveUserData(data);
                             ref.read(getUserDataProvider.notifier).getData();
+
                             ScaffoldMessenger.of(
                               context,
                             ).showSnackBar(SnackBar(content: Text('เข้าสู่ระบบสำเร็จ'), backgroundColor: xColors.suc));
@@ -256,7 +259,7 @@ class _sign_loginState extends ConsumerState<sign_login> {
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: 15.0, vertical: 20),
                 child: Text(
-                  'WashLover Driver',
+                  'Version ${localStorage.applicationVersion}',
                   style: Theme.of(context).textTheme.titleMedium!.copyWith(
                     color: CupertinoColors.secondaryLabel,
                     fontWeight: FontWeight.normal,

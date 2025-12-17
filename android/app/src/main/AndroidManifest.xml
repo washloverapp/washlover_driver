@@ -1,6 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+
     <queries>
         <!-- If your app checks for SMS support -->
         <intent>
@@ -19,9 +23,12 @@
         android:icon="@mipmap/ic_launcher">
 
         <!-- เพิ่ม API key ของ Google Maps -->
+        <!--        <meta-data-->
+        <!--            android:name="com.google.android.geo.API_KEY"-->
+        <!--            android:value="AIzaSyDEds_3tBG5jdPMRLZyBl1EJFo196mjNgs" />-->
         <meta-data
             android:name="com.google.android.geo.API_KEY"
-            android:value="AIzaSyDEds_3tBG5jdPMRLZyBl1EJFo196mjNgs" />
+            android:value="AIzaSyDHHnoFgRbZzudVXem5OKNRVxxKAmHEmlE" />
 
         <activity
             android:name=".MainActivity"

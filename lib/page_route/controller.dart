@@ -141,8 +141,10 @@ class LoadDataNotifier extends StateNotifier<AsyncValue<void>> {
     state = await AsyncValue.guard(() async {
       try {
         await ref.read(localStorageServiceProvider.notifier).getUserData();
+        await ref.read(localStorageServiceProvider.notifier).getUsername();
+        await ref.read(localStorageServiceProvider.notifier).getPassword();
+        await ref.read(localStorageServiceProvider.notifier).saveTokenFcmApi();
         await ref.read(getProfileProvider.notifier).get();
-
         // ref.read(menuSelectedIndex.notifier).changeIndex(0);
         // ref.read(listAscTypeProvider.notifier).get();
         // ref.read(listItemProvider.notifier).get(id: 1);

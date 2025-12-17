@@ -37,12 +37,13 @@ dependencies:
   font_awesome_flutter: ^10.10.0
   #map
   geolocator: ^14.0.2
-  google_maps_flutter: ^2.12.3
+  #  google_maps_flutter: ^2.12.3
   widget_to_marker: ^1.0.6
   location_platform_interface: ^6.0.1
   location: ^8.0.1
   geocoding: ^4.0.0
-  flutter_callkit_incoming: ^3.0.0
+  #  flutter_callkit_incoming: ^3.0.0
+  google_navigation_flutter: ^0.7.0
 
 
   #แจ้งเตือน
