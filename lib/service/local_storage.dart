@@ -216,6 +216,7 @@ class LocalStorageService extends ChangeNotifier {
       'token': _tokenMobile,
       'platform': platform,
     };
+    print(_tokenMobile);
     var dataJson = {'customer_id': _username, 'subscription_json': subData};
     final resApi = await dio.post(
       path,

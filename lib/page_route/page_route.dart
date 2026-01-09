@@ -56,7 +56,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     data: (UserData) {
       // return page = '/home';
       if (UserData.isNotEmpty) {
-        return page = '/home';
+        // return page = '/home';
+        return page = '/OrderHome';
       } else {
         return page = '/Login';
       }
@@ -108,20 +109,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 
         pageBuilder: (context, state) {
           // return NoTransitionPage(child: Chat());
-          return CustomTransitionPage(
-            key: state.pageKey,
-            child: ChatScreen(),
-            transitionsBuilder: (context, animation, secondaryAnimation, child) {
-              // สร้าง Scale Transition
-              return SlideTransition(
-                position: Tween<Offset>(
-                  begin: Offset(0.0, 1.0), // End at center
-                  end: Offset.zero, // Start from right
-                ).animate(animation),
-                child: child,
-              );
-            },
-          );
+          final data = state.extra as Map<String, dynamic>;
+          return CupertinoPage(key: state.pageKey, child: ChatScreen(data));
         },
         routes: [],
       ),

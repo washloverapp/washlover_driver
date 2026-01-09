@@ -44,7 +44,7 @@ class _HistoryState extends ConsumerState<History> {
             AnimatedContainer(
               duration: Duration(milliseconds: 200),
               // height: sizeH * .1 ,
-              height: slideTop ? sizeH * .12 : 0,
+              // height: slideTop ? sizeH * .12 : 0,
               child: SafeArea(
                 bottom: false,
                 child: Padding(
@@ -58,10 +58,9 @@ class _HistoryState extends ConsumerState<History> {
                           Text(
                             'ประวัติ',
 
-                            style: Theme.of(context).textTheme.titleMedium!.copyWith(
-                              color: Colors.black54,
-                              fontWeight: FontWeight.bold,
-                            ),
+                            style: Theme.of(
+                              context,
+                            ).textTheme.titleMedium!.copyWith(color: Colors.black54, fontWeight: FontWeight.bold),
                           ),
                         ],
                       ),
@@ -69,14 +68,34 @@ class _HistoryState extends ConsumerState<History> {
                         mainAxisSize: MainAxisSize.min,
                         spacing: 5,
                         children: [
-                          Icon(Icons.circle, color: !isOnline ? xColors.color2 : xColors.suc),
-                          Text(
-                            !isOnline ? "ออฟไลน์" : "ออนไลน์",
-                            style: Theme.of(context).textTheme.titleMedium!.copyWith(
-                              color: !isOnline ? xColors.color2 : xColors.suc,
-                              fontWeight: FontWeight.bold,
+                          // Icon(Icons.circle, color: !isOnline ? xColors.color2 : xColors.suc),
+                          InkWell(
+                            onTap: () {
+                              ref.read(getHistoryProvider.notifier).get();
+                            },
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              spacing: 5,
+                              children: [
+                                Icon(Icons.refresh, size: 30, color: Colors.black54),
+                                // Icon(Icons.circle, color: !isOnline ? xColors.color2 : xColors.suc),
+                                // Text(
+                                //   !isOnline ? "ออฟไลน์" : "ออนไลน์",
+                                //   style: Theme.of(context).textTheme.titleMedium!.copyWith(
+                                //     color: !isOnline ? xColors.color2 : xColors.suc,
+                                //     fontWeight: FontWeight.bold,
+                                //   ),
+                                // ),
+                              ],
                             ),
                           ),
+                          // Text(
+                          //   !isOnline ? "ออฟไลน์" : "ออนไลน์",
+                          //   style: Theme.of(context).textTheme.titleMedium!.copyWith(
+                          //     color: !isOnline ? xColors.color2 : xColors.suc,
+                          //     fontWeight: FontWeight.bold,
+                          //   ),
+                          // ),
                         ],
                       ),
                     ],
@@ -129,11 +148,10 @@ class _HistoryState extends ConsumerState<History> {
                                                   padding: EdgeInsets.only(top: 10),
                                                   child: Text(
                                                     listHistory[i]['id'].toString(),
-                                                    style: Theme.of(context).textTheme.titleLarge!
-                                                        .copyWith(
-                                                          color: Colors.white,
-                                                          fontWeight: FontWeight.bold,
-                                                        ),
+                                                    style: Theme.of(context).textTheme.titleLarge!.copyWith(
+                                                      color: Colors.white,
+                                                      fontWeight: FontWeight.bold,
+                                                    ),
                                                   ),
                                                 ),
                                               ],
@@ -149,32 +167,21 @@ class _HistoryState extends ConsumerState<History> {
                                                       Row(
                                                         spacing: 5,
                                                         children: [
-                                                          Icon(
-                                                            Icons.account_circle,
-                                                            color: xColors.color1,
-                                                          ),
+                                                          Icon(Icons.account_circle, color: xColors.color1),
                                                           Text(
-                                                            listHistory[i]['jobs_titles']
-                                                                    .toString() ??
-                                                                '',
-                                                            style: Theme.of(context)
-                                                                .textTheme
-                                                                .titleMedium!
-                                                                .copyWith(
-                                                                  fontWeight: FontWeight.bold,
-                                                                  height: 1,
-                                                                ),
+                                                            listHistory[i]['jobs_titles'].toString() ?? '',
+                                                            style: Theme.of(context).textTheme.titleMedium!.copyWith(
+                                                              fontWeight: FontWeight.bold,
+                                                              height: 1,
+                                                            ),
                                                           ),
 
                                                           Text(
                                                             '(รหัส : ${listHistory[i]['device_id'].toString().length >= 11 ? listHistory[i]['device_id'].toString().substring(5, 11) : listHistory[i]['device_id'].toString() ?? ''})',
-                                                            style: Theme.of(context)
-                                                                .textTheme
-                                                                .titleMedium!
-                                                                .copyWith(
-                                                                  fontWeight: FontWeight.bold,
-                                                                  height: 1,
-                                                                ),
+                                                            style: Theme.of(context).textTheme.titleMedium!.copyWith(
+                                                              fontWeight: FontWeight.bold,
+                                                              height: 1,
+                                                            ),
                                                           ),
                                                         ],
                                                       ),
@@ -182,18 +189,12 @@ class _HistoryState extends ConsumerState<History> {
                                                       Row(
                                                         spacing: 5,
                                                         children: [
-                                                          Icon(
-                                                            Icons.social_distance,
-                                                            color: xColors.color1,
-                                                          ),
+                                                          Icon(Icons.social_distance, color: xColors.color1),
                                                           Text(
                                                             'ระยะทาง ${NumberFormat('#,##0.00').format(listHistory[i]['distanceInMeters'] ?? 0)} กม.',
-                                                            style: Theme.of(context)
-                                                                .textTheme
-                                                                .titleSmall!
-                                                                .copyWith(
-                                                                  fontWeight: FontWeight.normal,
-                                                                ),
+                                                            style: Theme.of(context).textTheme.titleSmall!.copyWith(
+                                                              fontWeight: FontWeight.normal,
+                                                            ),
                                                           ),
                                                         ],
                                                       ),
@@ -212,23 +213,17 @@ class _HistoryState extends ConsumerState<History> {
                                                       Row(
                                                         spacing: 5,
                                                         children: [
-                                                          Icon(
-                                                            Icons.location_on,
-                                                            color: xColors.color1,
-                                                          ),
+                                                          Icon(Icons.location_on, color: xColors.color1),
 
                                                           Expanded(
                                                             child: SingleChildScrollView(
                                                               scrollDirection: Axis.horizontal,
                                                               child: Text(
                                                                 "${double.parse(listHistory[i]['latitude'].toString()).toStringAsFixed(4)}, ${double.parse(listHistory[i]['longitude'].toString()).toStringAsFixed(4)}",
-                                                                style: Theme.of(context)
-                                                                    .textTheme
-                                                                    .titleSmall!
-                                                                    .copyWith(
-                                                                      fontWeight: FontWeight.normal,
-                                                                      height: 1,
-                                                                    ),
+                                                                style: Theme.of(context).textTheme.titleSmall!.copyWith(
+                                                                  fontWeight: FontWeight.normal,
+                                                                  height: 1,
+                                                                ),
                                                               ),
                                                             ),
                                                           ),
@@ -245,9 +240,7 @@ class _HistoryState extends ConsumerState<History> {
                                                 padding: EdgeInsets.symmetric(horizontal: 10),
                                                 decoration: BoxDecoration(
                                                   color: xColors.color4,
-                                                  borderRadius: BorderRadius.horizontal(
-                                                    right: Radius.circular(10),
-                                                  ),
+                                                  borderRadius: BorderRadius.horizontal(right: Radius.circular(10)),
                                                 ),
 
                                                 child: Column(
@@ -257,13 +250,10 @@ class _HistoryState extends ConsumerState<History> {
                                                       quarterTurns: 1,
                                                       child: Text(
                                                         listHistory[i]['jobs_msg'] ?? '',
-                                                        style: Theme.of(context)
-                                                            .textTheme
-                                                            .titleSmall!
-                                                            .copyWith(
-                                                              color: Colors.white,
-                                                              fontWeight: FontWeight.bold,
-                                                            ),
+                                                        style: Theme.of(context).textTheme.titleSmall!.copyWith(
+                                                          color: Colors.white,
+                                                          fontWeight: FontWeight.bold,
+                                                        ),
                                                       ),
                                                     ),
                                                   ],
@@ -275,9 +265,7 @@ class _HistoryState extends ConsumerState<History> {
                                                 padding: EdgeInsets.symmetric(horizontal: 10),
                                                 decoration: BoxDecoration(
                                                   color: xColors.color2,
-                                                  borderRadius: BorderRadius.horizontal(
-                                                    right: Radius.circular(10),
-                                                  ),
+                                                  borderRadius: BorderRadius.horizontal(right: Radius.circular(10)),
                                                 ),
 
                                                 child: Column(
@@ -287,13 +275,10 @@ class _HistoryState extends ConsumerState<History> {
                                                       quarterTurns: 1,
                                                       child: Text(
                                                         listHistory[i]['jobs_msg'] ?? '',
-                                                        style: Theme.of(context)
-                                                            .textTheme
-                                                            .titleSmall!
-                                                            .copyWith(
-                                                              color: Colors.white,
-                                                              fontWeight: FontWeight.bold,
-                                                            ),
+                                                        style: Theme.of(context).textTheme.titleSmall!.copyWith(
+                                                          color: Colors.white,
+                                                          fontWeight: FontWeight.bold,
+                                                        ),
                                                       ),
                                                     ),
                                                   ],
@@ -313,10 +298,7 @@ class _HistoryState extends ConsumerState<History> {
                         },
                         loading: () {
                           return Center(
-                            child: CircularProgressIndicator(
-                              strokeCap: StrokeCap.round,
-                              color: xColors.color1,
-                            ),
+                            child: CircularProgressIndicator(strokeCap: StrokeCap.round, color: xColors.color1),
                           );
                         },
                       ),
@@ -328,10 +310,7 @@ class _HistoryState extends ConsumerState<History> {
                 },
                 loading: () {
                   return Center(
-                    child: CircularProgressIndicator(
-                      strokeCap: StrokeCap.round,
-                      color: xColors.color1,
-                    ),
+                    child: CircularProgressIndicator(strokeCap: StrokeCap.round, color: xColors.color1),
                   );
                 },
               ),

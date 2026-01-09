@@ -15,7 +15,8 @@ import 'package:washlover_driver/service/api_status_controller.dart';
 import 'package:washlover_driver/theme/custom_themes.dart';
 
 class ChatScreen extends ConsumerStatefulWidget {
-  const ChatScreen({super.key});
+  Map<String, dynamic> data;
+  ChatScreen(this.data, {super.key});
 
   @override
   ConsumerState<ChatScreen> createState() => _ChatState();

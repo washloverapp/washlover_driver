@@ -23,6 +23,7 @@ class CheckLoginNotifier extends StateNotifier<AsyncValue<Map<String, dynamic>>>
   Future<Map<String, dynamic>> checkLogin(String user, String pass) async {
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(() async {
+      print('checkLogin');
       // try {
       final dio = Dio();
       String path = '${apiUrl}/api/auth/token';

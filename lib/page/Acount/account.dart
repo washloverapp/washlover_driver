@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -5,6 +6,7 @@ import 'package:washlover_driver/page/Acount/comment.dart';
 import 'package:washlover_driver/page/Acount/controller.dart';
 import 'package:washlover_driver/page/home/ffff.dart';
 import 'package:washlover_driver/page_route/controller.dart';
+import 'package:washlover_driver/service/local_storage.dart';
 import 'package:washlover_driver/theme/custom_themes.dart';
 
 class account extends ConsumerStatefulWidget {
@@ -28,6 +30,7 @@ class _accountState extends ConsumerState<account> {
   @override
   Widget build(BuildContext context) {
     final getProfile = ref.watch(getProfileProvider);
+    final localStorage = ref.watch(localStorageServiceProvider);
     return Scaffold(
       body: Stack(
         children: [
@@ -182,38 +185,38 @@ class _accountState extends ConsumerState<account> {
                         // ),
                         const SizedBox(height: 24),
                         // Phone number button
-                        // Container(
-                        //   margin: const EdgeInsets.symmetric(horizontal: 24),
-                        //   width: double.infinity,
-                        //   height: 60,
-                        //   decoration: BoxDecoration(
-                        //     gradient: LinearGradient(
-                        //       colors: [xColors.color2, Colors.orange.shade500],
-                        //       begin: Alignment.centerLeft,
-                        //       end: Alignment.centerRight,
-                        //     ),
-                        //     borderRadius: BorderRadius.circular(30),
-                        //     boxShadow: [
-                        //       BoxShadow(
-                        //         color: Colors.orange.withOpacity(0.3),
-                        //         blurRadius: 10,
-                        //         offset: const Offset(0, 5),
-                        //       ),
-                        //     ],
-                        //   ),
-                        //   child: Row(
-                        //     mainAxisAlignment: MainAxisAlignment.center,
-                        //     children: [
-                        //       Icon(Icons.phone, color: Colors.white, size: 24),
-                        //       SizedBox(width: 8),
-                        //       Text(
-                        //         profile['phone'] ?? '',
-                        //         style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white),
-                        //       ),
-                        //     ],
-                        //   ),
-                        // ),
-                        // const SizedBox(height: 10),
+                        Container(
+                          margin: const EdgeInsets.symmetric(horizontal: 24),
+                          width: double.infinity,
+                          height: 60,
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [xColors.color2, Colors.orange.shade500],
+                              begin: Alignment.centerLeft,
+                              end: Alignment.centerRight,
+                            ),
+                            borderRadius: BorderRadius.circular(30),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.orange.withOpacity(0.3),
+                                blurRadius: 10,
+                                offset: const Offset(0, 5),
+                              ),
+                            ],
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(Icons.phone, color: Colors.white, size: 24),
+                              SizedBox(width: 8),
+                              Text(
+                                profile['phone'] ?? '',
+                                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 10),
                         InkWell(
                           onTap: () {
                             ref.read(getUserDataProvider.notifier).logout();
@@ -252,6 +255,17 @@ class _accountState extends ConsumerState<account> {
                           ),
                         ),
                         const SizedBox(height: 24),
+                        Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 15.0, vertical: 20),
+                          child: Text(
+                            'Version ${localStorage.applicationVersion}',
+                            style: Theme.of(context).textTheme.titleMedium!.copyWith(
+                              color: CupertinoColors.secondaryLabel,
+                              fontWeight: FontWeight.normal,
+                              // height: 1,
+                            ),
+                          ),
+                        ),
                       ],
                     ),
                   ),

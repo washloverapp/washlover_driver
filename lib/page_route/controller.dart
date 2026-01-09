@@ -25,6 +25,8 @@ class GetUserDataNotifier extends StateNotifier<AsyncValue<Map<String, dynamic>>
     state = await AsyncValue.guard(() async {
       await Future.delayed(const Duration(seconds: 2));
       try {
+        await ref.read(localStorageServiceProvider.notifier).getUsername();
+        await ref.read(localStorageServiceProvider.notifier).getPassword();
         print('GetUserDataNotifier');
         final prefs = await SharedPreferences.getInstance();
         final data = prefs.getString(_userKey);
@@ -136,7 +138,7 @@ class LoadDataNotifier extends StateNotifier<AsyncValue<void>> {
   final Ref ref;
 
   Future<void> getLoadData() async {
-    // print('get_product --- 1');
+    print('getLoadData --- 1');
     state = AsyncValue.loading();
     state = await AsyncValue.guard(() async {
       try {
@@ -145,6 +147,8 @@ class LoadDataNotifier extends StateNotifier<AsyncValue<void>> {
         await ref.read(localStorageServiceProvider.notifier).getPassword();
         await ref.read(localStorageServiceProvider.notifier).saveTokenFcmApi();
         await ref.read(getProfileProvider.notifier).get();
+        await ref.read(locationProvider.notifier).getCurrentLocation();
+        await ref.read(getAllDestinationProvider.notifier).get();
         // ref.read(menuSelectedIndex.notifier).changeIndex(0);
         // ref.read(listAscTypeProvider.notifier).get();
         // ref.read(listItemProvider.notifier).get(id: 1);

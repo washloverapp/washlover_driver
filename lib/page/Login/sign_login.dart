@@ -48,7 +48,7 @@ class _sign_loginState extends ConsumerState<sign_login> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 10.0),
                 child: TextFormField(
-                  controller: _phoneController,
+                  controller: _phoneController..text = localStorage.username ?? '',
                   validator: (value) => value!.isEmpty ? 'กรอกเบอร์โทร' : null,
 
                   style: Theme.of(
@@ -105,7 +105,7 @@ class _sign_loginState extends ConsumerState<sign_login> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 10.0),
                 child: TextFormField(
-                  controller: _passwordController,
+                  controller: _passwordController..text = localStorage.password ?? '',
                   validator: (value) => value!.isEmpty ? 'กรอกรหัสผ่าน' : null,
 
                   style: Theme.of(

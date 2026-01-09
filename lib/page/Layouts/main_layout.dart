@@ -28,23 +28,24 @@ class _MainLayoutState extends ConsumerState<MainLayout> {
   // ];
   //
   void _onItemTapped(int index) {
+    // if (index == 0) {
+    //   // ไปหน้าโปรไฟล์โดยไม่เปลี่ยน index
+    //   // Navigator.push(
+    //   //   context,
+    //   //   MaterialPageRoute(builder: (context) => account()),
+    //   // );
+    //   // return;
+    //   context.go('/home');
+    // } else
     if (index == 0) {
-      // ไปหน้าโปรไฟล์โดยไม่เปลี่ยน index
-      // Navigator.push(
-      //   context,
-      //   MaterialPageRoute(builder: (context) => account()),
-      // );
-      // return;
-      context.go('/home');
-    } else if (index == 1) {
       context.go('/OrderHome');
     }
     // else if(index == 2){
     //   context.go('/MapMenu');
     // }
-    else if (index == 2) {
+    else if (index == 1) {
       context.go('/History');
-    } else if (index == 3) {
+    } else if (index == 2) {
       context.go('/Account');
     }
 
@@ -126,8 +127,8 @@ class _MainLayoutState extends ConsumerState<MainLayout> {
             selectedFontSize: sizeH * .016,
 
             items: <BottomNavigationBarItem>[
-              BottomNavigationBarItem(icon: Icon(Icons.home), label: 'หน้าหลัก'),
-              BottomNavigationBarItem(icon: Icon(Icons.work), label: 'รับงาน'),
+              // BottomNavigationBarItem(icon: Icon(Icons.home), label: 'หน้าหลัก'),
+              BottomNavigationBarItem(icon: Icon(Icons.work), label: 'งาน'),
               // BottomNavigationBarItem(icon: Icon(Icons.location_on), label: 'เส้นทาง'),
               BottomNavigationBarItem(icon: Icon(Icons.history), label: 'ประวัติ'),
               BottomNavigationBarItem(icon: Icon(Icons.person), label: 'โปรไฟล์'),

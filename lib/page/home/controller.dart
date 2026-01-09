@@ -8,6 +8,7 @@ import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart' hide LatLng, InfoWindow;
 import 'package:google_navigation_flutter/google_navigation_flutter.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:washlover_driver/service/apiUrl.dart';
 import 'package:washlover_driver/service/local_storage.dart';
@@ -202,19 +203,23 @@ class GetAllDestination extends StateNotifier<AsyncValue<List<dynamic>>> {
           'Authorization': 'Bearer ${userData['token']}',
         };
         final dio = Dio();
-        String path = '${apiUrl}/api/all_destination';
+        String path = '${apiUrl}/api/get_all_jobs';
+        // String path = '${apiUrl}/api/all_destination';
         print(path);
         final resApi = await dio.get(
           path,
           options: Options(headers: header, validateStatus: (_) => true),
         );
         print('all_destination----x');
-        print(resApi);
+        // print(resApi.data);
         // print(resApi.data);
         // print(resApi.statusCode);
-
+        // print('all_destination----x1');
         if (resApi.statusCode == 200) {
           List<dynamic> listData = resApi.data;
+          print(listData.length);
+          // print(listData);
+          print('all_destination----length');
           // Set<Marker> markers = <Marker>{};
           // List<Marker> listMarker = [];
           final distanceLimit = ref.watch(distanceLimitProvider);
@@ -223,29 +228,32 @@ class GetAllDestination extends StateNotifier<AsyncValue<List<dynamic>>> {
           final getLocation = ref.watch(locationProvider);
           // print('getLocation');
           // print(jsonEncode(getLocation.position));
-          if (getLocation.position != null) {
-            var icon = await CircleAvatar(
-              backgroundColor: Colors.transparent,
-              backgroundImage: AssetImage('assets/image/driving_pin.png'),
-              radius: 20,
-              // child: Icon(Icons.delivery_dining, color: Colors.white),
-              // child: Icon(Icons.account_circle, color: xColors.color4),
-            ).toBitmapDescriptor();
-
-            // final Marker newMarker = Marker(
-            //   markerId: MarkerId('mLocation'),
-            //   position: LatLng(getLocation.position!.latitude, getLocation.position!.longitude),
-            //   icon: icon,
-            //   infoWindow: InfoWindow(
-            //     title: 'ตำแหน่งปัจจุบันของคุณ',
-            //     snippet: '${getLocation.position!.latitude} , ${getLocation.position!.longitude}',
-            //   ),
-            // );
-            // listMarker.add(newMarker);
-          }
+          // if (getLocation.position != null) {
+          //   var icon = await CircleAvatar(
+          //     backgroundColor: Colors.transparent,
+          //     backgroundImage: AssetImage('assets/image/driving_pin.png'),
+          //     radius: 20,
+          //     // child: Icon(Icons.delivery_dining, color: Colors.white),
+          //     // child: Icon(Icons.account_circle, color: xColors.color4),
+          //   ).toBitmapDescriptor();
+          //
+          //   // final Marker newMarker = Marker(
+          //   //   markerId: MarkerId('mLocation'),
+          //   //   position: LatLng(getLocation.position!.latitude, getLocation.position!.longitude),
+          //   //   icon: icon,
+          //   //   infoWindow: InfoWindow(
+          //   //     title: 'ตำแหน่งปัจจุบันของคุณ',
+          //   //     snippet: '${getLocation.position!.latitude} , ${getLocation.position!.longitude}',
+          //   //   ),
+          //   // );
+          //   // listMarker.add(newMarker);
+          // }
           // print('jsonList'); jobDetail['status'] == 4
           listData = listData.where((x) => x['status'] != 4).toList();
-
+          // listData = listData.where((x) => x['id'] == 169).toList();
+          print('listData-------data');
+          print(listData);
+          print('listData-------data');
           for (int i = 0; i < listData.length; i++) {
             // final icon = await _createMarkerBitmap(listData[i]['id']);
             //  markers.add(
@@ -257,59 +265,91 @@ class GetAllDestination extends StateNotifier<AsyncValue<List<dynamic>>> {
             //    ),
             //  );
 
-            final distance = Geolocator.distanceBetween(
-              getLocation.position!.latitude,
-              getLocation.position!.longitude,
-              listData[i]['latitude'],
-              listData[i]['longitude'],
-            );
-            final distanceKm = (distance / 1000);
-            // print('object-----------z');
-            // print(distanceKm);
-            listData[i]['distanceInMeters'] = distanceKm;
+            // final distance = Geolocator.distanceBetween(
+            //   getLocation.position!.latitude,
+            //   getLocation.position!.longitude,
+            //   listData[i]['latitude'],
+            //   listData[i]['longitude'],
+            // );
+            // final distanceKm = (distance / 1000);
+            // // print('object-----------z');
+            // // print(distanceKm);
+            // listData[i]['distanceInMeters'] = distanceKm;
+            //
+            // if (0 <= distanceLimit) {
+            //   var icon = await MarkerWidget(txt: listData[i]['id'].toString()).toBitmapDescriptor();
+            //   // final Marker newMarker = Marker(
+            //   //   markerId: MarkerId('m${listData[i]['id']}'),
+            //   //   position: LatLng(listData[i]['latitude'], listData[i]['longitude']),
+            //   //   icon: icon,
+            //   //   infoWindow: InfoWindow(title: listData[i]['device_id'], snippet: listData[i]['set_at']),
+            //   // );
+            //   // listMarker.add(newMarker);
+            //   var jobs_status = listData[i]['status'];
+            //   var jobs_msg = 'Loading...';
+            //   var btn_jobs = 'btn-outline-secondary';
+            //   var btn_disable = 'disabled';
+            //   var jobs_titles = 'งานใหม่';
+            //
+            //   if (jobs_status == 1) {
+            //     jobs_titles = 'มีงานใหม่';
+            //     jobs_msg = 'รับงาน';
+            //     btn_jobs = ' btn-success';
+            //     btn_disable = '';
+            //   }
+            //   if (jobs_status == 2) {
+            //     jobs_titles = 'ดำเนินการ';
+            //     jobs_msg = 'รับงานแล้ว';
+            //     btn_jobs = ' btn-info';
+            //     btn_disable = '';
+            //   }
+            //   if (jobs_status == 3) {
+            //     jobs_titles = 'ไกล้เสร็จแล้ว';
+            //     jobs_msg = 'กำลังส่ง';
+            //     btn_jobs = ' btn-warning';
+            //     btn_disable = '';
+            //   }
+            //   if (jobs_status == 4) {
+            //     jobs_titles = 'ส่งแล้ว';
+            //     jobs_msg = 'เสร็จแล้ว';
+            //     btn_jobs = ' btn-danger';
+            //     btn_disable = 'disabled';
+            //   }
+            //   listData[i]['jobs_titles'] = jobs_titles;
+            //   listData[i]['jobs_msg'] = jobs_msg;
+            // }
+            var jobs_status = listData[i]['status'];
+            var jobs_msg = 'Loading...';
+            var btn_jobs = 'btn-outline-secondary';
+            var btn_disable = 'disabled';
+            var jobs_titles = 'งานใหม่';
 
-            if (distanceKm <= distanceLimit) {
-              var icon = await MarkerWidget(txt: listData[i]['id'].toString()).toBitmapDescriptor();
-              // final Marker newMarker = Marker(
-              //   markerId: MarkerId('m${listData[i]['id']}'),
-              //   position: LatLng(listData[i]['latitude'], listData[i]['longitude']),
-              //   icon: icon,
-              //   infoWindow: InfoWindow(title: listData[i]['device_id'], snippet: listData[i]['set_at']),
-              // );
-              // listMarker.add(newMarker);
-              var jobs_status = listData[i]['status'];
-              var jobs_msg = 'Loading...';
-              var btn_jobs = 'btn-outline-secondary';
-              var btn_disable = 'disabled';
-              var jobs_titles = 'งานใหม่';
-
-              if (jobs_status == 1) {
-                jobs_titles = 'มีงานใหม่';
-                jobs_msg = 'รับงาน';
-                btn_jobs = ' btn-success';
-                btn_disable = '';
-              }
-              if (jobs_status == 2) {
-                jobs_titles = 'ดำเนินการ';
-                jobs_msg = 'รับงานแล้ว';
-                btn_jobs = ' btn-info';
-                btn_disable = '';
-              }
-              if (jobs_status == 3) {
-                jobs_titles = 'ไกล้เสร็จแล้ว';
-                jobs_msg = 'กำลังส่ง';
-                btn_jobs = ' btn-warning';
-                btn_disable = '';
-              }
-              if (jobs_status == 4) {
-                jobs_titles = 'ส่งแล้ว';
-                jobs_msg = 'เสร็จแล้ว';
-                btn_jobs = ' btn-danger';
-                btn_disable = 'disabled';
-              }
-              listData[i]['jobs_titles'] = jobs_titles;
-              listData[i]['jobs_msg'] = jobs_msg;
+            if (jobs_status == 1) {
+              jobs_titles = 'มีงานใหม่';
+              jobs_msg = 'รับงาน';
+              btn_jobs = ' btn-success';
+              btn_disable = '';
             }
+            if (jobs_status == 2) {
+              jobs_titles = 'ดำเนินการ';
+              jobs_msg = 'รับงานแล้ว';
+              btn_jobs = ' btn-info';
+              btn_disable = '';
+            }
+            if (jobs_status == 3) {
+              jobs_titles = 'ไกล้เสร็จแล้ว';
+              jobs_msg = 'กำลังส่ง';
+              btn_jobs = ' btn-warning';
+              btn_disable = '';
+            }
+            if (jobs_status == 4) {
+              jobs_titles = 'ส่งแล้ว';
+              jobs_msg = 'เสร็จแล้ว';
+              btn_jobs = ' btn-danger';
+              btn_disable = 'disabled';
+            }
+            listData[i]['jobs_titles'] = jobs_titles;
+            listData[i]['jobs_msg'] = jobs_msg;
           }
           // print('listData');
           // print(listData);
@@ -327,39 +367,40 @@ class GetAllDestination extends StateNotifier<AsyncValue<List<dynamic>>> {
 
           // print(listData);
           // ref.read(listMarkerProvider.notifier).state = listMarker;
-          print('markers-----sd');
-          print(listData);
+          // print('markers-----sd');
+          // print(listData);
           // Example of a full .when()
 
-          listData = listData.where((e) => e['distanceInMeters'] <= distanceLimit).toList();
+          // listData = listData.where((e) => e['distanceInMeters'] <= distanceLimit).toList();
 
-          if (listData.isNotEmpty) {
-            // var list = await ref.watch(getAllDestinationProvider).value!;
-
-            print('listData-----x');
-            ref.read(destinationProvider.notifier).state = listData[0];
-            // ref.read(setPolyLineProvider.notifier).getData(_controller);
-          } else {
-            print('listData-----xq');
-            GoogleMapsNavigator.clearDestinations();
-            // final polylinesNotifier = ref.read(polylinesProvider.notifier);
-            //
-            // polylinesNotifier.clearPolylines();
-            // if (ref.watch(googleMapProvider) != null) {
-            //   ref
-            //       .read(googleMapProvider.notifier)
-            //       .state!
-            //       .animateCamera(
-            //         CameraUpdate.newLatLngZoom(
-            //           LatLng(getLocation.position!.latitude, getLocation.position!.longitude)!,
-            //           15.0,
-            //         ),
-            //       );
-            // }
-
-            print('listData-----x2q');
-          }
-
+          // if (listData.isNotEmpty) {
+          //   // var list = await ref.watch(getAllDestinationProvider).value!;
+          //
+          //   print('listData-----x');
+          //   ref.read(destinationProvider.notifier).state = listData[0];
+          //   // ref.read(setPolyLineProvider.notifier).getData(_controller);
+          // } else {
+          //   print('listData-----xq');
+          //   GoogleMapsNavigator.clearDestinations();
+          //   // final polylinesNotifier = ref.read(polylinesProvider.notifier);
+          //   //
+          //   // polylinesNotifier.clearPolylines();
+          //   // if (ref.watch(googleMapProvider) != null) {
+          //   //   ref
+          //   //       .read(googleMapProvider.notifier)
+          //   //       .state!
+          //   //       .animateCamera(
+          //   //         CameraUpdate.newLatLngZoom(
+          //   //           LatLng(getLocation.position!.latitude, getLocation.position!.longitude)!,
+          //   //           15.0,
+          //   //         ),
+          //   //       );
+          //   // }
+          //
+          //   print('listData-----x2q');
+          // }
+          print('listData-------dataX1');
+          print(listData);
           return listData;
         } else {
           throw Exception('Failed to load locations from API');
@@ -508,11 +549,14 @@ class SetPolyLineNotifier extends Notifier<AsyncValue<void>> {
       //
       //   ref.read(googleMapProvider.notifier).state?.animateCamera(CameraUpdate.newLatLngBounds(bounds, 50));
       // }
+      print('SetPolyLineNotifier=-------sd');
+      print(_destination['latitude']);
+      // print(_destination);
       print(_destination);
       final destination = Destinations(
         waypoints: [
           NavigationWaypoint.withLatLngTarget(
-            title: "Siam Paragon",
+            title: _destination['id'].toString(),
             target: LatLng(latitude: _destination['latitude'], longitude: _destination['longitude']),
           ),
         ],
@@ -737,6 +781,86 @@ class AcceptJobNotifier extends StateNotifier<AsyncValue<bool>> {
           // print(resApi.data['data']);
           print(resApi.statusCode);
           if (resApi.statusCode == 200) {
+            return true;
+          } else {
+            return false;
+          }
+        } else {
+          return false;
+        }
+      },
+
+      // else{
+      //   return false;
+      // }
+    );
+    if (state.hasError) {
+      throw "${state.error}";
+    }
+    return state.value!;
+  }
+
+  Future<bool> sendFcmNotify(String customer_id) async {
+    state = const AsyncValue.loading();
+    state = await AsyncValue.guard(
+      () async {
+        final localStorage = ref.watch(localStorageServiceProvider);
+        final userData = localStorage.userData;
+        if (userData.isNotEmpty) {
+          Map<String, dynamic> header = {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ${userData['token']}',
+          };
+          final PackageInfo packageInfo = await PackageInfo.fromPlatform();
+          print(customer_id);
+          print('get-token');
+          final dio = Dio();
+          String path = 'https://fcm.washlover.com/api/registers?customer_id=${customer_id}';
+          print(path);
+          //
+          // print(header);
+          final resApi = await dio.get(
+            path,
+            // data: {'device_id': device_id},
+            options: Options(headers: header, validateStatus: (_) => true),
+          );
+          print(resApi.data);
+          // print(resApi.data['status']);
+          // print(resApi.data['data']);
+          print(resApi.statusCode);
+          if (resApi.statusCode == 200) {
+            List<dynamic> listData = resApi.data['data'];
+            if (listData.isNotEmpty) {
+              for (var x in listData) {
+                print(x);
+                print(x['token']);
+                print(x['customer_id']);
+
+                var dataJson = {
+                  'customer_id': x['customer_id'],
+                  'title': '📢 แจ้งเตือนรับงาน',
+                  'body': 'พนักงานรับงานแล้ว',
+                  'project': 'washlover',
+                };
+                String path = 'https://fcm.washlover.com/api/send-to-user';
+                print(path);
+                final resApi = await dio.post(
+                  path,
+                  data: dataJson,
+                  options: Options(validateStatus: (_) => true),
+                );
+                print('resApi-------send');
+                print(resApi);
+
+                print(resApi.statusCode);
+                Map<String, dynamic> res = Map<String, dynamic>();
+                if (resApi.statusCode == 200) {
+                  return true;
+                } else {
+                  return false;
+                }
+              }
+            }
             return true;
           } else {
             return false;

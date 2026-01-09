@@ -4,11 +4,15 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
 import 'package:washlover_driver/page/Layouts/controller.dart';
+import 'package:washlover_driver/page/home/alert_comfirm.dart';
+import 'package:washlover_driver/page/home/alert_endJob.dart';
 import 'package:washlover_driver/page/home/controller.dart';
+import 'package:washlover_driver/page/home/home.dart';
 import 'package:washlover_driver/service/api_status_controller.dart';
 import 'package:washlover_driver/theme/custom_themes.dart';
 
@@ -284,11 +288,9 @@ class _OrderHomeState extends ConsumerState<OrderHome> {
   void initState() {
     super.initState();
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       ref.read(apiStatusProvider.notifier).get();
       final isOnline = ref.watch(isOnlineProvider);
-
-      ref.read(getAllDestinationProvider.notifier).get();
     });
   }
 
@@ -311,7 +313,7 @@ class _OrderHomeState extends ConsumerState<OrderHome> {
               AnimatedContainer(
                 duration: Duration(milliseconds: 200),
                 // height: sizeH * .1 ,
-                height: slideTop ? sizeH * .12 : 0,
+                // height: slideTop ? sizeH * .12 : 0,
                 child: SafeArea(
                   bottom: false,
                   child: Padding(
@@ -331,19 +333,25 @@ class _OrderHomeState extends ConsumerState<OrderHome> {
                             ),
                           ],
                         ),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          spacing: 5,
-                          children: [
-                            Icon(Icons.circle, color: !isOnline ? xColors.color2 : xColors.suc),
-                            Text(
-                              !isOnline ? "ออฟไลน์" : "ออนไลน์",
-                              style: Theme.of(context).textTheme.titleMedium!.copyWith(
-                                color: !isOnline ? xColors.color2 : xColors.suc,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ],
+                        InkWell(
+                          onTap: () {
+                            ref.read(getAllDestinationProvider.notifier).get();
+                          },
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            spacing: 5,
+                            children: [
+                              Icon(Icons.refresh, size: 30, color: Colors.black54),
+                              // Icon(Icons.circle, color: !isOnline ? xColors.color2 : xColors.suc),
+                              // Text(
+                              //   !isOnline ? "ออฟไลน์" : "ออนไลน์",
+                              //   style: Theme.of(context).textTheme.titleMedium!.copyWith(
+                              //     color: !isOnline ? xColors.color2 : xColors.suc,
+                              //     fontWeight: FontWeight.bold,
+                              //   ),
+                              // ),
+                            ],
+                          ),
                         ),
                       ],
                     ),
@@ -361,192 +369,12 @@ class _OrderHomeState extends ConsumerState<OrderHome> {
                           return ListView.builder(
                             itemCount: list.length,
                             padding: EdgeInsets.symmetric(horizontal: 5),
-                            itemExtent: sizeH * .1,
 
-                            itemBuilder: (context, index) {
-                              final jobDetail = list[index];
-                              final isExpanded = _selectedIndex == index;
-                              print(jobDetail);
-                              // final distanceKm = (jobDetail['distanceInMeters'] / 1000)
-                              //     .toStringAsFixed(2);
-                              return GestureDetector(
-                                onTap: () {
-                                  // setState(() {
-                                  //   if (_selectedIndex == index) {
-                                  //     _selectedIndex = null;
-                                  //     _showMapIndex = null;
-                                  //   } else {
-                                  //     _selectedIndex = index;
-                                  //     _showMapIndex = null;
-                                  //   }
-                                  // });
-                                },
-                                child: Card(
-                                  elevation: 10,
-                                  shadowColor: CupertinoColors.systemGrey6,
+                            // itemExtent: sizeH * .15,
+                            itemBuilder: (context, i) {
+                              final jobDetail = list[i];
 
-                                  child: Row(
-                                    spacing: 5,
-                                    children: [
-                                      // CircleAvatar(
-                                      //   backgroundColor: _getStatusColor(
-                                      //     jobDetail['status'],
-                                      //   ).withOpacity(0.2),
-                                      //   child: Icon(
-                                      //     _getStatusIcon(jobDetail['status']),
-                                      //     color: _getStatusColor(jobDetail['status']),
-                                      //   ),
-                                      // ),
-                                      // const SizedBox(width: 12),
-                                      Stack(
-                                        alignment: Alignment.topCenter,
-                                        children: [
-                                          Icon(FontAwesomeIcons.locationPin, color: xColors.color1, size: sizeH * .065),
-                                          Container(
-                                            padding: EdgeInsets.only(top: 10),
-                                            child: Text(
-                                              jobDetail['id'].toString(),
-                                              style: Theme.of(context).textTheme.titleLarge!.copyWith(
-                                                color: Colors.white,
-                                                fontWeight: FontWeight.bold,
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-
-                                      Expanded(
-                                        child: Padding(
-                                          padding: const EdgeInsets.all(5),
-                                          child: SingleChildScrollView(
-                                            physics: NeverScrollableScrollPhysics(),
-                                            child: Column(
-                                              crossAxisAlignment: CrossAxisAlignment.start,
-                                              children: [
-                                                Row(
-                                                  spacing: 5,
-                                                  children: [
-                                                    Icon(Icons.account_circle, color: xColors.color1),
-                                                    Text(
-                                                      jobDetail['jobs_titles'].toString() ?? '',
-                                                      style: Theme.of(context).textTheme.titleMedium!.copyWith(
-                                                        fontWeight: FontWeight.bold,
-                                                        height: 1,
-                                                      ),
-                                                    ),
-
-                                                    Text(
-                                                      '(รหัส : ${jobDetail['device_id'].toString().length >= 11 ? jobDetail['device_id'].toString().substring(5, 11) : jobDetail['device_id'].toString() ?? ''})',
-                                                      style: Theme.of(context).textTheme.titleMedium!.copyWith(
-                                                        fontWeight: FontWeight.bold,
-                                                        height: 1,
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-
-                                                Row(
-                                                  spacing: 5,
-                                                  children: [
-                                                    Icon(Icons.social_distance, color: xColors.color1),
-                                                    Text(
-                                                      'ระยะทาง ${NumberFormat('#,##0.00').format(jobDetail['distanceInMeters'] ?? 0)} กม.',
-                                                      style: Theme.of(
-                                                        context,
-                                                      ).textTheme.titleSmall!.copyWith(fontWeight: FontWeight.normal),
-                                                    ),
-                                                  ],
-                                                ),
-                                                // Row(
-                                                //   children: [
-                                                //     Icon(Icons.timelapse, color: Colors.amber, size: 20),
-                                                //     Text(
-                                                //       jobDetail['set_at'] ?? '',
-                                                //       style: Theme.of(context).textTheme.titleSmall!.copyWith(
-                                                //         fontWeight: FontWeight.normal,
-                                                //         height: 1,
-                                                //       ),
-                                                //     ),
-                                                //   ],
-                                                // ),
-                                                Row(
-                                                  spacing: 5,
-                                                  children: [
-                                                    Icon(Icons.location_on, color: xColors.color1),
-
-                                                    Expanded(
-                                                      child: SingleChildScrollView(
-                                                        scrollDirection: Axis.horizontal,
-                                                        child: Text(
-                                                          "${double.parse(jobDetail['latitude'].toString()).toStringAsFixed(4)}, ${double.parse(jobDetail['longitude'].toString()).toStringAsFixed(4)}",
-                                                          style: Theme.of(context).textTheme.titleSmall!.copyWith(
-                                                            fontWeight: FontWeight.normal,
-                                                            height: 1,
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                      if (jobDetail['status'] == 2)
-                                        Container(
-                                          alignment: Alignment.center,
-                                          padding: EdgeInsets.symmetric(horizontal: 10),
-                                          decoration: BoxDecoration(
-                                            color: xColors.color4,
-                                            borderRadius: BorderRadius.horizontal(right: Radius.circular(10)),
-                                          ),
-
-                                          child: Column(
-                                            mainAxisAlignment: MainAxisAlignment.center,
-                                            children: [
-                                              RotatedBox(
-                                                quarterTurns: 1,
-                                                child: Text(
-                                                  jobDetail['jobs_msg'] ?? '',
-                                                  style: Theme.of(context).textTheme.titleSmall!.copyWith(
-                                                    color: Colors.white,
-                                                    fontWeight: FontWeight.bold,
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      if (jobDetail['status'] == 4)
-                                        Container(
-                                          alignment: Alignment.center,
-                                          padding: EdgeInsets.symmetric(horizontal: 10),
-                                          decoration: BoxDecoration(
-                                            color: xColors.color2,
-                                            borderRadius: BorderRadius.horizontal(right: Radius.circular(10)),
-                                          ),
-
-                                          child: Column(
-                                            mainAxisAlignment: MainAxisAlignment.center,
-                                            children: [
-                                              RotatedBox(
-                                                quarterTurns: 1,
-                                                child: Text(
-                                                  jobDetail['jobs_msg'] ?? '',
-                                                  style: Theme.of(context).textTheme.titleSmall!.copyWith(
-                                                    color: Colors.white,
-                                                    fontWeight: FontWeight.bold,
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                    ],
-                                  ),
-                                ),
-                              );
+                              return _buildOrderCard(list[i]);
                             },
                           );
                         } else {
@@ -797,6 +625,850 @@ class _OrderHomeState extends ConsumerState<OrderHome> {
           //     ),
           //   ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildOrderCard(Map<String, dynamic> jobDetail) {
+    double sizeH = MediaQuery.sizeOf(context).height;
+
+    final setPolyLine = ref.watch(setPolyLineProvider);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 5),
+      child: Card(
+        elevation: 10,
+        shadowColor: CupertinoColors.systemGrey6,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        margin: const EdgeInsets.symmetric(horizontal: 5),
+        child: Padding(
+          padding: const EdgeInsets.all(5),
+          child: Row(
+            spacing: 5,
+            children: [
+              Stack(
+                alignment: Alignment.topCenter,
+                children: [
+                  Icon(FontAwesomeIcons.locationPin, color: xColors.color1, size: sizeH * .065),
+                  Container(
+                    padding: EdgeInsets.only(top: 10),
+                    child: Text(
+                      jobDetail['id'].toString(),
+                      style: Theme.of(
+                        context,
+                      ).textTheme.titleLarge!.copyWith(color: Colors.white, fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ],
+              ),
+              Expanded(
+                child: Column(
+                  children: [
+                    Row(
+                      spacing: 5,
+                      children: [
+                        Icon(Icons.account_circle, color: xColors.color1),
+                        Text(
+                          jobDetail['jobs_titles'].toString() ?? '',
+                          style: Theme.of(
+                            context,
+                          ).textTheme.titleMedium!.copyWith(fontWeight: FontWeight.bold, height: 1),
+                        ),
+
+                        Text(
+                          '(รหัส : ${jobDetail['device_id'].toString().length >= 11 ? jobDetail['device_id'].toString().substring(5, 11) : jobDetail['device_id'].toString() ?? ''})',
+                          style: Theme.of(
+                            context,
+                          ).textTheme.titleMedium!.copyWith(fontWeight: FontWeight.bold, height: 1),
+                        ),
+                      ],
+                    ),
+                    Row(
+                      spacing: 5,
+                      children: [
+                        Icon(Icons.location_on, color: xColors.color1),
+                        Text(
+                          "${double.parse(jobDetail['latitude'].toString()).toStringAsFixed(4)}, ${double.parse(jobDetail['longitude'].toString()).toStringAsFixed(4)}",
+                          style: Theme.of(
+                            context,
+                          ).textTheme.titleSmall!.copyWith(fontWeight: FontWeight.normal, height: 1),
+                        ),
+                      ],
+                    ),
+
+                    // Row(
+                    //   spacing: 5,
+                    //   children: [
+                    //     Icon(Icons.social_distance, color: xColors.color1),
+                    //     Text(
+                    //       'ระยะทาง ${NumberFormat('#,##0.00').format(jobDetail['distanceInMeters'] ?? 0)} กม.',
+                    //       style: Theme.of(context).textTheme.titleSmall!.copyWith(fontWeight: FontWeight.normal),
+                    //     ),
+                    //   ],
+                    // ),
+                    if (jobDetail['status'] == 1)
+                      Row(
+                        spacing: 5,
+                        children: [
+                          Expanded(
+                            child: ref.watch(acceptJobController).isLoading
+                                ? SizedBox(
+                                    width: 20,
+                                    height: 20,
+                                    child: Center(
+                                      child: AspectRatio(
+                                        aspectRatio: 1,
+                                        child: CircularProgressIndicator.adaptive(
+                                          valueColor: AlwaysStoppedAnimation<Color>(xColors.color1),
+                                          strokeWidth: 3,
+                                        ),
+                                      ),
+                                    ),
+                                  )
+                                : InkWell(
+                                    onTap: ref.watch(acceptJobController).isLoading
+                                        ? null
+                                        : () async {
+                                            print(jobDetail['status']);
+                                            ref.read(jobDetailProvider.notifier).state = jobDetail;
+                                            Navigator.push(
+                                              context,
+                                              CupertinoModalPopupRoute(
+                                                barrierColor: Colors.black54.withOpacity(.5),
+                                                builder: (context) {
+                                                  return AlertComfirm(1);
+                                                },
+                                              ),
+                                            ).then((value) async {
+                                              print(value);
+                                              if (value != null) {
+                                                // await ref
+                                                //     .read(acceptJobController.notifier)
+                                                //     .sendFcmNotify(jobDetail['customer_phone']);
+
+                                                bool save = await ref
+                                                    .read(acceptJobController.notifier)
+                                                    .updateLocation();
+                                                print('updateLocation--------------x');
+                                                // print(save);
+                                                if (save) {
+                                                  bool save = await ref
+                                                      .read(acceptJobController.notifier)
+                                                      .AcceptJob(jobDetail['device_id']);
+                                                  print('AcceptJob--------------x');
+                                                  // print(save);
+                                                  if (save) {
+                                                    ref
+                                                        .read(acceptJobController.notifier)
+                                                        .sendFcmNotify(jobDetail['customer_phone']);
+                                                    // ref.read(getAllDestinationProvider.notifier).get();
+                                                    jobDetail['status'] = 2;
+                                                    setState(() {});
+                                                  }
+                                                }
+                                              }
+                                            });
+                                          },
+
+                                    child: Column(
+                                      children: [
+                                        Material(
+                                          color: jobDetail['status'] == 2 ? xColors.color1 : Colors.green,
+                                          shape: StadiumBorder(),
+                                          child: Padding(
+                                            padding: const EdgeInsets.all(5),
+                                            child: Row(
+                                              spacing: 5,
+                                              mainAxisAlignment: MainAxisAlignment.center,
+                                              children: [
+                                                Icon(Icons.work_outline, color: Colors.white),
+                                                Text(
+                                                  jobDetail['status'] == 2 ? 'ปิดงาน' : jobDetail['jobs_msg'] ?? '',
+                                                  style: Theme.of(context).textTheme.titleMedium!.copyWith(
+                                                    color: Colors.white,
+                                                    fontWeight: FontWeight.bold,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                          ),
+                        ],
+                      ),
+                    Row(
+                      spacing: 5,
+                      children: [
+                        if (jobDetail['status'] != 1)
+                          Expanded(
+                            child: ref.watch(endJobController).isLoading
+                                ? Material(
+                                    color: Colors.transparent,
+                                    shape: StadiumBorder(side: BorderSide(color: Colors.orange)),
+                                    child: Container(
+                                      padding: EdgeInsets.all(5),
+                                      child: Row(
+                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        children: [
+                                          AspectRatio(
+                                            aspectRatio: 1,
+                                            child: CircularProgressIndicator(
+                                              valueColor: AlwaysStoppedAnimation<Color>(Colors.orange),
+                                              strokeWidth: 3,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  )
+                                : InkWell(
+                                    onTap: ref.watch(endJobController).isLoading
+                                        ? null
+                                        : () async {
+                                            print(jobDetail);
+                                            ref.read(jobDetailProvider.notifier).state = jobDetail;
+                                            Navigator.push(
+                                              context,
+                                              CupertinoModalPopupRoute(
+                                                barrierColor: Colors.black54.withOpacity(.5),
+                                                builder: (context) {
+                                                  return AlertEndjob(1);
+                                                },
+                                              ),
+                                            ).then((value) async {
+                                              print(value);
+                                              if (value != null) {
+                                                bool save = await ref
+                                                    .read(endJobController.notifier)
+                                                    .saveLocation(jobDetail['device_id']);
+                                                print('saveLocation--------------x');
+                                                // print(save);
+                                                if (save) {
+                                                  bool save = await ref
+                                                      .read(endJobController.notifier)
+                                                      .endJob(jobDetail['device_id']);
+                                                  print('endJob--------------x');
+                                                  // print(save);
+                                                  if (save) {
+                                                    ref.read(getAllDestinationProvider.notifier).get();
+                                                  }
+                                                }
+                                              }
+                                            });
+                                          },
+                                    child: Material(
+                                      color: Colors.transparent,
+                                      shape: StadiumBorder(side: BorderSide(color: xColors.color4)),
+                                      child: Padding(
+                                        padding: const EdgeInsets.all(5),
+                                        child: Row(
+                                          spacing: 5,
+                                          mainAxisAlignment: MainAxisAlignment.center,
+                                          children: [
+                                            Icon(Icons.save, color: xColors.color4),
+                                            Text(
+                                              'ปิดงาน',
+                                              style: Theme.of(context).textTheme.titleSmall!.copyWith(
+                                                color: xColors.color4,
+                                                fontWeight: FontWeight.normal,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                          ),
+                        if (jobDetail['status'] == 2)
+                          Row(
+                            spacing: 5,
+                            children: [
+                              InkWell(
+                                onTap: () async {
+                                  ref.read(destinationProvider.notifier).state = jobDetail;
+                                  Navigator.push(
+                                    context,
+                                    CupertinoModalPopupRoute(
+                                      barrierColor: Colors.black54.withOpacity(.5),
+                                      builder: (context) {
+                                        return Home();
+                                      },
+                                    ),
+                                  );
+                                  // var destination = ref.watch(destinationProvider);
+                                  // print('destination');
+                                  // print(destination);
+                                  // LatLng _destination = LatLng(destination['latitude'], destination['longitude']);
+                                  //
+                                  // if (Platform.isAndroid) {
+                                  //   ref
+                                  //       .read(mapLauncherProvider.notifier)
+                                  //       .launchGoogleMapsNavigator(
+                                  //         destinationLat: _destination.latitude,
+                                  //         destinationLng: _destination.longitude,
+                                  //       );
+                                  // } else {
+                                  //   ref.read(mapLauncherProvider.notifier).launchGoogleMapsOrAppStore();
+                                  // }
+                                  // เริ่มนำทาง
+                                  // if (_controller != null) {
+                                  //   await _controller!.setNavigationHeaderEnabled(true);
+                                  //   await _controller!.setNavigationFooterEnabled(true);
+                                  //   await _controller!.setSpeedometerEnabled(true);
+                                  //   await _controller!.followMyLocation(CameraPerspective.tilted);
+                                  //   await _controller!.setNavigationUIEnabled(true);
+                                  // }
+                                  // await GoogleMapsNavigator.startGuidance();
+                                  // final localStorageNotifier = ref.read(localStorageServiceProvider.notifier);
+                                  // localStorageNotifier.saveIsNavigator(true);
+                                  // await GoogleMapsNavigator.simulator
+                                  //     .simulateLocationsAlongExistingRouteWithOptions(
+                                  //   SimulationOptions(speedMultiplier: 3),
+                                  // );
+                                },
+
+                                child: Material(
+                                  color: Colors.transparent,
+                                  shape: StadiumBorder(side: BorderSide(color: xColors.color1)),
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(5),
+                                    child: Row(
+                                      spacing: 5,
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        Icon(Icons.directions, color: xColors.color1),
+                                        Text(
+                                          'นำทาง',
+                                          style: Theme.of(context).textTheme.titleSmall!.copyWith(
+                                            color: xColors.color1,
+                                            fontWeight: FontWeight.normal,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+
+                              InkWell(
+                                onTap: () {
+                                  ref.read(destinationProvider.notifier).state = jobDetail;
+                                  context.push('/Chat', extra: {'name': 'test'});
+                                },
+
+                                child: Material(
+                                  color: Colors.transparent,
+                                  shape: CircleBorder(side: BorderSide(color: xColors.color1)),
+
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(10),
+                                    child: Icon(FontAwesomeIcons.solidMessage, color: xColors.color1, size: 17),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              // Expanded(
+              //   child: Column(
+              //     children: [
+              //       Expanded(
+              //         child: Padding(
+              //           padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 0),
+              //           child: Row(
+              //             // spacing: 10,
+              //             children: [
+              //               Stack(
+              //                 alignment: Alignment.topCenter,
+              //                 children: [
+              //                   Icon(FontAwesomeIcons.locationPin, color: xColors.color1, size: sizeH * .065),
+              //                   Container(
+              //                     padding: EdgeInsets.only(top: 10),
+              //                     child: Text(
+              //                       jobDetail['id'].toString(),
+              //                       style: Theme.of(
+              //                         context,
+              //                       ).textTheme.titleLarge!.copyWith(color: Colors.white, fontWeight: FontWeight.bold),
+              //                     ),
+              //                   ),
+              //                 ],
+              //               ),
+              //               Expanded(
+              //                 child: Padding(
+              //                   padding: const EdgeInsets.all(5),
+              //                   child: SingleChildScrollView(
+              //                     child: Column(
+              //                       crossAxisAlignment: CrossAxisAlignment.start,
+              //                       children: [
+              //                         Row(
+              //                           spacing: 5,
+              //                           children: [
+              //                             Icon(Icons.account_circle, color: xColors.color1),
+              //                             Text(
+              //                               jobDetail['jobs_titles'].toString() ?? '',
+              //                               style: Theme.of(
+              //                                 context,
+              //                               ).textTheme.titleMedium!.copyWith(fontWeight: FontWeight.bold, height: 1),
+              //                             ),
+              //
+              //                             Text(
+              //                               '(รหัส : ${jobDetail['device_id'].toString().length >= 11 ? jobDetail['device_id'].toString().substring(5, 11) : jobDetail['device_id'].toString() ?? ''})',
+              //                               style: Theme.of(
+              //                                 context,
+              //                               ).textTheme.titleMedium!.copyWith(fontWeight: FontWeight.bold, height: 1),
+              //                             ),
+              //                           ],
+              //                         ),
+              //
+              //                         Row(
+              //                           spacing: 5,
+              //                           children: [
+              //                             Icon(Icons.social_distance, color: xColors.color1),
+              //                             Text(
+              //                               'ระยะทาง ${NumberFormat('#,##0.00').format(jobDetail['distanceInMeters'] ?? 0)} กม.',
+              //                               style: Theme.of(
+              //                                 context,
+              //                               ).textTheme.titleSmall!.copyWith(fontWeight: FontWeight.normal),
+              //                             ),
+              //                           ],
+              //                         ),
+              //                         // Row(
+              //                         //   children: [
+              //                         //     Icon(Icons.timelapse, color: Colors.amber, size: 20),
+              //                         //     Text(
+              //                         //       jobDetail['set_at'] ?? '',
+              //                         //       style: Theme.of(context).textTheme.titleSmall!.copyWith(
+              //                         //         fontWeight: FontWeight.normal,
+              //                         //         height: 1,
+              //                         //       ),
+              //                         //     ),
+              //                         //   ],
+              //                         // ),
+              //                         Row(
+              //                           spacing: 5,
+              //                           children: [
+              //                             Icon(Icons.location_on, color: xColors.color1),
+              //                             Text(
+              //                               "${double.parse(jobDetail['latitude'].toString()).toStringAsFixed(4)}, ${double.parse(jobDetail['longitude'].toString()).toStringAsFixed(4)}",
+              //                               style: Theme.of(
+              //                                 context,
+              //                               ).textTheme.titleSmall!.copyWith(fontWeight: FontWeight.normal, height: 1),
+              //                             ),
+              //                             setPolyLine.isLoading
+              //                                 ? Material(
+              //                                     color: Colors.transparent,
+              //                                     shape: StadiumBorder(side: BorderSide(color: Colors.orange)),
+              //                                     child: Padding(
+              //                                       padding: const EdgeInsets.symmetric(horizontal: 15.0, vertical: 5),
+              //                                       child: Stack(
+              //                                         alignment: AlignmentGeometry.center,
+              //                                         children: [
+              //                                           // Icon(Icons.pin_drop, color: Colors.orange),
+              //                                           Text(
+              //                                             '       ',
+              //                                             style: Theme.of(context).textTheme.titleSmall!.copyWith(
+              //                                               color: Colors.orange,
+              //                                               fontWeight: FontWeight.normal,
+              //                                               height: 1,
+              //                                             ),
+              //                                           ),
+              //                                           SizedBox(
+              //                                             width: 10,
+              //                                             height: 10,
+              //                                             child: CircularProgressIndicator(
+              //                                               strokeCap: StrokeCap.round,
+              //                                               color: Colors.orange,
+              //                                               strokeWidth: 3,
+              //                                             ),
+              //                                           ),
+              //                                         ],
+              //                                       ),
+              //                                     ),
+              //                                   )
+              //                                 : InkWell(
+              //                                     onTap: setPolyLine.isLoading
+              //                                         ? null
+              //                                         : () async {
+              //                                             ref.read(destinationProvider.notifier).state = jobDetail;
+              //                                             // var _destination = ref.watch(destinationProvider);
+              //                                             // print('destination-----x2');
+              //                                             // print(_destination);
+              //                                             // if (_destination.isNotEmpty) {
+              //                                             //   ref.read(setPolyLineProvider.notifier).getData(_controller);
+              //                                             // }
+              //                                           },
+              //
+              //                                     child: Material(
+              //                                       color: Colors.transparent,
+              //                                       shape: StadiumBorder(side: BorderSide(color: Colors.orange)),
+              //                                       child: Padding(
+              //                                         padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 5),
+              //                                         child: Row(
+              //                                           mainAxisAlignment: MainAxisAlignment.center,
+              //                                           children: [
+              //                                             // Icon(Icons.pin_drop, color: Colors.orange),
+              //                                             Text(
+              //                                               'ระยะทาง',
+              //                                               style: Theme.of(context).textTheme.titleSmall!.copyWith(
+              //                                                 color: Colors.orange,
+              //                                                 fontWeight: FontWeight.normal,
+              //                                                 height: 1,
+              //                                               ),
+              //                                             ),
+              //                                           ],
+              //                                         ),
+              //                                       ),
+              //                                     ),
+              //                                   ),
+              //                           ],
+              //                         ),
+              //                       ],
+              //                     ),
+              //                   ),
+              //                 ),
+              //               ),
+              //             ],
+              //           ),
+              //         ),
+              //       ),
+              //       Container(
+              //         height: sizeH * .05,
+              //         padding: EdgeInsets.all(5),
+              //
+              //         child: Row(
+              //           spacing: 5,
+              //           crossAxisAlignment: CrossAxisAlignment.end,
+              //
+              //           children: [
+              //             if (jobDetail['status'] != 1)
+              //               Expanded(
+              //                 child: Column(
+              //                   children: [
+              //                     Expanded(
+              //                       child: ref.watch(endJobController).isLoading
+              //                           ? Material(
+              //                               color: Colors.transparent,
+              //                               shape: StadiumBorder(side: BorderSide(color: Colors.orange)),
+              //                               child: Container(
+              //                                 padding: EdgeInsets.all(5),
+              //                                 child: Row(
+              //                                   mainAxisAlignment: MainAxisAlignment.center,
+              //                                   children: [
+              //                                     AspectRatio(
+              //                                       aspectRatio: 1,
+              //                                       child: CircularProgressIndicator(
+              //                                         valueColor: AlwaysStoppedAnimation<Color>(Colors.orange),
+              //                                         strokeWidth: 3,
+              //                                       ),
+              //                                     ),
+              //                                   ],
+              //                                 ),
+              //                               ),
+              //                             )
+              //                           : InkWell(
+              //                               onTap: ref.watch(endJobController).isLoading
+              //                                   ? null
+              //                                   : () async {
+              //                                       print(jobDetail);
+              //                                       ref.read(jobDetailProvider.notifier).state = jobDetail;
+              //                                       Navigator.push(
+              //                                         context,
+              //                                         CupertinoModalPopupRoute(
+              //                                           barrierColor: Colors.black54.withOpacity(.5),
+              //                                           builder: (context) {
+              //                                             return AlertEndjob(1);
+              //                                           },
+              //                                         ),
+              //                                       ).then((value) async {
+              //                                         print(value);
+              //                                         if (value != null) {
+              //                                           bool save = await ref
+              //                                               .read(endJobController.notifier)
+              //                                               .saveLocation(jobDetail['device_id']);
+              //                                           print('saveLocation--------------x');
+              //                                           // print(save);
+              //                                           if (save) {
+              //                                             bool save = await ref
+              //                                                 .read(endJobController.notifier)
+              //                                                 .endJob(jobDetail['device_id']);
+              //                                             print('endJob--------------x');
+              //                                             // print(save);
+              //                                             if (save) {
+              //                                               ref.read(getAllDestinationProvider.notifier).get();
+              //                                             }
+              //                                           }
+              //                                         }
+              //                                       });
+              //                                     },
+              //                               child: Material(
+              //                                 color: Colors.transparent,
+              //                                 shape: StadiumBorder(side: BorderSide(color: xColors.color4)),
+              //                                 child: Row(
+              //                                   spacing: 5,
+              //                                   mainAxisAlignment: MainAxisAlignment.center,
+              //                                   children: [
+              //                                     Icon(Icons.save, color: xColors.color4),
+              //                                     Text(
+              //                                       'ปิดงาน',
+              //                                       style: Theme.of(context).textTheme.titleSmall!.copyWith(
+              //                                         color: xColors.color4,
+              //                                         fontWeight: FontWeight.normal,
+              //                                       ),
+              //                                     ),
+              //                                   ],
+              //                                 ),
+              //                               ),
+              //                             ),
+              //                     ),
+              //                   ],
+              //                 ),
+              //               ),
+              //             if (jobDetail['status'] == 2)
+              //               Column(
+              //                 children: [
+              //                   Expanded(
+              //                     child: InkWell(
+              //                       onTap: () async {
+              //                         ref.read(destinationProvider.notifier).state = jobDetail;
+              //                         Navigator.push(
+              //                           context,
+              //                           CupertinoModalPopupRoute(
+              //                             barrierColor: Colors.black54.withOpacity(.5),
+              //                             builder: (context) {
+              //                               return AlertEndjob(1);
+              //                             },
+              //                           ),
+              //                         );
+              //                         // var destination = ref.watch(destinationProvider);
+              //                         // print('destination');
+              //                         // print(destination);
+              //                         // LatLng _destination = LatLng(destination['latitude'], destination['longitude']);
+              //                         //
+              //                         // if (Platform.isAndroid) {
+              //                         //   ref
+              //                         //       .read(mapLauncherProvider.notifier)
+              //                         //       .launchGoogleMapsNavigator(
+              //                         //         destinationLat: _destination.latitude,
+              //                         //         destinationLng: _destination.longitude,
+              //                         //       );
+              //                         // } else {
+              //                         //   ref.read(mapLauncherProvider.notifier).launchGoogleMapsOrAppStore();
+              //                         // }
+              //                         // เริ่มนำทาง
+              //                         // if (_controller != null) {
+              //                         //   await _controller!.setNavigationHeaderEnabled(true);
+              //                         //   await _controller!.setNavigationFooterEnabled(true);
+              //                         //   await _controller!.setSpeedometerEnabled(true);
+              //                         //   await _controller!.followMyLocation(CameraPerspective.tilted);
+              //                         //   await _controller!.setNavigationUIEnabled(true);
+              //                         // }
+              //                         // await GoogleMapsNavigator.startGuidance();
+              //                         // final localStorageNotifier = ref.read(localStorageServiceProvider.notifier);
+              //                         // localStorageNotifier.saveIsNavigator(true);
+              //                         // await GoogleMapsNavigator.simulator
+              //                         //     .simulateLocationsAlongExistingRouteWithOptions(
+              //                         //   SimulationOptions(speedMultiplier: 3),
+              //                         // );
+              //                       },
+              //
+              //                       child: Material(
+              //                         color: Colors.transparent,
+              //                         shape: StadiumBorder(side: BorderSide(color: xColors.color1)),
+              //                         child: Padding(
+              //                           padding: const EdgeInsets.symmetric(horizontal: 5),
+              //                           child: Row(
+              //                             spacing: 5,
+              //                             mainAxisAlignment: MainAxisAlignment.center,
+              //                             children: [
+              //                               Icon(Icons.directions, color: xColors.color1),
+              //                               Text(
+              //                                 'นำทาง',
+              //                                 style: Theme.of(context).textTheme.titleSmall!.copyWith(
+              //                                   color: xColors.color1,
+              //                                   fontWeight: FontWeight.normal,
+              //                                 ),
+              //                               ),
+              //                             ],
+              //                           ),
+              //                         ),
+              //                       ),
+              //                     ),
+              //                   ),
+              //                 ],
+              //               ),
+              //             if (jobDetail['status'] == 2)
+              //               Column(
+              //                 children: [
+              //                   Expanded(
+              //                     child: InkWell(
+              //                       onTap: () {
+              //                         ref.read(destinationProvider.notifier).state = jobDetail;
+              //                         context.push('/Chat');
+              //                       },
+              //
+              //                       child: Material(
+              //                         color: Colors.transparent,
+              //                         shape: CircleBorder(side: BorderSide(color: xColors.color1)),
+              //
+              //                         child: Padding(
+              //                           padding: const EdgeInsets.symmetric(horizontal: 10),
+              //                           child: Icon(FontAwesomeIcons.solidMessage, color: xColors.color1, size: 17),
+              //                         ),
+              //                       ),
+              //                     ),
+              //                   ),
+              //                 ],
+              //               ),
+              //             if (jobDetail['status'] == 1)
+              //               Expanded(
+              //                 child: Padding(
+              //                   padding: const EdgeInsets.symmetric(horizontal: 0),
+              //                   child: ref.watch(acceptJobController).isLoading
+              //                       ? SizedBox(
+              //                           width: 20,
+              //                           height: 20,
+              //                           child: Center(
+              //                             child: AspectRatio(
+              //                               aspectRatio: 1,
+              //                               child: CircularProgressIndicator.adaptive(
+              //                                 valueColor: AlwaysStoppedAnimation<Color>(xColors.color1),
+              //                                 strokeWidth: 3,
+              //                               ),
+              //                             ),
+              //                           ),
+              //                         )
+              //                       : InkWell(
+              //                           onTap: ref.watch(acceptJobController).isLoading
+              //                               ? null
+              //                               : () async {
+              //                                   print(jobDetail['status']);
+              //                                   ref.read(jobDetailProvider.notifier).state = jobDetail;
+              //                                   Navigator.push(
+              //                                     context,
+              //                                     CupertinoModalPopupRoute(
+              //                                       barrierColor: Colors.black54.withOpacity(.5),
+              //                                       builder: (context) {
+              //                                         return AlertComfirm(1);
+              //                                       },
+              //                                     ),
+              //                                   ).then((value) async {
+              //                                     print(value);
+              //                                     if (value != null) {
+              //                                       // await ref
+              //                                       //     .read(acceptJobController.notifier)
+              //                                       //     .sendFcmNotify(jobDetail['customer_phone']);
+              //                                       bool save = await ref
+              //                                           .read(acceptJobController.notifier)
+              //                                           .updateLocation();
+              //                                       print('updateLocation--------------x');
+              //                                       // print(save);
+              //                                       if (save) {
+              //                                         bool save = await ref
+              //                                             .read(acceptJobController.notifier)
+              //                                             .AcceptJob(jobDetail['device_id']);
+              //                                         print('AcceptJob--------------x');
+              //                                         // print(save);
+              //                                         if (save) {
+              //                                           ref
+              //                                               .read(acceptJobController.notifier)
+              //                                               .sendFcmNotify(jobDetail['customer_phone']);
+              //                                           ref.read(getAllDestinationProvider.notifier).get();
+              //                                         }
+              //                                       }
+              //                                     }
+              //                                   });
+              //                                 },
+              //
+              //                           child: Column(
+              //                             children: [
+              //                               Expanded(
+              //                                 child: Material(
+              //                                   color: jobDetail['status'] == 2 ? xColors.color1 : Colors.green,
+              //                                   shape: StadiumBorder(),
+              //                                   child: Row(
+              //                                     spacing: 5,
+              //                                     mainAxisAlignment: MainAxisAlignment.center,
+              //                                     children: [
+              //                                       Icon(Icons.work_outline, color: Colors.white),
+              //                                       Text(
+              //                                         jobDetail['status'] == 2 ? 'ปิดงาน' : jobDetail['jobs_msg'] ?? '',
+              //                                         style: Theme.of(context).textTheme.titleMedium!.copyWith(
+              //                                           color: Colors.white,
+              //                                           fontWeight: FontWeight.bold,
+              //                                         ),
+              //                                       ),
+              //                                     ],
+              //                                   ),
+              //                                 ),
+              //                               ),
+              //                             ],
+              //                           ),
+              //                         ),
+              //                 ),
+              //               ),
+              //           ],
+              //         ),
+              //       ),
+              //     ],
+              //   ),
+              // ),
+              // if (jobDetail['status'] == 2)
+              //   Container(
+              //     alignment: Alignment.center,
+              //     padding: EdgeInsets.all(10),
+              //     decoration: BoxDecoration(
+              //       color: xColors.color4,
+              //       borderRadius: BorderRadius.horizontal(right: Radius.circular(10)),
+              //     ),
+              //
+              //     child: Column(
+              //       mainAxisAlignment: MainAxisAlignment.center,
+              //       children: [
+              //         RotatedBox(
+              //           quarterTurns: 1,
+              //           child: Text(
+              //             jobDetail['jobs_msg'] ?? '',
+              //             style: Theme.of(
+              //               context,
+              //             ).textTheme.titleSmall!.copyWith(color: Colors.white, fontWeight: FontWeight.bold),
+              //           ),
+              //         ),
+              //       ],
+              //     ),
+              //   ),
+              // if (jobDetail['status'] == 4)
+              //   Container(
+              //     alignment: Alignment.center,
+              //     padding: EdgeInsets.all(10),
+              //     decoration: BoxDecoration(
+              //       color: xColors.color2,
+              //       borderRadius: BorderRadius.horizontal(right: Radius.circular(10)),
+              //     ),
+              //
+              //     child: Column(
+              //       mainAxisAlignment: MainAxisAlignment.center,
+              //       children: [
+              //         RotatedBox(
+              //           quarterTurns: 1,
+              //           child: Text(
+              //             jobDetail['jobs_msg'] ?? '',
+              //             style: Theme.of(
+              //               context,
+              //             ).textTheme.titleSmall!.copyWith(color: Colors.white, fontWeight: FontWeight.bold),
+              //           ),
+              //         ),
+              //       ],
+              //     ),
+              //   ),
+            ],
+          ),
+        ),
       ),
     );
   }
