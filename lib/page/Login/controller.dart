@@ -24,22 +24,69 @@ class CheckLoginNotifier extends StateNotifier<AsyncValue<Map<String, dynamic>>>
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(() async {
       print('checkLogin');
+      try {
+        final dio = Dio();
+        String path = '${apiUrl}/api/auth/token';
+        print(path);
+        print({'phone': user, 'password': pass});
+        final resApi = await dio.post(
+          path,
+          data: {'phone': user, 'password': pass},
+          options: Options(validateStatus: (_) => true),
+        );
+        // print(resApi);
+        // print(resApi.statusCode);
+        Map<String, dynamic> res = Map<String, dynamic>();
+        if (resApi.statusCode == 200) {
+          res = resApi.data;
+        }
+
+        // print('response--------------x');
+
+        print(res);
+        // return response;
+
+        return res;
+      } catch (e) {
+        // print('error : $e');
+        rethrow;
+      }
+    });
+
+    if (state.hasError) {
+      throw "${state.error}";
+    }
+    return state.value!;
+  }
+}
+
+final checkLoginController = StateNotifierProvider<CheckLoginNotifier, AsyncValue<Map<String, dynamic>>>(
+  (ref) => CheckLoginNotifier(),
+);
+
+class RegisterNotifier extends StateNotifier<AsyncValue<Map<String, dynamic>>> {
+  RegisterNotifier() : super(AsyncData(Map<String, dynamic>()));
+
+  Future<Map<String, dynamic>> register(String user, String nickname, String pass) async {
+    state = const AsyncValue.loading();
+    state = await AsyncValue.guard(() async {
+      print('register');
       // try {
       final dio = Dio();
-      String path = '${apiUrl}/api/auth/token';
+      String path = '${apiUrl}/api/register_driver';
       print(path);
-      print({'phone': user, 'password': pass});
+      print({'phone': user, 'nickname': nickname, 'password': pass});
       final resApi = await dio.post(
         path,
-        data: {'phone': user, 'password': pass},
+        data: {'phone': user, 'nickname': nickname, 'password': pass},
         options: Options(validateStatus: (_) => true),
       );
-      // print(resApi);
-      // print(resApi.statusCode);
+      print(resApi.data);
+      print(resApi.statusCode);
       Map<String, dynamic> res = Map<String, dynamic>();
-      if (resApi.statusCode == 200) {
-        res = resApi.data;
-      }
+      // if (resApi.statusCode == 200) {
+      res = resApi.data;
+      // }
 
       // print('response--------------x');
 
@@ -60,10 +107,9 @@ class CheckLoginNotifier extends StateNotifier<AsyncValue<Map<String, dynamic>>>
   }
 }
 
-final checkLoginController = StateNotifierProvider<CheckLoginNotifier, AsyncValue<Map<String, dynamic>>>(
-  (ref) => CheckLoginNotifier(),
+final registerController = StateNotifierProvider<RegisterNotifier, AsyncValue<Map<String, dynamic>>>(
+  (ref) => RegisterNotifier(),
 );
-
 final phoneControllerProvider = StateProvider<TextEditingController>((ref) => TextEditingController());
 final passControllerProvider = StateProvider<TextEditingController>((ref) => TextEditingController());
 final nameControllerProvider = StateProvider<TextEditingController>((ref) => TextEditingController());

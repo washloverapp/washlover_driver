@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:intl/intl.dart';
 import 'package:washlover_driver/page/home/controller.dart';
 import 'package:washlover_driver/theme/custom_themes.dart';
@@ -71,7 +72,7 @@ class _ProductCartState extends ConsumerState<AlertComfirm> {
     final jobDetail = ref.watch(jobDetailProvider);
 
     return Material(
-      color: xColors.bg,
+      color: ColorsX.bg,
       borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
       child: SizedBox(
         // height: ((sizeH * .1) + 300),
@@ -123,7 +124,7 @@ class _ProductCartState extends ConsumerState<AlertComfirm> {
                                     Text(
                                       'ยืนยันการรับงาน',
                                       style: Theme.of(context).textTheme.titleLarge!.copyWith(
-                                        color: xColors.color1,
+                                        color: ColorsX.color1,
                                         fontWeight: FontWeight.bold,
                                       ),
                                     ),
@@ -135,27 +136,39 @@ class _ProductCartState extends ConsumerState<AlertComfirm> {
                                 child: Row(
                                   spacing: 10,
                                   children: [
-                                    Container(
-                                      // padding: EdgeInsets.all(10),
-                                      height: sizeH * .07,
-                                      width: sizeH * .07,
+                                    Stack(
                                       alignment: Alignment.center,
-                                      decoration: const BoxDecoration(color: Colors.blue, shape: BoxShape.circle),
-                                      child: Text(
-                                        jobDetail['id'].toString(),
-                                        style: Theme.of(context).textTheme.headlineLarge!.copyWith(
-                                          color: Colors.white,
-                                          fontWeight: FontWeight.bold,
-                                          height: 1,
+                                      children: [
+                                        Icon(FontAwesomeIcons.locationPin, color: Colors.red, size: sizeH * .065),
+                                        Container(
+                                          padding: EdgeInsets.only(bottom: 10),
+                                          child: Text(
+                                            jobDetail['id'].toString(),
+                                            style: Theme.of(context).textTheme.titleLarge!.copyWith(
+                                              color: Colors.white,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
                                         ),
-                                      ),
+                                      ],
                                     ),
                                     Expanded(
                                       child: Column(
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
                                           Row(
+                                            spacing: 5,
                                             children: [
+                                              Icon(Icons.account_circle, color: ColorsX.color1),
+                                              Text(
+                                                jobDetail['jobs_titles'].toString() ?? '',
+                                                style: Theme.of(context).textTheme.titleMedium!.copyWith(
+                                                  fontWeight: FontWeight.bold,
+                                                  height: 1,
+                                                  color: ColorsX.color1,
+                                                ),
+                                              ),
+
                                               Text(
                                                 '(รหัส : ${jobDetail['device_id'].toString().length >= 11 ? jobDetail['device_id'].toString().substring(5, 11) : jobDetail['device_id'].toString() ?? ''})',
                                                 style: Theme.of(context).textTheme.titleMedium!.copyWith(
@@ -166,11 +179,66 @@ class _ProductCartState extends ConsumerState<AlertComfirm> {
                                             ],
                                           ),
 
-                                          Text(
-                                            'ระยะทาง ${NumberFormat('#,##0.00').format(jobDetail['distanceInMeters'] ?? 0)} กม.',
-                                            style: Theme.of(
-                                              context,
-                                            ).textTheme.titleMedium!.copyWith(fontWeight: FontWeight.normal),
+                                          Row(
+                                            spacing: 5,
+                                            children: [
+                                              Icon(Icons.stars_rounded, color: ColorsX.color2),
+                                              Row(
+                                                spacing: 5,
+                                                children: [
+                                                  Text(
+                                                    'คะแนน',
+                                                    style: Theme.of(
+                                                      context,
+                                                    ).textTheme.titleSmall!.copyWith(fontWeight: FontWeight.normal),
+                                                  ),
+                                                  Text(
+                                                    '${NumberFormat('#,##0.00').format(jobDetail['point'] ?? 0)}',
+                                                    style: Theme.of(context).textTheme.titleSmall!.copyWith(
+                                                      fontWeight: FontWeight.bold,
+                                                      color: ColorsX.color4,
+                                                    ),
+                                                  ),
+                                                  Text(
+                                                    'แต้ม',
+                                                    style: Theme.of(
+                                                      context,
+                                                    ).textTheme.titleSmall!.copyWith(fontWeight: FontWeight.normal),
+                                                  ),
+                                                ],
+                                              ),
+                                            ],
+                                          ),
+                                          Row(
+                                            spacing: 5,
+                                            children: [
+                                              Icon(Icons.currency_bitcoin, color: ColorsX.color1),
+
+                                              Row(
+                                                spacing: 5,
+                                                children: [
+                                                  Text(
+                                                    'จำนวนเงิน',
+                                                    style: Theme.of(
+                                                      context,
+                                                    ).textTheme.titleSmall!.copyWith(fontWeight: FontWeight.normal),
+                                                  ),
+                                                  Text(
+                                                    jobDetail['price'].toString(),
+                                                    style: Theme.of(context).textTheme.titleSmall!.copyWith(
+                                                      fontWeight: FontWeight.bold,
+                                                      color: ColorsX.color1,
+                                                    ),
+                                                  ),
+                                                  Text(
+                                                    'บาท',
+                                                    style: Theme.of(
+                                                      context,
+                                                    ).textTheme.titleSmall!.copyWith(fontWeight: FontWeight.normal),
+                                                  ),
+                                                ],
+                                              ),
+                                            ],
                                           ),
                                         ],
                                       ),
@@ -206,7 +274,7 @@ class _ProductCartState extends ConsumerState<AlertComfirm> {
 
                                       borderRadius: BorderRadius.circular(30),
                                       child: Container(
-                                        decoration: ShapeDecoration(color: xColors.color1, shape: StadiumBorder()),
+                                        decoration: ShapeDecoration(color: ColorsX.color1, shape: StadiumBorder()),
 
                                         child: Row(
                                           mainAxisAlignment: MainAxisAlignment.center,
@@ -219,14 +287,14 @@ class _ProductCartState extends ConsumerState<AlertComfirm> {
                                                 children: [
                                                   Icon(
                                                     Icons.delivery_dining,
-                                                    color: widget.type == 0 ? xColors.color1 : Colors.white,
+                                                    color: widget.type == 0 ? ColorsX.color1 : Colors.white,
                                                     size: 22,
                                                   ),
                                                   Text(
                                                     'กดรับงาน',
                                                     style: Theme.of(context).textTheme.titleLarge!.copyWith(
                                                       color: Colors.white,
-                                                      fontWeight: FontWeight.normal,
+                                                      fontWeight: FontWeight.w700,
                                                       height: 1,
                                                     ),
                                                   ),
@@ -262,7 +330,7 @@ class _ProductCartState extends ConsumerState<AlertComfirm> {
                                                   child: Text(
                                                     'ยกเลิก',
                                                     style: Theme.of(context).textTheme.titleLarge!.copyWith(
-                                                      color: xColors.color1,
+                                                      color: ColorsX.color1,
                                                       fontWeight: FontWeight.normal,
                                                       height: 1,
                                                     ),
@@ -296,7 +364,7 @@ class _ProductCartState extends ConsumerState<AlertComfirm> {
                                             Navigator.of(context).pop(true);
                                           },
                                           child: Material(
-                                            color: xColors.color1,
+                                            color: ColorsX.color1,
 
                                             elevation: 0,
                                             borderRadius: BorderRadius.horizontal(right: Radius.circular(30)),

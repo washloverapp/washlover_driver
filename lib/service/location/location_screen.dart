@@ -77,7 +77,7 @@ class MarkerWidget extends ConsumerWidget {
       // backgroundColor: xColors.color1,
       backgroundImage: AssetImage('assets/image/logo.jpg'),
       radius: 25,
-      child: Icon(Icons.account_circle, color: xColors.color4),
+      child: Icon(Icons.account_circle, color: ColorsX.color4),
     );
   }
 }

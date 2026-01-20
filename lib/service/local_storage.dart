@@ -50,10 +50,6 @@ class LocalStorageService extends ChangeNotifier {
     await write(_userDataKey, jsonEncode(data));
   }
 
-  Future<void> saveIsNavigator(bool data) async {
-    await writeBool('IsNavigator', data);
-  }
-
   final String _auth_token = "auth_token";
   final String _usernameKey = "username";
   final String _passwordKey = "password";

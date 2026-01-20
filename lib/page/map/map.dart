@@ -24,6 +24,7 @@ class _MapMenuState extends ConsumerState<MapMenu> {
   final dio = Dio();
 
   TrackingScrollController tk = TrackingScrollController();
+
   _onScroll() {
     // var _opacity = ref.watch(opacity.notifier).state;
 
@@ -72,6 +73,7 @@ class _MapMenuState extends ConsumerState<MapMenu> {
   }
 
   Set<Marker> _markers = {};
+
   void _addMarker(LatLng tappedPoint) {
     final String markerIdVal = 'marker_id_${_markers.length}';
     final MarkerId markerId = MarkerId(markerIdVal);
@@ -235,7 +237,7 @@ class _MapMenuState extends ConsumerState<MapMenu> {
                         );
                       } else {
                         return Center(
-                          child: CircularProgressIndicator(strokeCap: StrokeCap.round, color: xColors.color1),
+                          child: CircularProgressIndicator(strokeCap: StrokeCap.round, color: ColorsX.color1),
                         );
                       }
                     },
@@ -244,7 +246,7 @@ class _MapMenuState extends ConsumerState<MapMenu> {
                     },
                     loading: () {
                       return Center(
-                        child: CircularProgressIndicator(strokeCap: StrokeCap.round, color: xColors.color1),
+                        child: CircularProgressIndicator(strokeCap: StrokeCap.round, color: ColorsX.color1),
                       );
                     },
                   ),

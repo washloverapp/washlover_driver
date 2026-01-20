@@ -29,6 +29,22 @@ class _sign_loginState extends ConsumerState<sign_login> {
   bool _obscurePassword = true;
 
   @override
+  void initState() {
+    // TODO: implement initState
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final localStorage = ref.watch(localStorageServiceProvider);
+      if (localStorage.username!.isNotEmpty) {
+        _phoneController.text = localStorage.username!;
+      }
+      if (localStorage.password!.isNotEmpty) {
+        _passwordController.text = localStorage.password!;
+      }
+    });
+
+    super.initState();
+  }
+
+  @override
   void dispose() {
     focusNodephone.dispose();
     focusNodePassword.dispose();
@@ -48,7 +64,7 @@ class _sign_loginState extends ConsumerState<sign_login> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 10.0),
                 child: TextFormField(
-                  controller: _phoneController..text = localStorage.username ?? '',
+                  controller: _phoneController,
                   validator: (value) => value!.isEmpty ? 'กรอกเบอร์โทร' : null,
 
                   style: Theme.of(
@@ -65,7 +81,7 @@ class _sign_loginState extends ConsumerState<sign_login> {
                     fillColor: CupertinoColors.systemFill,
                     prefixIcon: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 10),
-                      child: Icon(FontAwesomeIcons.phone, color: xColors.color1),
+                      child: Icon(FontAwesomeIcons.phone, color: ColorsX.color1),
                     ),
 
                     border: OutlineInputBorder(
@@ -83,7 +99,7 @@ class _sign_loginState extends ConsumerState<sign_login> {
 
                     errorBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
-                      borderSide: BorderSide(color: xColors.color2),
+                      borderSide: BorderSide(color: ColorsX.color2),
                     ),
                     focusedErrorBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
@@ -96,7 +112,7 @@ class _sign_loginState extends ConsumerState<sign_login> {
                     ),
                     errorStyle: Theme.of(
                       context,
-                    ).textTheme.labelLarge!.copyWith(color: xColors.color2, fontWeight: FontWeight.normal, height: 1),
+                    ).textTheme.labelLarge!.copyWith(color: ColorsX.color2, fontWeight: FontWeight.normal, height: 1),
                   ),
 
                   keyboardType: TextInputType.number,
@@ -105,7 +121,7 @@ class _sign_loginState extends ConsumerState<sign_login> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 10.0),
                 child: TextFormField(
-                  controller: _passwordController..text = localStorage.password ?? '',
+                  controller: _passwordController,
                   validator: (value) => value!.isEmpty ? 'กรอกรหัสผ่าน' : null,
 
                   style: Theme.of(
@@ -120,7 +136,7 @@ class _sign_loginState extends ConsumerState<sign_login> {
                     ).textTheme.titleSmall!.copyWith(color: Colors.black54, fontWeight: FontWeight.normal),
                     filled: true,
                     fillColor: CupertinoColors.systemFill,
-                    prefixIcon: Icon(FontAwesomeIcons.key, color: xColors.color1),
+                    prefixIcon: Icon(FontAwesomeIcons.key, color: ColorsX.color1),
                     suffixIcon: InkWell(
                       onTap: () {
                         _obscurePassword = !_obscurePassword;
@@ -129,7 +145,7 @@ class _sign_loginState extends ConsumerState<sign_login> {
                       child: Icon(
                         _obscurePassword ? FontAwesomeIcons.eye : FontAwesomeIcons.eyeSlash,
                         size: 20.0,
-                        color: xColors.color1,
+                        color: ColorsX.color1,
                       ),
                     ),
 
@@ -144,7 +160,7 @@ class _sign_loginState extends ConsumerState<sign_login> {
                     ),
                     errorBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
-                      borderSide: BorderSide(color: xColors.color2),
+                      borderSide: BorderSide(color: ColorsX.color2),
                     ),
                     focusedErrorBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
@@ -157,7 +173,7 @@ class _sign_loginState extends ConsumerState<sign_login> {
                     ),
                     errorStyle: Theme.of(
                       context,
-                    ).textTheme.labelLarge!.copyWith(color: xColors.color2, fontWeight: FontWeight.normal, height: 1),
+                    ).textTheme.labelLarge!.copyWith(color: ColorsX.color2, fontWeight: FontWeight.normal, height: 1),
                   ),
                   keyboardType: TextInputType.text,
                 ),
@@ -172,7 +188,7 @@ class _sign_loginState extends ConsumerState<sign_login> {
               borderRadius: BorderRadius.circular(25),
               child: Container(
                 // margin: const EdgeInsets.only(top: 140.0),
-                decoration: BoxDecoration(borderRadius: BorderRadius.circular(25), color: xColors.color1),
+                decoration: BoxDecoration(borderRadius: BorderRadius.circular(25), color: ColorsX.color1),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -215,13 +231,13 @@ class _sign_loginState extends ConsumerState<sign_login> {
 
                             ScaffoldMessenger.of(
                               context,
-                            ).showSnackBar(SnackBar(content: Text('เข้าสู่ระบบสำเร็จ'), backgroundColor: xColors.suc));
+                            ).showSnackBar(SnackBar(content: Text('เข้าสู่ระบบสำเร็จ'), backgroundColor: ColorsX.suc));
                             context.go('/home');
                           } else {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
                                 content: Text('เบอร์โทร หรือ รหัสผ่านไม่ถูกต้อง!'),
-                                backgroundColor: xColors.color2,
+                                backgroundColor: ColorsX.color2,
                               ),
                             );
                           }

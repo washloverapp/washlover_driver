@@ -15,6 +15,7 @@ import 'package:washlover_driver/service/local_storage.dart';
 import 'package:washlover_driver/theme/custom_themes.dart';
 import 'package:widget_to_marker/widget_to_marker.dart';
 
+final isNavigatorProvider = StateProvider<bool>((ref) => false);
 final isOnlineProvider = StateProvider<bool>((ref) => false);
 final userLocationProvider = StateProvider<LatLng?>((ref) => null);
 final listAllDestinationProvider = StateProvider<List<dynamic>>((ref) => []);
@@ -681,7 +682,7 @@ class MarkerWidget extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return CircleAvatar(
-      backgroundColor: xColors.color1,
+      backgroundColor: ColorsX.color1,
       // backgroundImage: AssetImage('assets/image/logo.jpg'),
       radius: 20,
       child: Text(
@@ -751,42 +752,48 @@ class AcceptJobNotifier extends StateNotifier<AsyncValue<bool>> {
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(
       () async {
-        final localStorage = ref.watch(localStorageServiceProvider);
-        final userData = localStorage.userData;
-        if (userData.isNotEmpty) {
-          Map<String, dynamic> header = {
-            'Content-Type': 'application/json',
-            'Authorization': 'Bearer ${userData['token']}',
-          };
-          final dio = Dio();
-          String path = '${apiUrl}/api/driver/update_location';
-          print(path);
-          //
-          // print(header);
-          final userPositionAsync = ref.watch(locationProvider);
-          var destination = ref.watch(destinationProvider);
+        try {
+          final localStorage = ref.watch(localStorageServiceProvider);
+          final userData = localStorage.userData;
+          if (userData.isNotEmpty) {
+            Map<String, dynamic> header = {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer ${userData['token']}',
+            };
+            final dio = Dio();
+            String path = '${apiUrl}/api/driver/update_location';
+            print(path);
+            //
+            // print(header);
+            final userPositionAsync = ref.watch(locationProvider);
+            var destination = ref.watch(destinationProvider);
 
-          LatLng _currentLocation = LatLng(
-            latitude: userPositionAsync.position!.latitude,
-            longitude: userPositionAsync.position!.longitude,
-          );
-          final resApi = await dio.post(
-            path,
-            data: {'latitude': _currentLocation.latitude, 'longitude': _currentLocation.longitude},
+            LatLng _currentLocation = LatLng(
+              latitude: userPositionAsync.position!.latitude,
+              longitude: userPositionAsync.position!.longitude,
+            );
+            final resApi = await dio.post(
+              path,
+              data: {'latitude': _currentLocation.latitude, 'longitude': _currentLocation.longitude},
 
-            options: Options(headers: header, validateStatus: (_) => true),
-          );
-          print(resApi);
-          // print(resApi.data['status']);
-          // print(resApi.data['data']);
-          print(resApi.statusCode);
-          if (resApi.statusCode == 200) {
-            return true;
+              options: Options(headers: header, validateStatus: (_) => true),
+            );
+            print(resApi);
+            // print(resApi.data['status']);
+            // print(resApi.data['data']);
+            print(resApi.statusCode);
+            if (resApi.statusCode == 200) {
+              return true;
+            } else {
+              return false;
+            }
           } else {
             return false;
           }
-        } else {
-          return false;
+        } catch (e, s) {
+          // print('error : $e');
+          state = AsyncValue.error(e, s);
+          rethrow;
         }
       },
 
@@ -800,7 +807,7 @@ class AcceptJobNotifier extends StateNotifier<AsyncValue<bool>> {
     return state.value!;
   }
 
-  Future<bool> sendFcmNotify(String customer_id) async {
+  Future<bool> sendFcmNotify(String customer_id, String title, String body) async {
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(
       () async {
@@ -838,8 +845,8 @@ class AcceptJobNotifier extends StateNotifier<AsyncValue<bool>> {
 
                 var dataJson = {
                   'customer_id': x['customer_id'],
-                  'title': '📢 แจ้งเตือนรับงาน',
-                  'body': 'พนักงานรับงานแล้ว',
+                  'title': '📢 ${title}',
+                  'body': body,
                   'project': 'washlover',
                 };
                 String path = 'https://fcm.washlover.com/api/send-to-user';

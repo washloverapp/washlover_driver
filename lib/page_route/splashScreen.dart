@@ -67,10 +67,9 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
               children: [
                 Text(
                   'ยินดีตอนรับ',
-                  style: Theme.of(context).textTheme.headlineLarge!.copyWith(
-                    color: xColors.color1,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.headlineLarge!.copyWith(color: ColorsX.color1, fontWeight: FontWeight.bold),
                 ),
                 Material(
                   color: CupertinoColors.systemGrey6,
@@ -97,7 +96,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                     width: sizeH * .05,
                     child: CircularProgressIndicator(
                       strokeCap: StrokeCap.round,
-                      color: xColors.color1,
+                      color: ColorsX.color1,
                       strokeWidth: 10,
                     ),
                   ),

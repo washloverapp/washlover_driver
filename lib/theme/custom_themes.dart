@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:washlover_driver/service/api_status_controller.dart';
 
-class xColors {
+class ColorsX {
   // static const Color color1 = Color.fromRGBO(150,56,29, 1);
 
   static MaterialColor color1 = generateColor(Color.fromRGBO(51, 150, 211, 1));
@@ -36,19 +36,19 @@ class CustomThemes {
     brightness: Brightness.light,
     useMaterial3: true,
     // applyThemeToAll: true,
-    primaryColor: xColors.color1,
-    colorScheme: ColorScheme.light(primary: xColors.color1),
+    primaryColor: ColorsX.color1,
+    colorScheme: ColorScheme.light(primary: ColorsX.color1),
 
     // applyThemeToAll: true,
-    scaffoldBackgroundColor: xColors.bg,
-    cardColor: xColors.color3,
-    primaryColorLight: xColors.color1,
-    fontFamily: GoogleFonts.kanit().fontFamily,
-    textTheme: GoogleFonts.kanitTextTheme(ThemeData.light().textTheme),
+    scaffoldBackgroundColor: ColorsX.bg,
+    cardColor: ColorsX.color3,
+    primaryColorLight: ColorsX.color1,
+    fontFamily: 'Kanit',
+    // textTheme: GoogleFonts.kanitTextTheme(ThemeData.light().textTheme),
     textSelectionTheme: TextSelectionThemeData(
-      cursorColor: xColors.color1,
-      selectionColor: xColors.color3,
-      selectionHandleColor: xColors.color1,
+      cursorColor: ColorsX.color1,
+      selectionColor: ColorsX.color3,
+      selectionHandleColor: ColorsX.color1,
     ),
     appBarTheme: AppBarTheme(
       scrolledUnderElevation: 0,
@@ -69,15 +69,12 @@ class CustomThemes {
       ),
     ),
     snackBarTheme: SnackBarThemeData(
-      contentTextStyle: TextStyle(
-        fontFamily: GoogleFonts.kanit().fontFamily,
-        fontWeight: FontWeight.w500,
-      ),
+      contentTextStyle: TextStyle(fontFamily: 'Kanit', fontWeight: FontWeight.w500),
     ),
     textButtonTheme: TextButtonThemeData(
       style: ButtonStyle(
         foregroundColor: WidgetStateProperty.resolveWith<Color>((Set<WidgetState> states) {
-          return xColors.color1;
+          return ColorsX.color1;
         }),
       ),
     ),
@@ -87,14 +84,14 @@ class CustomThemes {
       // thumbColor: WidgetStateProperty.all(Colors.teal.shade50),
       thumbColor: WidgetStateProperty.resolveWith((Set<WidgetState> states) {
         if (states.contains(WidgetState.selected)) {
-          return xColors.color3;
+          return ColorsX.color3;
         } else {
           return Colors.grey.shade100;
         }
       }),
       trackColor: WidgetStateProperty.resolveWith((Set<WidgetState> states) {
         if (states.contains(WidgetState.selected)) {
-          return xColors.color1;
+          return ColorsX.color1;
         } else {
           return Colors.grey.shade400;
         }
@@ -112,20 +109,20 @@ class CustomThemes {
       elevation: 0,
       // backgroundColor: Colors.red,
       height: 50,
-      indicatorColor: xColors.color3,
+      indicatorColor: ColorsX.color3,
       surfaceTintColor: Colors.transparent,
       labelTextStyle: WidgetStateProperty.all(
-        TextStyle(color: xColors.color1, fontFamily: 'Prompt', fontWeight: FontWeight.w500),
+        TextStyle(color: ColorsX.color1, fontFamily: 'Prompt', fontWeight: FontWeight.w500),
       ),
       // overlayColor: WidgetStateProperty.all(
       //   materialcolor.shade200,
       // ),
       iconTheme: WidgetStateProperty.resolveWith<IconThemeData>((Set<WidgetState> states) {
-        return IconThemeData(applyTextScaling: true, color: xColors.color1, size: 24);
+        return IconThemeData(applyTextScaling: true, color: ColorsX.color1, size: 24);
       }),
       indicatorShape: null,
     ),
-    tabBarTheme: TabBarThemeData(indicatorColor: xColors.color1),
+    tabBarTheme: TabBarThemeData(indicatorColor: ColorsX.color1),
 
     // timePickerTheme: TimePickerThemeData(
     //   dayPeriodTextStyle: textStyle,
@@ -150,16 +147,16 @@ class CustomThemes {
     // ),
     scaffoldBackgroundColor: CupertinoColors.darkBackgroundGray,
     brightness: Brightness.dark,
-    primaryColor: xColors.color1,
-    colorScheme: ColorScheme.dark(primary: xColors.color1),
-    fontFamily: GoogleFonts.kanit().fontFamily,
+    primaryColor: ColorsX.color1,
+    colorScheme: ColorScheme.dark(primary: ColorsX.color1),
+    fontFamily: 'Kanit',
     textTheme: GoogleFonts.kanitTextTheme(ThemeData.light().textTheme),
-    cardColor: xColors.color3,
-    primaryColorLight: xColors.color1,
+    cardColor: ColorsX.color3,
+    primaryColorLight: ColorsX.color1,
     textSelectionTheme: TextSelectionThemeData(
-      cursorColor: xColors.color1,
-      selectionColor: xColors.color1,
-      selectionHandleColor: xColors.color1,
+      cursorColor: ColorsX.color1,
+      selectionColor: ColorsX.color1,
+      selectionHandleColor: ColorsX.color1,
     ),
     appBarTheme: AppBarTheme(
       scrolledUnderElevation: 0,
@@ -167,12 +164,9 @@ class CustomThemes {
       // color: mainColor
     ),
     bottomSheetTheme: BottomSheetThemeData(backgroundColor: CupertinoColors.darkBackgroundGray),
-    tabBarTheme: TabBarThemeData(indicatorColor: xColors.color1),
+    tabBarTheme: TabBarThemeData(indicatorColor: ColorsX.color1),
     snackBarTheme: SnackBarThemeData(
-      contentTextStyle: TextStyle(
-        fontFamily: GoogleFonts.kanit().fontFamily,
-        fontWeight: FontWeight.w500,
-      ),
+      contentTextStyle: TextStyle(fontFamily: 'Kanit', fontWeight: FontWeight.w500),
     ),
   );
 }
@@ -182,21 +176,15 @@ Widget restart_api(WidgetRef ref, BuildContext context) {
     body: Center(
       child: Container(
         padding: EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: xColors.color1.shade200,
-          borderRadius: BorderRadius.circular(20),
-        ),
+        decoration: BoxDecoration(color: ColorsX.color1.shade200, borderRadius: BorderRadius.circular(20)),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           mainAxisSize: MainAxisSize.min,
           spacing: 10,
           children: [
-            Icon(Icons.desktop_access_disabled_rounded, color: xColors.color2, size: 50),
+            Icon(Icons.desktop_access_disabled_rounded, color: ColorsX.color2, size: 50),
 
-            Text(
-              'เกิดปัญหาในการเชื่อมต่อ!',
-              style: Theme.of(context).textTheme.titleMedium!.copyWith(),
-            ),
+            Text('เกิดปัญหาในการเชื่อมต่อ!', style: Theme.of(context).textTheme.titleMedium!.copyWith()),
             Text(
               'กำลังแก้ไขระบบให้กลับมาใช้งานได้อีกครั้ง',
               style: Theme.of(context).textTheme.titleMedium!.copyWith(),
@@ -205,13 +193,10 @@ Widget restart_api(WidgetRef ref, BuildContext context) {
             ref.watch(ReStartApiStatus).isLoading
                 ? Padding(
                     padding: EdgeInsets.all(10),
-                    child: CircularProgressIndicator(
-                      strokeCap: StrokeCap.round,
-                      color: xColors.color1,
-                    ),
+                    child: CircularProgressIndicator(strokeCap: StrokeCap.round, color: ColorsX.color1),
                   )
                 : Material(
-                    color: xColors.color1,
+                    color: ColorsX.color1,
 
                     shape: CircleBorder(),
                     child: InkWell(

@@ -116,19 +116,20 @@ class _MainLayoutState extends ConsumerState<MainLayout> {
           child: BottomNavigationBar(
             currentIndex: _selectedIndex,
             onTap: _onItemTapped,
-            selectedItemColor: xColors.color1,
+            selectedItemColor: ColorsX.color1,
             unselectedItemColor: Colors.grey,
-            backgroundColor: xColors.bg,
+            backgroundColor: ColorsX.bg,
             type: BottomNavigationBarType.fixed,
             // elevation: 10,
             iconSize: sizeH * .03,
             selectedIconTheme: IconThemeData(size: sizeH * .03),
             unselectedFontSize: sizeH * .014,
             selectedFontSize: sizeH * .016,
+            selectedLabelStyle: TextStyle(fontWeight: FontWeight.bold),
 
             items: <BottomNavigationBarItem>[
               // BottomNavigationBarItem(icon: Icon(Icons.home), label: 'หน้าหลัก'),
-              BottomNavigationBarItem(icon: Icon(Icons.work), label: 'งาน'),
+              BottomNavigationBarItem(icon: Icon(Icons.fire_truck), label: 'งาน'),
               // BottomNavigationBarItem(icon: Icon(Icons.location_on), label: 'เส้นทาง'),
               BottomNavigationBarItem(icon: Icon(Icons.history), label: 'ประวัติ'),
               BottomNavigationBarItem(icon: Icon(Icons.person), label: 'โปรไฟล์'),

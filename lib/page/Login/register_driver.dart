@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:washlover_driver/page/Login/controller.dart';
 import 'package:washlover_driver/service/api_status_controller.dart';
+import 'package:washlover_driver/service/local_storage.dart';
 import 'package:washlover_driver/theme/custom_themes.dart';
 
 class RegisterDriver extends ConsumerStatefulWidget {
@@ -23,6 +24,7 @@ class _RegisterDriverState extends ConsumerState<RegisterDriver> {
   }
 
   final _formKey = GlobalKey<FormState>();
+
   @override
   Widget build(BuildContext context) {
     double sizeH = MediaQuery.sizeOf(context).height;
@@ -55,11 +57,7 @@ class _RegisterDriverState extends ConsumerState<RegisterDriver> {
                       shape: CircleBorder(),
                       child: Padding(
                         padding: const EdgeInsets.all(10),
-                        child: Icon(
-                          Icons.chevron_left,
-                          color: CupertinoColors.secondaryLabel,
-                          size: sizeH * .03,
-                        ),
+                        child: Icon(Icons.chevron_left, color: CupertinoColors.secondaryLabel, size: sizeH * .03),
                       ),
                     ),
                   ),
@@ -82,11 +80,7 @@ class _RegisterDriverState extends ConsumerState<RegisterDriver> {
                           shape: CircleBorder(),
                           child: Container(
                             padding: EdgeInsets.all(10),
-                            child: Icon(
-                              Icons.delivery_dining,
-                              color: xColors.color1,
-                              size: sizeH * .1,
-                            ),
+                            child: Icon(Icons.delivery_dining, color: ColorsX.color1, size: sizeH * .1),
                           ),
                         ),
                       ),
@@ -111,10 +105,7 @@ class _RegisterDriverState extends ConsumerState<RegisterDriver> {
                               Column(
                                 children: <Widget>[
                                   Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 10.0,
-                                      vertical: 10.0,
-                                    ),
+                                    padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 10.0),
                                     child: TextFormField(
                                       controller: phoneController,
                                       validator: (value) => value!.isEmpty ? 'กรอกเบอร์โทร' : null,
@@ -125,13 +116,12 @@ class _RegisterDriverState extends ConsumerState<RegisterDriver> {
                                       ),
 
                                       decoration: InputDecoration(
-                                        labelText: 'เบอร์โทร',
-                                        labelStyle: Theme.of(context).textTheme.titleMedium!
-                                            .copyWith(
-                                              color: CupertinoColors.secondaryLabel,
-                                              fontWeight: FontWeight.normal,
-                                              height: 1,
-                                            ),
+                                        labelText: 'เบอร์โทรศัพท์ (ใช้สำหรับเข้าสู่ระบบ)',
+                                        labelStyle: Theme.of(context).textTheme.titleMedium!.copyWith(
+                                          color: CupertinoColors.secondaryLabel,
+                                          fontWeight: FontWeight.normal,
+                                          height: 1,
+                                        ),
                                         contentPadding: EdgeInsets.symmetric(horizontal: 10),
                                         // icon: Icon(icon, color: xColors.color1, size: 22.0),
                                         hintStyle: Theme.of(context).textTheme.titleSmall!.copyWith(
@@ -156,7 +146,7 @@ class _RegisterDriverState extends ConsumerState<RegisterDriver> {
 
                                         errorBorder: OutlineInputBorder(
                                           borderRadius: BorderRadius.circular(10),
-                                          borderSide: BorderSide(color: xColors.color2),
+                                          borderSide: BorderSide(color: ColorsX.color2),
                                         ),
                                         focusedErrorBorder: OutlineInputBorder(
                                           borderRadius: BorderRadius.circular(10),
@@ -167,15 +157,74 @@ class _RegisterDriverState extends ConsumerState<RegisterDriver> {
                                           borderRadius: BorderRadius.circular(10),
                                           borderSide: BorderSide(color: Colors.grey),
                                         ),
-                                        errorStyle: Theme.of(context).textTheme.labelLarge!
-                                            .copyWith(
-                                              color: xColors.color2,
-                                              fontWeight: FontWeight.normal,
-                                              height: 1,
-                                            ),
+                                        errorStyle: Theme.of(context).textTheme.labelLarge!.copyWith(
+                                          color: ColorsX.color2,
+                                          fontWeight: FontWeight.normal,
+                                          height: 1,
+                                        ),
                                       ),
 
                                       keyboardType: TextInputType.number,
+                                    ),
+                                  ),
+
+                                  Padding(
+                                    padding: EdgeInsets.symmetric(horizontal: 10.0, vertical: 10.0),
+                                    child: TextFormField(
+                                      controller: nameController,
+
+                                      validator: (value) => value!.isEmpty ? 'กรอกชื่อเล่น' : null,
+
+                                      style: Theme.of(context).textTheme.titleMedium!.copyWith(
+                                        color: Colors.black,
+                                        fontWeight: FontWeight.normal,
+                                      ),
+
+                                      decoration: InputDecoration(
+                                        labelText: 'ชื่อเรียก (Nickname)',
+                                        labelStyle: Theme.of(context).textTheme.titleMedium!.copyWith(
+                                          color: CupertinoColors.secondaryLabel,
+                                          fontWeight: FontWeight.normal,
+                                          height: 1,
+                                        ),
+                                        contentPadding: EdgeInsets.symmetric(horizontal: 10),
+                                        // icon: Icon(icon, color: xColors.color1, size: 22.0),
+                                        hintStyle: Theme.of(context).textTheme.titleSmall!.copyWith(
+                                          color: Colors.black54,
+                                          fontWeight: FontWeight.normal,
+                                        ),
+                                        filled: true,
+                                        fillColor: CupertinoColors.systemFill,
+
+                                        border: InputBorder.none,
+                                        enabledBorder: OutlineInputBorder(
+                                          borderRadius: BorderRadius.circular(10),
+                                          borderSide: BorderSide(color: Colors.white60),
+                                        ),
+                                        focusedBorder: OutlineInputBorder(
+                                          borderRadius: BorderRadius.circular(10),
+                                          borderSide: BorderSide(color: Colors.white60),
+                                        ),
+                                        errorBorder: OutlineInputBorder(
+                                          borderRadius: BorderRadius.circular(10),
+                                          borderSide: BorderSide(color: ColorsX.color2),
+                                        ),
+                                        focusedErrorBorder: OutlineInputBorder(
+                                          borderRadius: BorderRadius.circular(10),
+                                          borderSide: BorderSide(color: Colors.white60),
+                                        ),
+
+                                        disabledBorder: OutlineInputBorder(
+                                          borderRadius: BorderRadius.circular(10),
+                                          borderSide: BorderSide(color: Colors.grey),
+                                        ),
+                                        errorStyle: Theme.of(context).textTheme.labelLarge!.copyWith(
+                                          color: ColorsX.color2,
+                                          fontWeight: FontWeight.normal,
+                                          height: 1,
+                                        ),
+                                      ),
+                                      keyboardType: TextInputType.text,
                                     ),
                                   ),
                                   Padding(
@@ -190,13 +239,12 @@ class _RegisterDriverState extends ConsumerState<RegisterDriver> {
                                       ),
 
                                       decoration: InputDecoration(
-                                        labelText: 'รหัสผ่าน',
-                                        labelStyle: Theme.of(context).textTheme.titleMedium!
-                                            .copyWith(
-                                              color: CupertinoColors.secondaryLabel,
-                                              fontWeight: FontWeight.normal,
-                                              height: 1,
-                                            ),
+                                        labelText: 'ตั้งรหัสผ่าน',
+                                        labelStyle: Theme.of(context).textTheme.titleMedium!.copyWith(
+                                          color: CupertinoColors.secondaryLabel,
+                                          fontWeight: FontWeight.normal,
+                                          height: 1,
+                                        ),
                                         contentPadding: EdgeInsets.symmetric(horizontal: 10),
                                         // icon: Icon(icon, color: xColors.color1, size: 22.0),
                                         hintStyle: Theme.of(context).textTheme.titleSmall!.copyWith(
@@ -217,7 +265,7 @@ class _RegisterDriverState extends ConsumerState<RegisterDriver> {
                                         ),
                                         errorBorder: OutlineInputBorder(
                                           borderRadius: BorderRadius.circular(10),
-                                          borderSide: BorderSide(color: xColors.color2),
+                                          borderSide: BorderSide(color: ColorsX.color2),
                                         ),
                                         focusedErrorBorder: OutlineInputBorder(
                                           borderRadius: BorderRadius.circular(10),
@@ -228,73 +276,11 @@ class _RegisterDriverState extends ConsumerState<RegisterDriver> {
                                           borderRadius: BorderRadius.circular(10),
                                           borderSide: BorderSide(color: Colors.grey),
                                         ),
-                                        errorStyle: Theme.of(context).textTheme.labelLarge!
-                                            .copyWith(
-                                              color: xColors.color2,
-                                              fontWeight: FontWeight.normal,
-                                              height: 1,
-                                            ),
-                                      ),
-                                      keyboardType: TextInputType.text,
-                                    ),
-                                  ),
-                                  Padding(
-                                    padding: EdgeInsets.symmetric(horizontal: 10.0, vertical: 10.0),
-                                    child: TextFormField(
-                                      controller: nameController,
-
-                                      validator: (value) => value!.isEmpty ? 'กรอกชื่อเล่น' : null,
-
-                                      style: Theme.of(context).textTheme.titleMedium!.copyWith(
-                                        color: Colors.black,
-                                        fontWeight: FontWeight.normal,
-                                      ),
-
-                                      decoration: InputDecoration(
-                                        labelText: 'ชื่อเล่น',
-                                        labelStyle: Theme.of(context).textTheme.titleMedium!
-                                            .copyWith(
-                                              color: CupertinoColors.secondaryLabel,
-                                              fontWeight: FontWeight.normal,
-                                              height: 1,
-                                            ),
-                                        contentPadding: EdgeInsets.symmetric(horizontal: 10),
-                                        // icon: Icon(icon, color: xColors.color1, size: 22.0),
-                                        hintStyle: Theme.of(context).textTheme.titleSmall!.copyWith(
-                                          color: Colors.black54,
+                                        errorStyle: Theme.of(context).textTheme.labelLarge!.copyWith(
+                                          color: ColorsX.color2,
                                           fontWeight: FontWeight.normal,
+                                          height: 1,
                                         ),
-                                        filled: true,
-                                        fillColor: CupertinoColors.systemFill,
-
-                                        border: InputBorder.none,
-                                        enabledBorder: OutlineInputBorder(
-                                          borderRadius: BorderRadius.circular(10),
-                                          borderSide: BorderSide(color: Colors.white60),
-                                        ),
-                                        focusedBorder: OutlineInputBorder(
-                                          borderRadius: BorderRadius.circular(10),
-                                          borderSide: BorderSide(color: Colors.white60),
-                                        ),
-                                        errorBorder: OutlineInputBorder(
-                                          borderRadius: BorderRadius.circular(10),
-                                          borderSide: BorderSide(color: xColors.color2),
-                                        ),
-                                        focusedErrorBorder: OutlineInputBorder(
-                                          borderRadius: BorderRadius.circular(10),
-                                          borderSide: BorderSide(color: Colors.white60),
-                                        ),
-
-                                        disabledBorder: OutlineInputBorder(
-                                          borderRadius: BorderRadius.circular(10),
-                                          borderSide: BorderSide(color: Colors.grey),
-                                        ),
-                                        errorStyle: Theme.of(context).textTheme.labelLarge!
-                                            .copyWith(
-                                              color: xColors.color2,
-                                              fontWeight: FontWeight.normal,
-                                              height: 1,
-                                            ),
                                       ),
                                       keyboardType: TextInputType.text,
                                     ),
@@ -311,34 +297,69 @@ class _RegisterDriverState extends ConsumerState<RegisterDriver> {
                                     // margin: const EdgeInsets.only(top: 140.0),
                                     decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(25),
-                                      color: xColors.color2,
+                                      color: ColorsX.color2,
                                     ),
                                     child: Row(
                                       mainAxisAlignment: MainAxisAlignment.center,
                                       children: [
                                         MaterialButton(
                                           highlightColor: Colors.transparent,
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 42.0,
-                                            vertical: 10.0,
-                                          ),
+                                          padding: const EdgeInsets.symmetric(horizontal: 42.0, vertical: 10.0),
                                           onPressed: () async {
                                             if (_formKey.currentState!.validate()) {
                                               _formKey.currentState!.save();
+                                              Map<String, dynamic> data = await ref
+                                                  .read(registerController.notifier)
+                                                  .register(
+                                                    phoneController.text,
+                                                    nameController.text,
+                                                    passController.text,
+                                                  );
+                                              if (data.isNotEmpty) {
+                                                if (data['message'] == 'success') {
+                                                  final localStorage = ref.watch(localStorageServiceProvider);
+                                                  localStorage.saveUsername(phoneController.text);
+                                                  localStorage.savePassword(passController.text);
+                                                  phoneController.clear();
+                                                  nameController.clear();
+                                                  passController.clear();
+                                                  ScaffoldMessenger.of(context).showSnackBar(
+                                                    SnackBar(
+                                                      content: Text(data['message'] ?? ''),
+                                                      backgroundColor: ColorsX.suc,
+                                                    ),
+                                                  );
+                                                  setState(() {});
+                                                  Navigator.of(context).pop();
+                                                } else {
+                                                  ScaffoldMessenger.of(context).showSnackBar(
+                                                    SnackBar(
+                                                      content: Text(data['message'] ?? ''),
+                                                      backgroundColor: ColorsX.color2,
+                                                    ),
+                                                  );
+                                                }
+                                              } else {
+                                                ScaffoldMessenger.of(context).showSnackBar(
+                                                  SnackBar(
+                                                    content: Text('ไม่สามารถบันทึกได้ กรุณาลองใหม่อีกครั้ง!'),
+                                                    backgroundColor: ColorsX.color2,
+                                                  ),
+                                                );
+                                              }
                                             }
                                           },
                                           child: Row(
                                             spacing: 10,
                                             children: [
-                                              Icon(Icons.delivery_dining, color: xColors.color1),
+                                              Icon(Icons.delivery_dining, color: ColorsX.color1),
                                               Text(
                                                 'สมัคร (คนขับรถ)',
-                                                style: Theme.of(context).textTheme.titleMedium!
-                                                    .copyWith(
-                                                      color: Colors.white,
-                                                      fontWeight: FontWeight.normal,
-                                                      height: 1,
-                                                    ),
+                                                style: Theme.of(context).textTheme.titleMedium!.copyWith(
+                                                  color: Colors.white,
+                                                  fontWeight: FontWeight.normal,
+                                                  height: 1,
+                                                ),
                                               ),
                                             ],
                                           ),

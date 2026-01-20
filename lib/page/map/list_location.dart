@@ -83,11 +83,9 @@ class _ListLocationState extends ConsumerState<ListLocation> {
             backgroundColor: CupertinoColors.extraLightBackgroundGray,
             title: Text(
               'ตำแหน่งบนแผนที่',
-              style: Theme.of(context).textTheme.titleMedium!.copyWith(
-                color: xColors.color1,
-                fontWeight: FontWeight.bold,
-                height: 1,
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium!.copyWith(color: ColorsX.color1, fontWeight: FontWeight.bold, height: 1),
             ),
             primary: false,
             pinned: true,
@@ -120,8 +118,7 @@ class _ListLocationState extends ConsumerState<ListLocation> {
                                   ),
                                 ),
                                 Text(
-                                  NumberFormat('#,##0.00').format(listLocation[i]['distance']) +
-                                      ' Km.',
+                                  NumberFormat('#,##0.00').format(listLocation[i]['distance']) + ' Km.',
                                   style: Theme.of(context).textTheme.titleMedium!.copyWith(
                                     color: Colors.grey,
                                     fontWeight: FontWeight.normal,

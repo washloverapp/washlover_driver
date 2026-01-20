@@ -63,7 +63,7 @@ class _accountState extends ConsumerState<account> {
                                     ),
                                   ],
                                 ),
-                                child: ClipOval(child: Icon(Icons.account_circle, size: 100, color: xColors.color1)),
+                                child: ClipOval(child: Icon(Icons.account_circle, size: 100, color: ColorsX.color1)),
                               ),
                               SizedBox(height: 16),
                               Text(
@@ -110,7 +110,7 @@ class _accountState extends ConsumerState<account> {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              StatItem(order: profile['points'].toString(), label: 'แต้มสะสม', color: xColors.color2),
+                              StatItem(order: profile['points'].toString(), label: 'แต้มสะสม', color: ColorsX.color2),
                               SizedBox(width: 40),
                               StatItem(
                                 order: profile['balance'].toString(),
@@ -121,7 +121,7 @@ class _accountState extends ConsumerState<account> {
                               StatItem(
                                 order: profile['service_count'].toString(),
                                 label: 'จำนวนครั้งที่ใช้บริการ',
-                                color: xColors.color4,
+                                color: ColorsX.color4,
                               ),
                             ],
                           ),
@@ -191,7 +191,7 @@ class _accountState extends ConsumerState<account> {
                           height: 60,
                           decoration: BoxDecoration(
                             gradient: LinearGradient(
-                              colors: [xColors.color2, Colors.orange.shade500],
+                              colors: [ColorsX.color2, Colors.orange.shade500],
                               begin: Alignment.centerLeft,
                               end: Alignment.centerRight,
                             ),
@@ -228,7 +228,7 @@ class _accountState extends ConsumerState<account> {
                             height: 60,
                             decoration: BoxDecoration(
                               gradient: LinearGradient(
-                                colors: [xColors.color1, xColors.color1],
+                                colors: [ColorsX.color1, ColorsX.color1],
                                 begin: Alignment.centerLeft,
                                 end: Alignment.centerRight,
                               ),
@@ -277,7 +277,7 @@ class _accountState extends ConsumerState<account> {
             },
             loading: () {
               return Center(
-                child: CircularProgressIndicator(strokeCap: StrokeCap.round, color: xColors.color1),
+                child: CircularProgressIndicator(strokeCap: StrokeCap.round, color: ColorsX.color1),
               );
             },
           ),

@@ -108,19 +108,27 @@ class ChatNotifier extends StateNotifier<ChatState> {
 
   Future<void> getChat(String room) async {
     print('getChat');
-    final dio = Dio();
-    String path = '${kSocketUrl}/api/history/${room}';
-    print(path);
-    final resApi = await dio.get(path);
+    print(room);
+    try {
+      final dio = Dio();
+      String path = '${kSocketUrl}/api/history/${room}';
+      print(path);
+      final resApi = await dio.get(path, options: Options(validateStatus: (_) => true));
 
-    print('resApi----s');
-    print(resApi.statusCode);
-    print(resApi.data);
-    if (resApi.statusCode == 200) {
-      List<dynamic> jsonList = resApi.data;
-      List<Message> listMessage = jsonList.map((item) => Message.fromJson(item)).toList();
+      print('resApi----s');
+      print(resApi.statusCode);
+      print(resApi.data);
+      if (resApi.statusCode == 200) {
+        List<dynamic> jsonList = resApi.data;
+        List<Message> listMessage = jsonList.map((item) => Message.fromJson(item)).toList();
 
-      state = listMessage;
+        state = listMessage;
+      } else {
+        state = [];
+      }
+    } catch (e) {
+      // print('error : $e');
+      rethrow;
     }
   }
 }

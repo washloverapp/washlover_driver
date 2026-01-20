@@ -290,7 +290,7 @@ class _OrderHomeState extends ConsumerState<OrderHome> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       ref.read(apiStatusProvider.notifier).get();
-      final isOnline = ref.watch(isOnlineProvider);
+      ref.read(getAllDestinationProvider.notifier).get();
     });
   }
 
@@ -382,7 +382,7 @@ class _OrderHomeState extends ConsumerState<OrderHome> {
                             child: Text(
                               'ไม่มีรายการรับงาน',
                               style: Theme.of(context).textTheme.titleMedium!.copyWith(
-                                color: xColors.color1,
+                                color: ColorsX.color1,
                                 fontWeight: FontWeight.normal,
                                 height: 1,
                               ),
@@ -395,7 +395,7 @@ class _OrderHomeState extends ConsumerState<OrderHome> {
                       },
                       loading: () {
                         return Center(
-                          child: CircularProgressIndicator(strokeCap: StrokeCap.round, color: xColors.color1),
+                          child: CircularProgressIndicator(strokeCap: StrokeCap.round, color: ColorsX.color1),
                         );
                       },
                     );
@@ -405,7 +405,7 @@ class _OrderHomeState extends ConsumerState<OrderHome> {
                   },
                   loading: () {
                     return Center(
-                      child: CircularProgressIndicator(strokeCap: StrokeCap.round, color: xColors.color1),
+                      child: CircularProgressIndicator(strokeCap: StrokeCap.round, color: ColorsX.color1),
                     );
                   },
                 ),
@@ -646,11 +646,11 @@ class _OrderHomeState extends ConsumerState<OrderHome> {
             spacing: 5,
             children: [
               Stack(
-                alignment: Alignment.topCenter,
+                alignment: Alignment.center,
                 children: [
-                  Icon(FontAwesomeIcons.locationPin, color: xColors.color1, size: sizeH * .065),
+                  Icon(FontAwesomeIcons.locationPin, color: Colors.red, size: sizeH * .065),
                   Container(
-                    padding: EdgeInsets.only(top: 10),
+                    padding: EdgeInsets.only(bottom: 10),
                     child: Text(
                       jobDetail['id'].toString(),
                       style: Theme.of(
@@ -666,12 +666,14 @@ class _OrderHomeState extends ConsumerState<OrderHome> {
                     Row(
                       spacing: 5,
                       children: [
-                        Icon(Icons.account_circle, color: xColors.color1),
+                        Icon(Icons.account_circle, color: ColorsX.color1),
                         Text(
                           jobDetail['jobs_titles'].toString() ?? '',
-                          style: Theme.of(
-                            context,
-                          ).textTheme.titleMedium!.copyWith(fontWeight: FontWeight.bold, height: 1),
+                          style: Theme.of(context).textTheme.titleMedium!.copyWith(
+                            fontWeight: FontWeight.bold,
+                            height: 1,
+                            color: ColorsX.color1,
+                          ),
                         ),
 
                         Text(
@@ -685,16 +687,54 @@ class _OrderHomeState extends ConsumerState<OrderHome> {
                     Row(
                       spacing: 5,
                       children: [
-                        Icon(Icons.location_on, color: xColors.color1),
-                        Text(
-                          "${double.parse(jobDetail['latitude'].toString()).toStringAsFixed(4)}, ${double.parse(jobDetail['longitude'].toString()).toStringAsFixed(4)}",
-                          style: Theme.of(
-                            context,
-                          ).textTheme.titleSmall!.copyWith(fontWeight: FontWeight.normal, height: 1),
+                        Icon(Icons.stars_rounded, color: ColorsX.color2),
+                        Row(
+                          spacing: 5,
+                          children: [
+                            Text(
+                              'คะแนน',
+                              style: Theme.of(context).textTheme.titleSmall!.copyWith(fontWeight: FontWeight.normal),
+                            ),
+                            Text(
+                              '${NumberFormat('#,##0.00').format(jobDetail['point'] ?? 0)}',
+                              style: Theme.of(
+                                context,
+                              ).textTheme.titleSmall!.copyWith(fontWeight: FontWeight.bold, color: ColorsX.color4),
+                            ),
+                            Text(
+                              'แต้ม',
+                              style: Theme.of(context).textTheme.titleSmall!.copyWith(fontWeight: FontWeight.normal),
+                            ),
+                          ],
                         ),
                       ],
                     ),
+                    Row(
+                      spacing: 5,
+                      children: [
+                        Icon(Icons.currency_bitcoin, color: ColorsX.color1),
 
+                        Row(
+                          spacing: 5,
+                          children: [
+                            Text(
+                              'จำนวนเงิน',
+                              style: Theme.of(context).textTheme.titleSmall!.copyWith(fontWeight: FontWeight.normal),
+                            ),
+                            Text(
+                              jobDetail['price'].toString(),
+                              style: Theme.of(
+                                context,
+                              ).textTheme.titleSmall!.copyWith(fontWeight: FontWeight.bold, color: ColorsX.color1),
+                            ),
+                            Text(
+                              'บาท',
+                              style: Theme.of(context).textTheme.titleSmall!.copyWith(fontWeight: FontWeight.normal),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                     // Row(
                     //   spacing: 5,
                     //   children: [
@@ -718,7 +758,7 @@ class _OrderHomeState extends ConsumerState<OrderHome> {
                                       child: AspectRatio(
                                         aspectRatio: 1,
                                         child: CircularProgressIndicator.adaptive(
-                                          valueColor: AlwaysStoppedAnimation<Color>(xColors.color1),
+                                          valueColor: AlwaysStoppedAnimation<Color>(ColorsX.color1),
                                           strokeWidth: 3,
                                         ),
                                       ),
@@ -739,6 +779,7 @@ class _OrderHomeState extends ConsumerState<OrderHome> {
                                                 },
                                               ),
                                             ).then((value) async {
+                                              print('AlertComfirm');
                                               print(value);
                                               if (value != null) {
                                                 // await ref
@@ -759,10 +800,19 @@ class _OrderHomeState extends ConsumerState<OrderHome> {
                                                   if (save) {
                                                     ref
                                                         .read(acceptJobController.notifier)
-                                                        .sendFcmNotify(jobDetail['customer_phone']);
-                                                    // ref.read(getAllDestinationProvider.notifier).get();
-                                                    jobDetail['status'] = 2;
-                                                    setState(() {});
+                                                        .sendFcmNotify(
+                                                          jobDetail['customer_phone'],
+                                                          'แจ้งเตือนรับงาน',
+                                                          'พนักงานรับงานแล้ว',
+                                                        );
+                                                    ScaffoldMessenger.of(context).showSnackBar(
+                                                      SnackBar(
+                                                        content: Text('${jobDetail['jobs_msg']}สำเร็จ'),
+                                                        backgroundColor: ColorsX.suc,
+                                                      ),
+                                                    );
+                                                    if (!context.mounted) return;
+                                                    ref.read(getAllDestinationProvider.notifier).get();
                                                   }
                                                 }
                                               }
@@ -772,7 +822,7 @@ class _OrderHomeState extends ConsumerState<OrderHome> {
                                     child: Column(
                                       children: [
                                         Material(
-                                          color: jobDetail['status'] == 2 ? xColors.color1 : Colors.green,
+                                          color: jobDetail['status'] == 2 ? ColorsX.color1 : Colors.green,
                                           shape: StadiumBorder(),
                                           child: Padding(
                                             padding: const EdgeInsets.all(5),
@@ -795,6 +845,72 @@ class _OrderHomeState extends ConsumerState<OrderHome> {
                                       ],
                                     ),
                                   ),
+                          ),
+                          InkWell(
+                            onTap: () async {
+                              ref.read(destinationProvider.notifier).state = jobDetail;
+                              Navigator.push(
+                                context,
+                                CupertinoModalPopupRoute(
+                                  barrierColor: Colors.black54.withOpacity(.5),
+                                  builder: (context) {
+                                    return Home();
+                                  },
+                                ),
+                              );
+                              // var destination = ref.watch(destinationProvider);
+                              // print('destination');
+                              // print(destination);
+                              // LatLng _destination = LatLng(destination['latitude'], destination['longitude']);
+                              //
+                              // if (Platform.isAndroid) {
+                              //   ref
+                              //       .read(mapLauncherProvider.notifier)
+                              //       .launchGoogleMapsNavigator(
+                              //         destinationLat: _destination.latitude,
+                              //         destinationLng: _destination.longitude,
+                              //       );
+                              // } else {
+                              //   ref.read(mapLauncherProvider.notifier).launchGoogleMapsOrAppStore();
+                              // }
+                              // เริ่มนำทาง
+                              // if (_controller != null) {
+                              //   await _controller!.setNavigationHeaderEnabled(true);
+                              //   await _controller!.setNavigationFooterEnabled(true);
+                              //   await _controller!.setSpeedometerEnabled(true);
+                              //   await _controller!.followMyLocation(CameraPerspective.tilted);
+                              //   await _controller!.setNavigationUIEnabled(true);
+                              // }
+                              // await GoogleMapsNavigator.startGuidance();
+                              // final localStorageNotifier = ref.read(localStorageServiceProvider.notifier);
+                              // localStorageNotifier.saveIsNavigator(true);
+                              // await GoogleMapsNavigator.simulator
+                              //     .simulateLocationsAlongExistingRouteWithOptions(
+                              //   SimulationOptions(speedMultiplier: 3),
+                              // );
+                            },
+
+                            child: Material(
+                              color: Colors.transparent,
+                              shape: StadiumBorder(side: BorderSide(color: ColorsX.color1)),
+                              child: Padding(
+                                padding: const EdgeInsets.all(5),
+                                child: Row(
+                                  spacing: 5,
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(Icons.directions, color: ColorsX.color1),
+                                    Text(
+                                      'เส้นทาง',
+                                      style: Theme.of(context).textTheme.titleSmall!.copyWith(
+                                        color: ColorsX.color1,
+                                        fontWeight: FontWeight.normal,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
                           ),
                         ],
                       ),
@@ -852,6 +968,20 @@ class _OrderHomeState extends ConsumerState<OrderHome> {
                                                   print('endJob--------------x');
                                                   // print(save);
                                                   if (save) {
+                                                    ref
+                                                        .read(acceptJobController.notifier)
+                                                        .sendFcmNotify(
+                                                          jobDetail['customer_phone'],
+                                                          'แจ้งเตือนปิดงาน',
+                                                          'พนักงานปิดงานแล้ว',
+                                                        );
+                                                    if (!context.mounted) return;
+                                                    ScaffoldMessenger.of(context).showSnackBar(
+                                                      SnackBar(
+                                                        content: Text('ปิดงานสำเร็จ'),
+                                                        backgroundColor: ColorsX.suc,
+                                                      ),
+                                                    );
                                                     ref.read(getAllDestinationProvider.notifier).get();
                                                   }
                                                 }
@@ -860,18 +990,18 @@ class _OrderHomeState extends ConsumerState<OrderHome> {
                                           },
                                     child: Material(
                                       color: Colors.transparent,
-                                      shape: StadiumBorder(side: BorderSide(color: xColors.color4)),
+                                      shape: StadiumBorder(side: BorderSide(color: ColorsX.color4)),
                                       child: Padding(
                                         padding: const EdgeInsets.all(5),
                                         child: Row(
                                           spacing: 5,
                                           mainAxisAlignment: MainAxisAlignment.center,
                                           children: [
-                                            Icon(Icons.save, color: xColors.color4),
+                                            Icon(Icons.save, color: ColorsX.color4),
                                             Text(
                                               'ปิดงาน',
                                               style: Theme.of(context).textTheme.titleSmall!.copyWith(
-                                                color: xColors.color4,
+                                                color: ColorsX.color4,
                                                 fontWeight: FontWeight.normal,
                                               ),
                                             ),
@@ -881,77 +1011,79 @@ class _OrderHomeState extends ConsumerState<OrderHome> {
                                     ),
                                   ),
                           ),
+                        if (jobDetail['status'] != 1)
+                          InkWell(
+                            onTap: () async {
+                              ref.read(destinationProvider.notifier).state = jobDetail;
+                              Navigator.push(
+                                context,
+                                CupertinoModalPopupRoute(
+                                  barrierColor: Colors.black54.withOpacity(.5),
+                                  builder: (context) {
+                                    return Home();
+                                  },
+                                ),
+                              ).then((onValue) {
+                                ref.read(getAllDestinationProvider.notifier).get();
+                              });
+                              // var destination = ref.watch(destinationProvider);
+                              // print('destination');
+                              // print(destination);
+                              // LatLng _destination = LatLng(destination['latitude'], destination['longitude']);
+                              //
+                              // if (Platform.isAndroid) {
+                              //   ref
+                              //       .read(mapLauncherProvider.notifier)
+                              //       .launchGoogleMapsNavigator(
+                              //         destinationLat: _destination.latitude,
+                              //         destinationLng: _destination.longitude,
+                              //       );
+                              // } else {
+                              //   ref.read(mapLauncherProvider.notifier).launchGoogleMapsOrAppStore();
+                              // }
+                              // เริ่มนำทาง
+                              // if (_controller != null) {
+                              //   await _controller!.setNavigationHeaderEnabled(true);
+                              //   await _controller!.setNavigationFooterEnabled(true);
+                              //   await _controller!.setSpeedometerEnabled(true);
+                              //   await _controller!.followMyLocation(CameraPerspective.tilted);
+                              //   await _controller!.setNavigationUIEnabled(true);
+                              // }
+                              // await GoogleMapsNavigator.startGuidance();
+                              // final localStorageNotifier = ref.read(localStorageServiceProvider.notifier);
+                              // localStorageNotifier.saveIsNavigator(true);
+                              // await GoogleMapsNavigator.simulator
+                              //     .simulateLocationsAlongExistingRouteWithOptions(
+                              //   SimulationOptions(speedMultiplier: 3),
+                              // );
+                            },
+
+                            child: Material(
+                              color: Colors.transparent,
+                              shape: StadiumBorder(side: BorderSide(color: ColorsX.color1)),
+                              child: Padding(
+                                padding: const EdgeInsets.all(5),
+                                child: Row(
+                                  spacing: 5,
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(Icons.directions, color: ColorsX.color1),
+                                    Text(
+                                      'เส้นทาง',
+                                      style: Theme.of(context).textTheme.titleSmall!.copyWith(
+                                        color: ColorsX.color1,
+                                        fontWeight: FontWeight.normal,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
                         if (jobDetail['status'] == 2)
                           Row(
                             spacing: 5,
                             children: [
-                              InkWell(
-                                onTap: () async {
-                                  ref.read(destinationProvider.notifier).state = jobDetail;
-                                  Navigator.push(
-                                    context,
-                                    CupertinoModalPopupRoute(
-                                      barrierColor: Colors.black54.withOpacity(.5),
-                                      builder: (context) {
-                                        return Home();
-                                      },
-                                    ),
-                                  );
-                                  // var destination = ref.watch(destinationProvider);
-                                  // print('destination');
-                                  // print(destination);
-                                  // LatLng _destination = LatLng(destination['latitude'], destination['longitude']);
-                                  //
-                                  // if (Platform.isAndroid) {
-                                  //   ref
-                                  //       .read(mapLauncherProvider.notifier)
-                                  //       .launchGoogleMapsNavigator(
-                                  //         destinationLat: _destination.latitude,
-                                  //         destinationLng: _destination.longitude,
-                                  //       );
-                                  // } else {
-                                  //   ref.read(mapLauncherProvider.notifier).launchGoogleMapsOrAppStore();
-                                  // }
-                                  // เริ่มนำทาง
-                                  // if (_controller != null) {
-                                  //   await _controller!.setNavigationHeaderEnabled(true);
-                                  //   await _controller!.setNavigationFooterEnabled(true);
-                                  //   await _controller!.setSpeedometerEnabled(true);
-                                  //   await _controller!.followMyLocation(CameraPerspective.tilted);
-                                  //   await _controller!.setNavigationUIEnabled(true);
-                                  // }
-                                  // await GoogleMapsNavigator.startGuidance();
-                                  // final localStorageNotifier = ref.read(localStorageServiceProvider.notifier);
-                                  // localStorageNotifier.saveIsNavigator(true);
-                                  // await GoogleMapsNavigator.simulator
-                                  //     .simulateLocationsAlongExistingRouteWithOptions(
-                                  //   SimulationOptions(speedMultiplier: 3),
-                                  // );
-                                },
-
-                                child: Material(
-                                  color: Colors.transparent,
-                                  shape: StadiumBorder(side: BorderSide(color: xColors.color1)),
-                                  child: Padding(
-                                    padding: const EdgeInsets.all(5),
-                                    child: Row(
-                                      spacing: 5,
-                                      mainAxisAlignment: MainAxisAlignment.center,
-                                      children: [
-                                        Icon(Icons.directions, color: xColors.color1),
-                                        Text(
-                                          'นำทาง',
-                                          style: Theme.of(context).textTheme.titleSmall!.copyWith(
-                                            color: xColors.color1,
-                                            fontWeight: FontWeight.normal,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
-
                               InkWell(
                                 onTap: () {
                                   ref.read(destinationProvider.notifier).state = jobDetail;
@@ -960,11 +1092,11 @@ class _OrderHomeState extends ConsumerState<OrderHome> {
 
                                 child: Material(
                                   color: Colors.transparent,
-                                  shape: CircleBorder(side: BorderSide(color: xColors.color1)),
+                                  shape: CircleBorder(side: BorderSide(color: ColorsX.color1)),
 
                                   child: Padding(
                                     padding: const EdgeInsets.all(10),
-                                    child: Icon(FontAwesomeIcons.solidMessage, color: xColors.color1, size: 17),
+                                    child: Icon(FontAwesomeIcons.solidMessage, color: ColorsX.color1, size: 17),
                                   ),
                                 ),
                               ),

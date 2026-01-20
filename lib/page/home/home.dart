@@ -39,13 +39,14 @@ class _HomeState extends ConsumerState<Home> {
       print('setOnArrivalListener');
       print('ถึงจุดหมาย');
       print(event.waypoint.title);
-
+      if (!context.mounted) return;
       GoogleMapsNavigator.stopGuidance();
       GoogleMapsNavigator.simulator.pauseSimulation();
     });
 
     // เหตุการณ์ข้อมูลการนำทางแบบเรียลไทม์ (ระยะทาง, คำแนะนำ)
     GoogleMapsNavigator.setNavInfoListener((info) async {
+      if (!context.mounted) return;
       print('setNavInfoListener');
       print(info.navInfo.distanceToCurrentStepMeters);
       print(info.navInfo.currentStep?.fullInstructions);
@@ -69,7 +70,7 @@ class _HomeState extends ConsumerState<Home> {
   @override
   void initState() {
     super.initState();
-
+    if (!mounted) return;
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       ref.read(apiStatusProvider.notifier).get();
 
@@ -94,7 +95,7 @@ class _HomeState extends ConsumerState<Home> {
         //   // print(_controller);
         //   ref.read(setPolyLineProvider.notifier).getData(_controller);
         // }
-
+        await Future.delayed(const Duration(milliseconds: 500));
         ref.read(setPolyLineProvider.notifier).getData(_controller);
       }
       // var _destination = ref.watch(destinationProvider);
@@ -108,10 +109,10 @@ class _HomeState extends ConsumerState<Home> {
 
   @override
   Future<void> dispose() async {
-    if (await GoogleMapsNavigator.isInitialized()) {
-      GoogleMapsNavigator.cleanup();
-    }
+    GoogleMapsNavigator.cleanup();
+
     GoogleMapsNavigator.clearDestinations();
+
     super.dispose();
   }
 
@@ -137,415 +138,152 @@ class _HomeState extends ConsumerState<Home> {
     return PopScope(
       canPop: false,
       child: Scaffold(
+        appBar: AppBar(toolbarHeight: 0, backgroundColor: ColorsX.bg),
         body: Stack(
           children: [
             Column(
               children: [
-                AnimatedContainer(
-                  duration: Duration(milliseconds: 200),
-                  // height: sizeH * .1 ,
-                  // height: slideTop ? sizeH * .12 : 0,
-                  child: SafeArea(
-                    bottom: false,
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          InkWell(
-                            onTap: () {
-                              Navigator.of(context).pop();
-                            },
-                            child: Material(
-                              color: CupertinoColors.systemGrey6,
-                              elevation: 1,
-                              // shadowColor: CupertinoColors.systemGrey6,
-                              shape: CircleBorder(),
-                              child: Padding(
-                                padding: const EdgeInsets.all(5),
-                                child: Center(
-                                  child: Icon(
-                                    Icons.chevron_left,
-                                    color: CupertinoColors.secondaryLabel,
-                                    size: sizeH * .03,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                          // InkWell(
-                          //   onTap: () {
-                          //     // Navigator.push(context, MaterialPageRoute(builder: (context) => NavigationPage()));
-                          //   },
-                          //   child: Row(
-                          //     spacing: 10,
-                          //     children: [
-                          //       Image.asset('assets/icons/app_icon.png', height: 40),
-                          //       Text(
-                          //         'คุณ ทดสอบ',
-                          //
-                          //         style: Theme.of(
-                          //           context,
-                          //         ).textTheme.titleMedium!.copyWith(color: Colors.black54, fontWeight: FontWeight.bold),
-                          //       ),
-                          //     ],
-                          //   ),
-                          // ),
-                          // Row(
-                          //   mainAxisSize: MainAxisSize.min,
-                          //   spacing: 5,
-                          //   children: [
-                          //     Icon(Icons.circle, color: !isOnline ? xColors.color2 : xColors.suc),
-                          //     Text(
-                          //       !isOnline ? "ออฟไลน์" : "ออนไลน์",
-                          //       style: Theme.of(context).textTheme.titleMedium!.copyWith(
-                          //         color: !isOnline ? xColors.color2 : xColors.suc,
-                          //         fontWeight: FontWeight.bold,
-                          //       ),
-                          //     ),
-                          //   ],
-                          // ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
+                // AnimatedContainer(
+                //   duration: Duration(milliseconds: 200),
+                //   // height: sizeH * .1 ,
+                //   // height: slideTop ? sizeH * .12 : 0,
+                //   child: SafeArea(
+                //     bottom: false,
+                //     child: Padding(
+                //       padding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                //       child: Row(
+                //         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                //         children: [
+                //           InkWell(
+                //             onTap: () {
+                //               Navigator.of(context).pop();
+                //             },
+                //             child: Material(
+                //               color: CupertinoColors.systemGrey6,
+                //               elevation: 1,
+                //               // shadowColor: CupertinoColors.systemGrey6,
+                //               shape: CircleBorder(),
+                //               child: Padding(
+                //                 padding: const EdgeInsets.all(5),
+                //                 child: Center(
+                //                   child: Icon(
+                //                     Icons.chevron_left,
+                //                     color: CupertinoColors.secondaryLabel,
+                //                     size: sizeH * .03,
+                //                   ),
+                //                 ),
+                //               ),
+                //             ),
+                //           ),
+                //         ],
+                //       ),
+                //     ),
+                //   ),
+                // ),
                 Expanded(
+                  flex: 4,
                   child: state.when(
                     data: (apiState) {
-                      return Stack(
-                        children: [
-                          Positioned.fill(
-                            child:
-                                // !isOnline
-                                //     ? Container(
-                                //         // color: Colors.grey[100], // ✅ พื้นหลังสีเทา
-                                //         child: Center(
-                                //           child: Padding(
-                                //             padding: const EdgeInsets.all(32.0),
-                                //             child: Column(
-                                //               mainAxisAlignment: MainAxisAlignment.spaceAround,
-                                //               children: <Widget>[
-                                //                 Column(
-                                //                   spacing: 10,
-                                //                   children: [
-                                //                     Icon(
-                                //                       Icons.mobile_off_rounded, // ไอคอนปลั๊ก
-                                //                       size: 100,
-                                //                       color: xColors.color2,
-                                //                     ),
-                                //                     Text(
-                                //                       'Offline',
-                                //                       textAlign: TextAlign.center,
-                                //                       style: Theme.of(context).textTheme.titleMedium!.copyWith(
-                                //                         color: Colors.grey,
-                                //                         fontWeight: FontWeight.bold,
-                                //                         height: 1,
-                                //                       ),
-                                //                     ),
-                                //                   ],
-                                //                 ),
-                                //                 location.isLoading
-                                //                     ? Text(
-                                //                         location.message,
-                                //                         style: Theme.of(context).textTheme.titleMedium!.copyWith(
-                                //                           color: xColors.color1,
-                                //                           fontWeight: FontWeight.normal,
-                                //                         ),
-                                //                       )
-                                //                     : location.address == null
-                                //                     ? Container()
-                                //                     : Column(
-                                //                         children: [
-                                //                           Text(
-                                //                             'ตำแหน่งของคุณ',
-                                //                             style: Theme.of(context).textTheme.titleLarge!.copyWith(
-                                //                               color: Colors.grey,
-                                //                               fontWeight: FontWeight.normal,
-                                //                             ),
-                                //                           ),
-                                //                           Text(
-                                //                             location.address!,
-                                //                             textAlign: TextAlign.center,
-                                //                             style: Theme.of(context).textTheme.titleMedium!.copyWith(
-                                //                               color: xColors.color1,
-                                //                               fontWeight: FontWeight.normal,
-                                //                             ),
-                                //                           ),
-                                //                         ],
-                                //                       ),
-                                //                 location.isLoading
-                                //                     ? CircularProgressIndicator(
-                                //                         strokeCap: StrokeCap.round,
-                                //                         color: xColors.color1,
-                                //                         strokeWidth: 5,
-                                //                       )
-                                //                     : location.address == null
-                                //                     ? Container()
-                                //                     : GestureDetector(
-                                //                         onTap: () async {
-                                //                           // final localStorage = ref.watch(localStorageServiceProvider);
-                                //                           // final token = localStorage.tokenMobile;
-                                //                           // print('sendNotification');
-                                //                           // print(token);
-                                //                           // ref.read(sendNotifyController.notifier).sendNotify(token);
-                                //                           isOnlineNotifier.state = !isOnline;
-                                //                           ref.read(getAllDestinationProvider.notifier).get();
-                                //                         },
-                                //                         child: Card(
-                                //                           color: xColors.color2,
-                                //                           shape: RoundedRectangleBorder(
-                                //                             borderRadius: BorderRadius.circular(12),
-                                //                           ),
-                                //                           elevation: 4,
-                                //                           child: Padding(
-                                //                             padding: const EdgeInsets.symmetric(
-                                //                               horizontal: 20,
-                                //                               vertical: 20,
-                                //                             ),
-                                //                             child: Row(
-                                //                               mainAxisSize: MainAxisSize.min,
-                                //                               children: [
-                                //                                 Text(
-                                //                                   !isOnline ? "เปิดออนไลน์" : "ออนไลน์",
-                                //                                   style: Theme.of(context).textTheme.titleMedium!.copyWith(
-                                //                                     color: Colors.white,
-                                //                                     fontWeight: FontWeight.bold,
-                                //                                     height: 1,
-                                //                                   ),
-                                //                                 ),
-                                //                               ],
-                                //                             ),
-                                //                           ),
-                                //                         ),
-                                //                       ),
-                                //                 const Text(
-                                //                   'สถานะของคุณออฟไลน์ "กรุณาเปิดออนไลน์" \'เปิดเมนูเพื่อให้สถานะออนไลน์จึงสามารถเห็นรายการเรียกซักจากลูกค้าได้',
-                                //                   textAlign: TextAlign.center,
-                                //                   style: TextStyle(fontSize: 16, color: Colors.grey),
-                                //                 ),
-                                //               ],
-                                //             ),
-                                //           ),
-                                //         ),
-                                //       )
-                                //     :
-                                location.isLoading
-                                ? Center(
-                                    child: CircularProgressIndicator(
-                                      strokeCap: StrokeCap.round,
-                                      color: xColors.color1,
-                                      strokeWidth: 5,
-                                    ),
-                                  )
-                                : location.address == null
-                                ? Container()
-                                : GoogleMapsNavigationView(
-                                    onViewCreated: (GoogleNavigationViewController controller) {
-                                      _controller = controller;
-                                      _controller?.setMyLocationEnabled(true);
-                                      _controller?.setNavigationHeaderEnabled(true);
-                                      _controller?.setNavigationUIEnabled(true);
-                                      _controller?.followMyLocation(CameraPerspective.topDownHeadingUp, zoomLevel: 17);
-                                      _controller?.setRecenterButtonEnabled(true);
-                                      _controller?.setNavigationTripProgressBarEnabled(true);
-                                      _controller?.setReportIncidentButtonEnabled(false);
-                                    },
+                      return location.isLoading
+                          ? Center(
+                              child: CircularProgressIndicator(
+                                strokeCap: StrokeCap.round,
+                                color: ColorsX.color1,
+                                strokeWidth: 5,
+                              ),
+                            )
+                          : location.address == null
+                          ? Container()
+                          : GoogleMapsNavigationView(
+                              onViewCreated: (GoogleNavigationViewController controller) {
+                                _controller = controller;
+                                _controller?.setMyLocationEnabled(true);
+                                _controller?.setNavigationHeaderEnabled(true);
+                                _controller?.setNavigationUIEnabled(true);
+                                _controller?.followMyLocation(CameraPerspective.topDownHeadingUp, zoomLevel: 17);
+                                _controller?.setRecenterButtonEnabled(true);
+                                _controller?.setNavigationTripProgressBarEnabled(true);
+                                _controller?.setReportIncidentButtonEnabled(false);
+                              },
 
-                                    initialNavigationUIEnabledPreference: NavigationUIEnabledPreference.disabled,
-                                    // initialRotateGesturesEnabled: true,
-                                    // initialCompassEnabled: true,
-                                    // initialScrollGesturesEnabled: true,
-                                    initialMapType: MapType.satellite,
+                              initialNavigationUIEnabledPreference: NavigationUIEnabledPreference.disabled,
+                              // initialRotateGesturesEnabled: true,
+                              // initialCompassEnabled: true,
+                              // initialScrollGesturesEnabled: true,
+                              initialMapType: MapType.satellite,
 
-                                    initialMapToolbarEnabled: true,
-                                    // initialScrollGesturesEnabledDuringRotateOrZoom: true,
-                                    initialCameraPosition: CameraPosition(
-                                      target: LatLng(
-                                        latitude: location.position!.latitude,
-                                        longitude: location.position!.longitude,
-                                      ),
-                                      zoom: 17,
-                                    ),
-
-                                    // initialZoomGesturesEnabled: true,
-                                    // initialZoomControlsEnabled: true,
-                                    initialTiltGesturesEnabled: true,
-                                  ),
-                            // GoogleMap(
-                            //         initialCameraPosition: CameraPosition(
-                            //           target: LatLng(location.position!.latitude, location.position!.longitude),
-                            //           zoom: 12,
-                            //         ),
-                            //         markers: Set<Marker>.of(listMarker),
-                            //         polylines: polylines.polylines,
-                            //         onMapCreated: (controller) {
-                            //           ref.read(googleMapProvider.notifier).state = controller;
-                            //           // _initMarkers();
-                            //
-                            //           controller.animateCamera(
-                            //             CameraUpdate.newLatLngZoom(
-                            //               LatLng(location.position!.latitude, location.position!.longitude)!,
-                            //               14.0,
-                            //             ),
-                            //           );
-                            //         },
-                            //         rotateGesturesEnabled: true,
-                            //
-                            //         myLocationEnabled: true,
-                            //         myLocationButtonEnabled: true,
-                            //         zoomControlsEnabled: false,
-                            //       ),
-                          ),
-                          // if (isOnline)
-                          Center(
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.end,
-                              children: [
-                                Column(
-                                  spacing: 10,
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    for (int i = 0; i < listDistanceLimit.length; i++)
-                                      InkWell(
-                                        onTap: () {
-                                          ref.read(distanceLimitProvider.notifier).state = double.parse(
-                                            listDistanceLimit[i]['value'].toString(),
-                                          );
-                                          ref.read(getAllDestinationProvider.notifier).get();
-                                        },
-                                        child: Material(
-                                          color: ref.watch(distanceLimitProvider) == listDistanceLimit[i]['value']
-                                              ? xColors.color1
-                                              : Colors.white,
-                                          elevation: 10,
-                                          shadowColor: CupertinoColors.systemGrey6,
-                                          shape: CircleBorder(),
-                                          child: Padding(
-                                            padding: const EdgeInsets.all(20),
-                                            child: Text(
-                                              '${NumberFormat('#,###').format(listDistanceLimit[i]['value'])} กม.',
-                                              style: Theme.of(context).textTheme.titleMedium!.copyWith(
-                                                color: ref.watch(distanceLimitProvider) == listDistanceLimit[i]['value']
-                                                    ? Colors.white
-                                                    : xColors.color1,
-                                                fontWeight: FontWeight.bold,
-                                                height: 1,
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                  ],
+                              initialMapToolbarEnabled: true,
+                              // initialScrollGesturesEnabledDuringRotateOrZoom: true,
+                              initialCameraPosition: CameraPosition(
+                                target: LatLng(
+                                  latitude: location.position!.latitude,
+                                  longitude: location.position!.longitude,
                                 ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      );
+                                zoom: 15,
+                              ),
+
+                              // initialZoomGesturesEnabled: true,
+                              // initialZoomControlsEnabled: true,
+                              initialTiltGesturesEnabled: true,
+                            );
                     },
                     error: (error, s) {
                       return Center(child: Text(error.toString()));
                     },
                     loading: () {
                       return Center(
-                        child: CircularProgressIndicator(strokeCap: StrokeCap.round, color: xColors.color1),
+                        child: CircularProgressIndicator(strokeCap: StrokeCap.round, color: ColorsX.color1),
                       );
                     },
                   ),
                 ),
 
-                AnimatedContainer(
-                  duration: Duration(milliseconds: 200),
-                  // height: sizeH * .1 ,
-                  height:
-                      !getAllDestination.isLoading && getAllDestination.hasValue && getAllDestination.value!.isNotEmpty
-                      ? sizeH * .15
-                      : 0,
-                ),
+                Expanded(flex: 1, child: _buildOrderCard(destination)),
               ],
             ),
-            // if (isOnline)
             Positioned(
-              bottom: 0,
-              left: 0,
-              right: 0,
-
-              // child: getAllDestination.when(
-              //   data: (list) {
-              //     // print('list-----4');
-              //     // print(list);
-              //     if (list.isNotEmpty) {
-              //       return SizedBox(
-              //         height: sizeH * .15,
-              //         child: PageView.builder(
-              //           scrollDirection: Axis.horizontal,
-              //           controller: PageController(
-              //             viewportFraction: 1,
-              //             initialPage: ref.watch(destinationIndexProvider),
-              //           ),
-              //
-              //           itemCount: list.length,
-              //           onPageChanged: (value) async {
-              //             ref.read(destinationIndexProvider.notifier).state = value;
-              //             ref.read(destinationProvider.notifier).state = list[value];
-              //             var _destination = ref.watch(destinationProvider);
-              //
-              //             if (_destination.isNotEmpty) {
-              //               ref.read(setPolyLineProvider.notifier).getData(_controller);
-              //             }
-              //           },
-              //
-              //           itemBuilder: (_, i) {
-              //             return _buildOrderCard(destination);
-              //           },
-              //         ),
-              //       );
-              //     } else {
-              //       return Container();
-              //     }
-              //   },
-              //   error: (error, stackTrace) {
-              //     return Container(child: Text(error.toString()));
-              //   },
-              //   loading: () {
-              //     return Container(
-              //       // height: sizeH * .17,
-              //       padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 5),
-              //       child: Material(
-              //         color: xColors.bg,
-              //         elevation: 10,
-              //         shadowColor: CupertinoColors.systemGrey6,
-              //         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-              //
-              //         child: Padding(
-              //           padding: const EdgeInsets.all(8.0),
-              //           child: Row(
-              //             spacing: 10,
-              //             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              //             children: [
-              //               Text(
-              //                 'กำลังคำนวนระยะทาง ในรัศมี ${NumberFormat('#,###').format(ref.watch(distanceLimitProvider))} กม.',
-              //                 style: Theme.of(context).textTheme.titleMedium!.copyWith(
-              //                   color: xColors.color1,
-              //                   fontWeight: FontWeight.normal,
-              //                   height: 1,
-              //                 ),
-              //               ),
-              //               CircularProgressIndicator(
-              //                 strokeCap: StrokeCap.round,
-              //                 color: xColors.color1,
-              //                 strokeWidth: 10,
-              //               ),
-              //             ],
-              //           ),
-              //         ),
-              //       ),
-              //     );
-              //   },
-              // ),
-              child: SizedBox(height: sizeH * .15, child: _buildOrderCard(destination)),
+              top: 0,
+              child: AnimatedContainer(
+                duration: Duration(milliseconds: 200),
+                // height: sizeH * .1 ,
+                // height: slideTop ? sizeH * .12 : 0,
+                child: SafeArea(
+                  bottom: false,
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        InkWell(
+                          onTap: () {
+                            final isNavigatorNotifier = ref.read(isNavigatorProvider.notifier);
+                            isNavigatorNotifier.state = false;
+                            Navigator.of(context).pop();
+                          },
+                          child: Material(
+                            color: CupertinoColors.systemGrey6,
+                            elevation: 1,
+                            // shadowColor: CupertinoColors.systemGrey6,
+                            shape: CircleBorder(),
+                            child: Padding(
+                              padding: const EdgeInsets.all(5),
+                              child: Center(
+                                child: Icon(
+                                  Icons.chevron_left,
+                                  color: CupertinoColors.secondaryLabel,
+                                  size: sizeH * .03,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
             ),
+            // if (isOnline)
           ],
         ),
       ),
@@ -554,7 +292,8 @@ class _HomeState extends ConsumerState<Home> {
 
   Widget _buildOrderCard(Map<String, dynamic> jobDetail) {
     double sizeH = MediaQuery.sizeOf(context).height;
-
+    final isNavigatorNotifier = ref.read(isNavigatorProvider.notifier);
+    final isNavigator = ref.watch(isNavigatorProvider);
     final setPolyLine = ref.watch(setPolyLineProvider);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 5),
@@ -570,44 +309,49 @@ class _HomeState extends ConsumerState<Home> {
             children: [
               Expanded(
                 child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 0),
-                        child: Row(
-                          // spacing: 10,
-                          children: [
-                            Stack(
-                              alignment: Alignment.topCenter,
-                              children: [
-                                Icon(FontAwesomeIcons.locationPin, color: xColors.color1, size: sizeH * .065),
-                                Container(
-                                  padding: EdgeInsets.only(top: 10),
-                                  child: Text(
-                                    jobDetail['id'].toString(),
-                                    style: Theme.of(
-                                      context,
-                                    ).textTheme.titleLarge!.copyWith(color: Colors.white, fontWeight: FontWeight.bold),
-                                  ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 0),
+                      child: Row(
+                        // spacing: 10,
+                        children: [
+                          Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              Icon(FontAwesomeIcons.locationPin, color: Colors.red, size: sizeH * .065),
+                              Container(
+                                padding: EdgeInsets.only(bottom: 10),
+                                child: Text(
+                                  jobDetail['id'].toString(),
+                                  style: Theme.of(
+                                    context,
+                                  ).textTheme.titleLarge!.copyWith(color: Colors.white, fontWeight: FontWeight.bold),
                                 ),
-                              ],
-                            ),
-                            Expanded(
-                              child: Padding(
-                                padding: const EdgeInsets.all(5),
-                                child: SingleChildScrollView(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                              ),
+                            ],
+                          ),
+                          Expanded(
+                            child: Padding(
+                              padding: const EdgeInsets.all(5),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+
                                     children: [
                                       Row(
                                         spacing: 5,
                                         children: [
-                                          Icon(Icons.account_circle, color: xColors.color1),
+                                          Icon(Icons.account_circle, color: ColorsX.color1),
                                           Text(
                                             jobDetail['jobs_titles'].toString() ?? '',
-                                            style: Theme.of(
-                                              context,
-                                            ).textTheme.titleMedium!.copyWith(fontWeight: FontWeight.bold, height: 1),
+                                            style: Theme.of(context).textTheme.titleMedium!.copyWith(
+                                              fontWeight: FontWeight.bold,
+                                              height: 1,
+                                              color: ColorsX.color1,
+                                            ),
                                           ),
 
                                           Text(
@@ -619,117 +363,161 @@ class _HomeState extends ConsumerState<Home> {
                                         ],
                                       ),
 
-                                      Row(
-                                        spacing: 5,
-                                        children: [
-                                          Icon(Icons.social_distance, color: xColors.color1),
-                                          Text(
-                                            'ระยะทาง ${NumberFormat('#,##0.00').format(jobDetail['distanceInMeters'] ?? 0)} กม.',
-                                            style: Theme.of(
-                                              context,
-                                            ).textTheme.titleSmall!.copyWith(fontWeight: FontWeight.normal),
-                                          ),
-                                        ],
-                                      ),
-                                      // Row(
-                                      //   children: [
-                                      //     Icon(Icons.timelapse, color: Colors.amber, size: 20),
-                                      //     Text(
-                                      //       jobDetail['set_at'] ?? '',
-                                      //       style: Theme.of(context).textTheme.titleSmall!.copyWith(
-                                      //         fontWeight: FontWeight.normal,
-                                      //         height: 1,
-                                      //       ),
-                                      //     ),
-                                      //   ],
-                                      // ),
-                                      Row(
-                                        spacing: 5,
-                                        children: [
-                                          Icon(Icons.location_on, color: xColors.color1),
-                                          Text(
-                                            "${double.parse(jobDetail['latitude'].toString()).toStringAsFixed(4)}, ${double.parse(jobDetail['longitude'].toString()).toStringAsFixed(4)}",
-                                            style: Theme.of(
-                                              context,
-                                            ).textTheme.titleSmall!.copyWith(fontWeight: FontWeight.normal, height: 1),
-                                          ),
-                                          setPolyLine.isLoading
-                                              ? Material(
-                                                  color: Colors.transparent,
-                                                  shape: StadiumBorder(side: BorderSide(color: Colors.orange)),
-                                                  child: Padding(
-                                                    padding: const EdgeInsets.symmetric(horizontal: 15.0, vertical: 5),
-                                                    child: Stack(
-                                                      alignment: AlignmentGeometry.center,
-                                                      children: [
-                                                        // Icon(Icons.pin_drop, color: Colors.orange),
-                                                        Text(
-                                                          '       ',
-                                                          style: Theme.of(context).textTheme.titleSmall!.copyWith(
-                                                            color: Colors.orange,
-                                                            fontWeight: FontWeight.normal,
-                                                            height: 1,
-                                                          ),
-                                                        ),
-                                                        SizedBox(
-                                                          width: 10,
-                                                          height: 10,
-                                                          child: CircularProgressIndicator(
-                                                            strokeCap: StrokeCap.round,
-                                                            color: Colors.orange,
-                                                            strokeWidth: 3,
-                                                          ),
-                                                        ),
-                                                      ],
-                                                    ),
-                                                  ),
-                                                )
-                                              : InkWell(
-                                                  onTap: setPolyLine.isLoading
-                                                      ? null
-                                                      : () async {
-                                                          ref.read(destinationProvider.notifier).state = jobDetail;
-                                                          var _destination = ref.watch(destinationProvider);
-                                                          print('destination-----x2');
-                                                          print(_destination);
-                                                          if (_destination.isNotEmpty) {
-                                                            ref.read(setPolyLineProvider.notifier).getData(_controller);
-                                                          }
-                                                        },
+                                      if (jobDetail['status'] == 1)
+                                        Row(
+                                          spacing: 5,
+                                          children: [
+                                            Icon(Icons.social_distance, color: ColorsX.color1),
 
-                                                  child: Material(
+                                            setPolyLine.isLoading
+                                                ? Material(
                                                     color: Colors.transparent,
                                                     shape: StadiumBorder(side: BorderSide(color: Colors.orange)),
                                                     child: Padding(
-                                                      padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 5),
-                                                      child: Row(
-                                                        mainAxisAlignment: MainAxisAlignment.center,
+                                                      padding: const EdgeInsets.symmetric(
+                                                        horizontal: 15.0,
+                                                        vertical: 5,
+                                                      ),
+                                                      child: Stack(
+                                                        alignment: AlignmentGeometry.center,
                                                         children: [
                                                           // Icon(Icons.pin_drop, color: Colors.orange),
                                                           Text(
-                                                            'ระยะทาง',
+                                                            '       ',
                                                             style: Theme.of(context).textTheme.titleSmall!.copyWith(
                                                               color: Colors.orange,
                                                               fontWeight: FontWeight.normal,
                                                               height: 1,
                                                             ),
                                                           ),
+                                                          SizedBox(
+                                                            width: 10,
+                                                            height: 10,
+                                                            child: CircularProgressIndicator(
+                                                              strokeCap: StrokeCap.round,
+                                                              color: Colors.orange,
+                                                              strokeWidth: 3,
+                                                            ),
+                                                          ),
                                                         ],
                                                       ),
                                                     ),
+                                                  )
+                                                : InkWell(
+                                                    onTap: setPolyLine.isLoading
+                                                        ? null
+                                                        : () async {
+                                                            ref.read(destinationProvider.notifier).state = jobDetail;
+                                                            var _destination = ref.watch(destinationProvider);
+                                                            print('destination-----x2');
+                                                            print(_destination);
+                                                            if (_destination.isNotEmpty) {
+                                                              ref
+                                                                  .read(setPolyLineProvider.notifier)
+                                                                  .getData(_controller);
+                                                            }
+                                                          },
+
+                                                    child: Material(
+                                                      color: Colors.transparent,
+                                                      shape: StadiumBorder(side: BorderSide(color: Colors.orange)),
+                                                      child: Padding(
+                                                        padding: const EdgeInsets.symmetric(
+                                                          horizontal: 8.0,
+                                                          vertical: 5,
+                                                        ),
+                                                        child: Row(
+                                                          mainAxisAlignment: MainAxisAlignment.center,
+                                                          children: [
+                                                            // Icon(Icons.pin_drop, color: Colors.orange),
+                                                            Text(
+                                                              'ระยะทาง',
+                                                              style: Theme.of(context).textTheme.titleSmall!.copyWith(
+                                                                color: Colors.orange,
+                                                                fontWeight: FontWeight.normal,
+                                                                height: 1,
+                                                              ),
+                                                            ),
+                                                          ],
+                                                        ),
+                                                      ),
+                                                    ),
                                                   ),
-                                                ),
+                                          ],
+                                        ),
+                                    ],
+                                  ),
+
+                                  Row(
+                                    spacing: 5,
+                                    children: [
+                                      Icon(Icons.stars_rounded, color: ColorsX.color2),
+                                      Row(
+                                        spacing: 5,
+                                        children: [
+                                          Text(
+                                            'คะแนน',
+                                            style: Theme.of(
+                                              context,
+                                            ).textTheme.titleSmall!.copyWith(fontWeight: FontWeight.normal),
+                                          ),
+                                          Text(
+                                            '${NumberFormat('#,##0.00').format(jobDetail['point'] ?? 0)}',
+                                            style: Theme.of(context).textTheme.titleSmall!.copyWith(
+                                              fontWeight: FontWeight.bold,
+                                              color: ColorsX.color4,
+                                            ),
+                                          ),
+                                          Text(
+                                            'แต้ม',
+                                            style: Theme.of(
+                                              context,
+                                            ).textTheme.titleSmall!.copyWith(fontWeight: FontWeight.normal),
+                                          ),
                                         ],
                                       ),
                                     ],
                                   ),
-                                ),
+
+                                  Row(
+                                    spacing: 5,
+                                    children: [
+                                      Icon(Icons.currency_bitcoin, color: ColorsX.color1),
+
+                                      Row(
+                                        spacing: 5,
+                                        children: [
+                                          Text(
+                                            'จำนวนเงิน',
+                                            style: Theme.of(
+                                              context,
+                                            ).textTheme.titleSmall!.copyWith(fontWeight: FontWeight.normal),
+                                          ),
+                                          Text(
+                                            jobDetail['price'].toString(),
+                                            style: Theme.of(context).textTheme.titleSmall!.copyWith(
+                                              fontWeight: FontWeight.bold,
+                                              color: ColorsX.color1,
+                                            ),
+                                          ),
+                                          Text(
+                                            'บาท',
+                                            style: Theme.of(
+                                              context,
+                                            ).textTheme.titleSmall!.copyWith(fontWeight: FontWeight.normal),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                ],
                               ),
                             ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
                     ),
+
                     Container(
                       height: sizeH * .05,
                       padding: EdgeInsets.all(5),
@@ -779,6 +567,7 @@ class _HomeState extends ConsumerState<Home> {
                                                         },
                                                       ),
                                                     ).then((value) async {
+                                                      print('AlertEndjob');
                                                       print(value);
                                                       if (value != null) {
                                                         bool save = await ref
@@ -793,7 +582,20 @@ class _HomeState extends ConsumerState<Home> {
                                                           print('endJob--------------x');
                                                           // print(save);
                                                           if (save) {
-                                                            ref.read(getAllDestinationProvider.notifier).get();
+                                                            ref
+                                                                .read(acceptJobController.notifier)
+                                                                .sendFcmNotify(
+                                                                  jobDetail['customer_phone'],
+                                                                  'แจ้งเตือนปิดงาน',
+                                                                  'พนักงานปิดงานแล้ว',
+                                                                );
+                                                            ScaffoldMessenger.of(context).showSnackBar(
+                                                              SnackBar(
+                                                                content: Text('ปิดงานสำเร็จ'),
+                                                                backgroundColor: ColorsX.suc,
+                                                              ),
+                                                            );
+                                                            Navigator.of(context).pop();
                                                           }
                                                         }
                                                       }
@@ -801,16 +603,16 @@ class _HomeState extends ConsumerState<Home> {
                                                   },
                                             child: Material(
                                               color: Colors.transparent,
-                                              shape: StadiumBorder(side: BorderSide(color: xColors.color4)),
+                                              shape: StadiumBorder(side: BorderSide(color: ColorsX.color4)),
                                               child: Row(
                                                 spacing: 5,
                                                 mainAxisAlignment: MainAxisAlignment.center,
                                                 children: [
-                                                  Icon(Icons.save, color: xColors.color4),
+                                                  Icon(Icons.save, color: ColorsX.color4),
                                                   Text(
                                                     'ปิดงาน',
                                                     style: Theme.of(context).textTheme.titleSmall!.copyWith(
-                                                      color: xColors.color4,
+                                                      color: ColorsX.color4,
                                                       fontWeight: FontWeight.normal,
                                                     ),
                                                   ),
@@ -830,6 +632,23 @@ class _HomeState extends ConsumerState<Home> {
                                     onTap: () async {
                                       ref.read(destinationProvider.notifier).state = jobDetail;
 
+                                      print('isNavigator');
+                                      print(isNavigator);
+                                      if (isNavigator) {
+                                        await GoogleMapsNavigator.stopGuidance();
+                                        isNavigatorNotifier.state = false;
+                                        ref.read(setPolyLineProvider.notifier).getData(_controller);
+                                      } else {
+                                        if (_controller != null) {
+                                          await _controller!.setNavigationHeaderEnabled(true);
+                                          await _controller!.setNavigationFooterEnabled(true);
+                                          await _controller!.setSpeedometerEnabled(true);
+                                          await _controller!.followMyLocation(CameraPerspective.tilted);
+                                          await _controller!.setNavigationUIEnabled(true);
+                                        }
+                                        await GoogleMapsNavigator.startGuidance();
+                                        isNavigatorNotifier.state = true;
+                                      }
                                       // var destination = ref.watch(destinationProvider);
                                       // print('destination');
                                       // print(destination);
@@ -846,36 +665,27 @@ class _HomeState extends ConsumerState<Home> {
                                       //   ref.read(mapLauncherProvider.notifier).launchGoogleMapsOrAppStore();
                                       // }
                                       // เริ่มนำทาง
-                                      if (_controller != null) {
-                                        await _controller!.setNavigationHeaderEnabled(true);
-                                        await _controller!.setNavigationFooterEnabled(true);
-                                        await _controller!.setSpeedometerEnabled(true);
-                                        await _controller!.followMyLocation(CameraPerspective.tilted);
-                                        await _controller!.setNavigationUIEnabled(true);
-                                      }
-                                      await GoogleMapsNavigator.startGuidance();
-                                      final localStorageNotifier = ref.read(localStorageServiceProvider.notifier);
-                                      localStorageNotifier.saveIsNavigator(true);
-                                      await GoogleMapsNavigator.simulator
-                                          .simulateLocationsAlongExistingRouteWithOptions(
-                                            SimulationOptions(speedMultiplier: 3),
-                                          );
+
+                                      // await GoogleMapsNavigator.simulator
+                                      //     .simulateLocationsAlongExistingRouteWithOptions(
+                                      //       SimulationOptions(speedMultiplier: 3),
+                                      //     );
                                     },
 
                                     child: Material(
                                       color: Colors.transparent,
-                                      shape: StadiumBorder(side: BorderSide(color: xColors.color1)),
+                                      shape: StadiumBorder(side: BorderSide(color: ColorsX.color1)),
                                       child: Padding(
                                         padding: const EdgeInsets.symmetric(horizontal: 5),
                                         child: Row(
                                           spacing: 5,
                                           mainAxisAlignment: MainAxisAlignment.center,
                                           children: [
-                                            Icon(Icons.assistant_navigation, color: xColors.color1),
+                                            Icon(Icons.assistant_navigation, color: ColorsX.color1),
                                             Text(
-                                              'เริ่มนำทาง',
+                                              isNavigator ? 'หยุดนำทาง' : 'เริ่มนำทาง',
                                               style: Theme.of(context).textTheme.titleSmall!.copyWith(
-                                                color: xColors.color1,
+                                                color: ColorsX.color1,
                                                 fontWeight: FontWeight.normal,
                                               ),
                                             ),
@@ -899,11 +709,11 @@ class _HomeState extends ConsumerState<Home> {
 
                                     child: Material(
                                       color: Colors.transparent,
-                                      shape: CircleBorder(side: BorderSide(color: xColors.color1)),
+                                      shape: CircleBorder(side: BorderSide(color: ColorsX.color1)),
 
                                       child: Padding(
                                         padding: const EdgeInsets.symmetric(horizontal: 10),
-                                        child: Icon(FontAwesomeIcons.solidMessage, color: xColors.color1, size: 17),
+                                        child: Icon(FontAwesomeIcons.solidMessage, color: ColorsX.color1, size: 17),
                                       ),
                                     ),
                                   ),
@@ -922,7 +732,7 @@ class _HomeState extends ConsumerState<Home> {
                                           child: AspectRatio(
                                             aspectRatio: 1,
                                             child: CircularProgressIndicator.adaptive(
-                                              valueColor: AlwaysStoppedAnimation<Color>(xColors.color1),
+                                              valueColor: AlwaysStoppedAnimation<Color>(ColorsX.color1),
                                               strokeWidth: 3,
                                             ),
                                           ),
@@ -943,7 +753,9 @@ class _HomeState extends ConsumerState<Home> {
                                                     },
                                                   ),
                                                 ).then((value) async {
+                                                  print('value--------we');
                                                   print(value);
+
                                                   if (value != null) {
                                                     // await ref
                                                     //     .read(acceptJobController.notifier)
@@ -952,18 +764,29 @@ class _HomeState extends ConsumerState<Home> {
                                                         .read(acceptJobController.notifier)
                                                         .updateLocation();
                                                     print('updateLocation--------------x');
-                                                    // print(save);
+                                                    print(save);
                                                     if (save) {
                                                       bool save = await ref
                                                           .read(acceptJobController.notifier)
                                                           .AcceptJob(jobDetail['device_id']);
                                                       print('AcceptJob--------------x');
-                                                      // print(save);
+                                                      print(save);
                                                       if (save) {
                                                         ref
                                                             .read(acceptJobController.notifier)
-                                                            .sendFcmNotify(jobDetail['customer_phone']);
-                                                        ref.read(getAllDestinationProvider.notifier).get();
+                                                            .sendFcmNotify(
+                                                              jobDetail['customer_phone'],
+                                                              'แจ้งเตือนรับงาน',
+                                                              'พนักงานรับงานแล้ว',
+                                                            );
+                                                        ScaffoldMessenger.of(context).showSnackBar(
+                                                          SnackBar(
+                                                            content: Text('${jobDetail['jobs_msg']}สำเร็จ'),
+                                                            backgroundColor: ColorsX.suc,
+                                                          ),
+                                                        );
+                                                        jobDetail['status'] = 2;
+                                                        setState(() {});
                                                       }
                                                     }
                                                   }
@@ -974,7 +797,7 @@ class _HomeState extends ConsumerState<Home> {
                                           children: [
                                             Expanded(
                                               child: Material(
-                                                color: jobDetail['status'] == 2 ? xColors.color1 : Colors.green,
+                                                color: jobDetail['status'] == 2 ? ColorsX.color1 : Colors.green,
                                                 shape: StadiumBorder(),
                                                 child: Row(
                                                   spacing: 5,
@@ -1008,7 +831,7 @@ class _HomeState extends ConsumerState<Home> {
                   alignment: Alignment.center,
                   padding: EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: xColors.color4,
+                    color: ColorsX.color4,
                     borderRadius: BorderRadius.horizontal(right: Radius.circular(10)),
                   ),
 
@@ -1032,7 +855,7 @@ class _HomeState extends ConsumerState<Home> {
                   alignment: Alignment.center,
                   padding: EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: xColors.color2,
+                    color: ColorsX.color2,
                     borderRadius: BorderRadius.horizontal(right: Radius.circular(10)),
                   ),
 

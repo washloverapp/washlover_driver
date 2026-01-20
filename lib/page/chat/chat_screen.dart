@@ -16,6 +16,7 @@ import 'package:washlover_driver/theme/custom_themes.dart';
 
 class ChatScreen extends ConsumerStatefulWidget {
   Map<String, dynamic> data;
+
   ChatScreen(this.data, {super.key});
 
   @override
@@ -114,7 +115,7 @@ class _ChatState extends ConsumerState<ChatScreen> {
     var room = destination['device_id'];
     var currentUsername = profile.value['nickname'];
 
-    final Color senderColor = xColors.color1; // สีฟ้าสวยๆ
+    final Color senderColor = ColorsX.color1; // สีฟ้าสวยๆ
     final Color receiverColor = Colors.white; // สีเทาอ่อน
 
     print(messages.length);
@@ -163,7 +164,7 @@ class _ChatState extends ConsumerState<ChatScreen> {
                           Row(
                             spacing: 5,
                             children: [
-                              Icon(Icons.account_circle, color: xColors.color1, size: sizeH * .05),
+                              Icon(Icons.account_circle, color: ColorsX.color1, size: sizeH * .05),
                               Text(
                                 'คุณ ลูกค้า',
                                 style: Theme.of(
@@ -200,7 +201,7 @@ class _ChatState extends ConsumerState<ChatScreen> {
                                   child: Text(
                                     '0123456789',
                                     style: Theme.of(context).textTheme.titleLarge!.copyWith(
-                                      color: xColors.color1,
+                                      color: ColorsX.color1,
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),
@@ -228,7 +229,7 @@ class _ChatState extends ConsumerState<ChatScreen> {
                         },
                         child: Padding(
                           padding: const EdgeInsets.all(10),
-                          child: Icon(FontAwesomeIcons.phoneVolume, color: xColors.color1),
+                          child: Icon(FontAwesomeIcons.phoneVolume, color: ColorsX.color1),
                         ),
                       ),
                     ],
@@ -445,7 +446,7 @@ class _ChatState extends ConsumerState<ChatScreen> {
 
 class ChatBubble extends StatelessWidget {
   final Message message;
-  final Color senderColor = xColors.color1; // สีฟ้าสวยๆ
+  final Color senderColor = ColorsX.color1; // สีฟ้าสวยๆ
   final Color receiverColor = Colors.white; // สีเทาอ่อน
 
   ChatBubble({required this.message, Key? key}) : super(key: key);

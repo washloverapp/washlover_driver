@@ -122,9 +122,8 @@ class _HistoryState extends ConsumerState<History> {
                                       shadowColor: CupertinoColors.systemGrey6,
 
                                       child: SizedBox(
-                                        height: sizeH * .1,
+                                        height: sizeH * .12,
                                         child: Row(
-                                          spacing: 5,
                                           children: [
                                             // CircleAvatar(
                                             //   backgroundColor: _getStatusColor(
@@ -136,25 +135,28 @@ class _HistoryState extends ConsumerState<History> {
                                             //   ),
                                             // ),
                                             // const SizedBox(width: 12),
-                                            Stack(
-                                              alignment: Alignment.topCenter,
-                                              children: [
-                                                Icon(
-                                                  FontAwesomeIcons.locationPin,
-                                                  color: xColors.color1,
-                                                  size: sizeH * .065,
-                                                ),
-                                                Container(
-                                                  padding: EdgeInsets.only(top: 10),
-                                                  child: Text(
-                                                    listHistory[i]['id'].toString(),
-                                                    style: Theme.of(context).textTheme.titleLarge!.copyWith(
-                                                      color: Colors.white,
-                                                      fontWeight: FontWeight.bold,
+                                            Padding(
+                                              padding: const EdgeInsets.only(left: 5),
+                                              child: Stack(
+                                                alignment: Alignment.center,
+                                                children: [
+                                                  Icon(
+                                                    FontAwesomeIcons.locationPin,
+                                                    color: Colors.red,
+                                                    size: sizeH * .065,
+                                                  ),
+                                                  Container(
+                                                    padding: EdgeInsets.only(bottom: 10),
+                                                    child: Text(
+                                                      listHistory[i]['id'].toString(),
+                                                      style: Theme.of(context).textTheme.titleLarge!.copyWith(
+                                                        color: Colors.white,
+                                                        fontWeight: FontWeight.bold,
+                                                      ),
                                                     ),
                                                   ),
-                                                ),
-                                              ],
+                                                ],
+                                              ),
                                             ),
 
                                             Expanded(
@@ -165,13 +167,15 @@ class _HistoryState extends ConsumerState<History> {
                                                     crossAxisAlignment: CrossAxisAlignment.start,
                                                     children: [
                                                       Row(
+                                                        crossAxisAlignment: CrossAxisAlignment.center,
                                                         spacing: 5,
                                                         children: [
-                                                          Icon(Icons.account_circle, color: xColors.color1),
+                                                          Icon(Icons.check_circle, color: ColorsX.color4),
                                                           Text(
                                                             listHistory[i]['jobs_titles'].toString() ?? '',
                                                             style: Theme.of(context).textTheme.titleMedium!.copyWith(
                                                               fontWeight: FontWeight.bold,
+                                                              color: ColorsX.color4,
                                                               height: 1,
                                                             ),
                                                           ),
@@ -179,7 +183,7 @@ class _HistoryState extends ConsumerState<History> {
                                                           Text(
                                                             '(รหัส : ${listHistory[i]['device_id'].toString().length >= 11 ? listHistory[i]['device_id'].toString().substring(5, 11) : listHistory[i]['device_id'].toString() ?? ''})',
                                                             style: Theme.of(context).textTheme.titleMedium!.copyWith(
-                                                              fontWeight: FontWeight.bold,
+                                                              fontWeight: FontWeight.normal,
                                                               height: 1,
                                                             ),
                                                           ),
@@ -187,14 +191,33 @@ class _HistoryState extends ConsumerState<History> {
                                                       ),
 
                                                       Row(
+                                                        crossAxisAlignment: CrossAxisAlignment.center,
                                                         spacing: 5,
                                                         children: [
-                                                          Icon(Icons.social_distance, color: xColors.color1),
-                                                          Text(
-                                                            'ระยะทาง ${NumberFormat('#,##0.00').format(listHistory[i]['distanceInMeters'] ?? 0)} กม.',
-                                                            style: Theme.of(context).textTheme.titleSmall!.copyWith(
-                                                              fontWeight: FontWeight.normal,
-                                                            ),
+                                                          Icon(Icons.stars_rounded, color: ColorsX.color2),
+                                                          Row(
+                                                            spacing: 5,
+                                                            children: [
+                                                              Text(
+                                                                'คะแนน',
+                                                                style: Theme.of(context).textTheme.titleSmall!.copyWith(
+                                                                  fontWeight: FontWeight.normal,
+                                                                ),
+                                                              ),
+                                                              Text(
+                                                                '${NumberFormat('#,##0.00').format(listHistory[i]['point'] ?? 0)}',
+                                                                style: Theme.of(context).textTheme.titleSmall!.copyWith(
+                                                                  fontWeight: FontWeight.bold,
+                                                                  color: ColorsX.color2,
+                                                                ),
+                                                              ),
+                                                              Text(
+                                                                'แต้ม',
+                                                                style: Theme.of(context).textTheme.titleSmall!.copyWith(
+                                                                  fontWeight: FontWeight.normal,
+                                                                ),
+                                                              ),
+                                                            ],
                                                           ),
                                                         ],
                                                       ),
@@ -211,21 +234,69 @@ class _HistoryState extends ConsumerState<History> {
                                                       //   ],
                                                       // ),
                                                       Row(
+                                                        crossAxisAlignment: CrossAxisAlignment.center,
                                                         spacing: 5,
                                                         children: [
-                                                          Icon(Icons.location_on, color: xColors.color1),
+                                                          Icon(Icons.currency_bitcoin, color: ColorsX.color1),
 
-                                                          Expanded(
-                                                            child: SingleChildScrollView(
-                                                              scrollDirection: Axis.horizontal,
-                                                              child: Text(
-                                                                "${double.parse(listHistory[i]['latitude'].toString()).toStringAsFixed(4)}, ${double.parse(listHistory[i]['longitude'].toString()).toStringAsFixed(4)}",
+                                                          Row(
+                                                            spacing: 5,
+                                                            children: [
+                                                              Text(
+                                                                'จำนวนเงิน',
                                                                 style: Theme.of(context).textTheme.titleSmall!.copyWith(
                                                                   fontWeight: FontWeight.normal,
-                                                                  height: 1,
                                                                 ),
                                                               ),
-                                                            ),
+                                                              Text(
+                                                                listHistory[i]['price'].toString(),
+                                                                style: Theme.of(context).textTheme.titleSmall!.copyWith(
+                                                                  fontWeight: FontWeight.bold,
+                                                                  color: ColorsX.color1,
+                                                                ),
+                                                              ),
+                                                              Text(
+                                                                'บาท',
+                                                                style: Theme.of(context).textTheme.titleSmall!.copyWith(
+                                                                  fontWeight: FontWeight.normal,
+                                                                ),
+                                                              ),
+                                                            ],
+                                                          ),
+                                                        ],
+                                                      ),
+                                                      Row(
+                                                        crossAxisAlignment: CrossAxisAlignment.end,
+                                                        spacing: 5,
+                                                        children: [
+                                                          Icon(
+                                                            CupertinoIcons.hand_thumbsup_fill,
+                                                            color: ColorsX.color1,
+                                                          ),
+
+                                                          Row(
+                                                            spacing: 5,
+                                                            children: [
+                                                              // Text(
+                                                              //   'จำนวนเงิน',
+                                                              //   style: Theme.of(context).textTheme.titleSmall!.copyWith(
+                                                              //     fontWeight: FontWeight.normal,
+                                                              //   ),
+                                                              // ),
+                                                              Text(
+                                                                listHistory[i]['driver_like'].toString(),
+                                                                style: Theme.of(context).textTheme.titleSmall!.copyWith(
+                                                                  fontWeight: FontWeight.normal,
+                                                                  color: ColorsX.color1,
+                                                                ),
+                                                              ),
+                                                              // Text(
+                                                              //   'บาท',
+                                                              //   style: Theme.of(context).textTheme.titleSmall!.copyWith(
+                                                              //     fontWeight: FontWeight.normal,
+                                                              //   ),
+                                                              // ),
+                                                            ],
                                                           ),
                                                         ],
                                                       ),
@@ -239,7 +310,7 @@ class _HistoryState extends ConsumerState<History> {
                                                 alignment: Alignment.center,
                                                 padding: EdgeInsets.symmetric(horizontal: 10),
                                                 decoration: BoxDecoration(
-                                                  color: xColors.color4,
+                                                  color: ColorsX.color4,
                                                   borderRadius: BorderRadius.horizontal(right: Radius.circular(10)),
                                                 ),
 
@@ -262,9 +333,9 @@ class _HistoryState extends ConsumerState<History> {
                                             if (listHistory[i]['status'] == 4)
                                               Container(
                                                 alignment: Alignment.center,
-                                                padding: EdgeInsets.symmetric(horizontal: 10),
+                                                padding: EdgeInsets.symmetric(horizontal: 5),
                                                 decoration: BoxDecoration(
-                                                  color: xColors.color2,
+                                                  color: ColorsX.color4,
                                                   borderRadius: BorderRadius.horizontal(right: Radius.circular(10)),
                                                 ),
 
@@ -275,7 +346,7 @@ class _HistoryState extends ConsumerState<History> {
                                                       quarterTurns: 1,
                                                       child: Text(
                                                         listHistory[i]['jobs_msg'] ?? '',
-                                                        style: Theme.of(context).textTheme.titleSmall!.copyWith(
+                                                        style: Theme.of(context).textTheme.titleMedium!.copyWith(
                                                           color: Colors.white,
                                                           fontWeight: FontWeight.bold,
                                                         ),
@@ -298,7 +369,7 @@ class _HistoryState extends ConsumerState<History> {
                         },
                         loading: () {
                           return Center(
-                            child: CircularProgressIndicator(strokeCap: StrokeCap.round, color: xColors.color1),
+                            child: CircularProgressIndicator(strokeCap: StrokeCap.round, color: ColorsX.color1),
                           );
                         },
                       ),
@@ -310,7 +381,7 @@ class _HistoryState extends ConsumerState<History> {
                 },
                 loading: () {
                   return Center(
-                    child: CircularProgressIndicator(strokeCap: StrokeCap.round, color: xColors.color1),
+                    child: CircularProgressIndicator(strokeCap: StrokeCap.round, color: ColorsX.color1),
                   );
                 },
               ),
