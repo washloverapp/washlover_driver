@@ -138,7 +138,7 @@ class _HomeState extends ConsumerState<Home> {
     return PopScope(
       canPop: false,
       child: Scaffold(
-        appBar: AppBar(toolbarHeight: 0, backgroundColor: ColorsX.bg),
+        appBar: AppBar(toolbarHeight: 0, backgroundColor: Colors.white),
         body: Stack(
           children: [
             Column(

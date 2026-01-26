@@ -118,7 +118,9 @@ class _MainLayoutState extends ConsumerState<MainLayout> {
             onTap: _onItemTapped,
             selectedItemColor: ColorsX.color1,
             unselectedItemColor: Colors.grey,
-            backgroundColor: ColorsX.bg,
+
+            // backgroundColor: ColorsX.bg,
+            backgroundColor: Colors.white,
             type: BottomNavigationBarType.fixed,
             // elevation: 10,
             iconSize: sizeH * .03,

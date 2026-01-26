@@ -40,7 +40,8 @@ class CustomThemes {
     colorScheme: ColorScheme.light(primary: ColorsX.color1),
 
     // applyThemeToAll: true,
-    scaffoldBackgroundColor: ColorsX.bg,
+    // scaffoldBackgroundColor: ColorsX.bg,
+    scaffoldBackgroundColor: Colors.white,
     cardColor: ColorsX.color3,
     primaryColorLight: ColorsX.color1,
     fontFamily: 'Kanit',

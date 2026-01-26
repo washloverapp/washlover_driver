@@ -72,7 +72,7 @@ class _ProductCartState extends ConsumerState<AlertComfirm> {
     final jobDetail = ref.watch(jobDetailProvider);
 
     return Material(
-      color: ColorsX.bg,
+      color: Colors.white,
       borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
       child: SizedBox(
         // height: ((sizeH * .1) + 300),

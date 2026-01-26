@@ -194,12 +194,12 @@ class _ChatState extends ConsumerState<ChatScreen> {
                                   isDefaultAction: true,
                                   onPressed: () async {
                                     Navigator.pop(context);
-                                    makePhoneCall('0123456789');
+                                    makePhoneCall(destination['customer_phone'] ?? '');
 
                                     // launchUrl(Uri(scheme: 'tel', path: '0123456789'));
                                   },
                                   child: Text(
-                                    '0123456789',
+                                    destination['customer_phone'],
                                     style: Theme.of(context).textTheme.titleLarge!.copyWith(
                                       color: ColorsX.color1,
                                       fontWeight: FontWeight.bold,
@@ -310,7 +310,7 @@ class _ChatState extends ConsumerState<ChatScreen> {
                                       children: [
                                         Text(
                                           message.msg,
-                                          style: Theme.of(context).textTheme.titleMedium!.copyWith(
+                                          style: Theme.of(context).textTheme.titleLarge!.copyWith(
                                             color: textColor,
                                             fontWeight: FontWeight.normal,
                                           ),

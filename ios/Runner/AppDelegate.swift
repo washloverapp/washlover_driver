@@ -14,7 +14,6 @@ import Firebase // ✅ เพิ่ม Firebase
     ) -> Bool {
         // GMSServices.provideAPIKey("AIzaSyDEds_3tBG5jdPMRLZyBl1EJFo196mjNgs")
         GMSServices.provideAPIKey("AIzaSyDY3WOnRKFdGTKnzM9fx6xdCh2gktnz0XE")
-
         FirebaseApp.configure() // ✅ สำคัญมาก ต้องมีบรรทัดนี้
 
         GeneratedPluginRegistrant.register(with: self)
