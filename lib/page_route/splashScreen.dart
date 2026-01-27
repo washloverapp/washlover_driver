@@ -72,7 +72,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                   ).textTheme.headlineLarge!.copyWith(color: ColorsX.color1, fontWeight: FontWeight.bold),
                 ),
                 Material(
-                  color: CupertinoColors.systemGrey6,
+                  color: CupertinoColors.white,
                   elevation: 10,
                   shadowColor: CupertinoColors.systemGrey6,
                   shape: CircleBorder(),
@@ -94,11 +94,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                   SizedBox(
                     height: sizeH * .05,
                     width: sizeH * .05,
-                    child: CircularProgressIndicator(
-                      strokeCap: StrokeCap.round,
-                      color: ColorsX.color1,
-                      strokeWidth: 10,
-                    ),
+                    child: CircularProgressIndicator(strokeCap: StrokeCap.round, color: ColorsX.color1, strokeWidth: 8),
                   ),
               ],
             ),

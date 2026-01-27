@@ -303,7 +303,7 @@ class _OrderHomeState extends ConsumerState<OrderHome> {
     final isOnline = ref.watch(isOnlineProvider);
     final slideTop = ref.watch(slideTopProvider);
     return Scaffold(
-      // backgroundColor: Colors.white,
+      backgroundColor: Colors.transparent,
       body: Stack(
         children: [
           // 🧱 เนื้อหาหลักทั้งหมด
@@ -324,12 +324,12 @@ class _OrderHomeState extends ConsumerState<OrderHome> {
                         Row(
                           spacing: 10,
                           children: [
-                            Text(
+                            SelectableText(
                               'รายการรับงาน',
 
                               style: Theme.of(
                                 context,
-                              ).textTheme.titleMedium!.copyWith(color: Colors.black54, fontWeight: FontWeight.bold),
+                              ).textTheme.titleLarge!.copyWith(color: Colors.white, fontWeight: FontWeight.bold),
                             ),
                           ],
                         ),
@@ -341,7 +341,7 @@ class _OrderHomeState extends ConsumerState<OrderHome> {
                             mainAxisSize: MainAxisSize.min,
                             spacing: 5,
                             children: [
-                              Icon(Icons.refresh, size: 30, color: Colors.black54),
+                              Icon(Icons.refresh, size: 30, color: Colors.white),
                               // Icon(Icons.circle, color: !isOnline ? xColors.color2 : xColors.suc),
                               // Text(
                               //   !isOnline ? "ออฟไลน์" : "ออนไลน์",
@@ -677,7 +677,7 @@ class _OrderHomeState extends ConsumerState<OrderHome> {
                         ),
 
                         Text(
-                          '(รหัส : ${jobDetail['device_id'].toString().length >= 11 ? jobDetail['device_id'].toString().substring(5, 11) : jobDetail['device_id'].toString() ?? ''})',
+                          '(รหัส : ${jobDetail['device_id'].toString().length >= 11 ? jobDetail['device_id'].toString().substring(5, 11).toUpperCase() : jobDetail['device_id'].toString() ?? ''})',
                           style: Theme.of(
                             context,
                           ).textTheme.titleMedium!.copyWith(fontWeight: FontWeight.bold, height: 1),

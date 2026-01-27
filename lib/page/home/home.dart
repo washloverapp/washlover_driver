@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
@@ -138,7 +139,6 @@ class _HomeState extends ConsumerState<Home> {
     return PopScope(
       canPop: false,
       child: Scaffold(
-        appBar: AppBar(toolbarHeight: 0, backgroundColor: Colors.white),
         body: Stack(
           children: [
             Column(
@@ -624,76 +624,82 @@ class _HomeState extends ConsumerState<Home> {
                                 ],
                               ),
                             ),
-                          if (jobDetail['status'] == 2)
+                          if (jobDetail['status'] == 2 && Platform.isAndroid)
                             Column(
                               children: [
                                 Expanded(
-                                  child: InkWell(
-                                    onTap: () async {
-                                      ref.read(destinationProvider.notifier).state = jobDetail;
+                                  child: Platform.isIOS
+                                      ? Container()
+                                      : InkWell(
+                                          onTap: Platform.isIOS
+                                              ? null
+                                              : () async {
+                                                  ref.read(destinationProvider.notifier).state = jobDetail;
 
-                                      print('isNavigator');
-                                      print(isNavigator);
-                                      if (isNavigator) {
-                                        await GoogleMapsNavigator.stopGuidance();
-                                        isNavigatorNotifier.state = false;
-                                        ref.read(setPolyLineProvider.notifier).getData(_controller);
-                                      } else {
-                                        if (_controller != null) {
-                                          await _controller!.setNavigationHeaderEnabled(true);
-                                          await _controller!.setNavigationFooterEnabled(true);
-                                          await _controller!.setSpeedometerEnabled(true);
-                                          await _controller!.followMyLocation(CameraPerspective.tilted);
-                                          await _controller!.setNavigationUIEnabled(true);
-                                        }
-                                        await GoogleMapsNavigator.startGuidance();
-                                        isNavigatorNotifier.state = true;
-                                      }
-                                      // var destination = ref.watch(destinationProvider);
-                                      // print('destination');
-                                      // print(destination);
-                                      // LatLng _destination = LatLng(destination['latitude'], destination['longitude']);
-                                      //
-                                      // if (Platform.isAndroid) {
-                                      //   ref
-                                      //       .read(mapLauncherProvider.notifier)
-                                      //       .launchGoogleMapsNavigator(
-                                      //         destinationLat: _destination.latitude,
-                                      //         destinationLng: _destination.longitude,
-                                      //       );
-                                      // } else {
-                                      //   ref.read(mapLauncherProvider.notifier).launchGoogleMapsOrAppStore();
-                                      // }
-                                      // เริ่มนำทาง
+                                                  print('isNavigator');
+                                                  print(isNavigator);
+                                                  if (isNavigator) {
+                                                    await GoogleMapsNavigator.stopGuidance();
+                                                    isNavigatorNotifier.state = false;
+                                                    ref.read(setPolyLineProvider.notifier).getData(_controller);
+                                                  } else {
+                                                    if (_controller != null) {
+                                                      await _controller!.setNavigationHeaderEnabled(true);
+                                                      await _controller!.setNavigationFooterEnabled(true);
+                                                      await _controller!.setSpeedometerEnabled(true);
+                                                      await _controller!.followMyLocation(CameraPerspective.tilted);
+                                                      await _controller!.setNavigationUIEnabled(true);
+                                                    }
+                                                    if (Platform.isAndroid) {
+                                                      await GoogleMapsNavigator.startGuidance();
+                                                      isNavigatorNotifier.state = true;
+                                                    }
+                                                  }
+                                                  // var destination = ref.watch(destinationProvider);
+                                                  // print('destination');
+                                                  // print(destination);
+                                                  // LatLng _destination = LatLng(destination['latitude'], destination['longitude']);
+                                                  //
+                                                  // if (Platform.isAndroid) {
+                                                  //   ref
+                                                  //       .read(mapLauncherProvider.notifier)
+                                                  //       .launchGoogleMapsNavigator(
+                                                  //         destinationLat: _destination.latitude,
+                                                  //         destinationLng: _destination.longitude,
+                                                  //       );
+                                                  // } else {
+                                                  //   ref.read(mapLauncherProvider.notifier).launchGoogleMapsOrAppStore();
+                                                  // }
+                                                  // เริ่มนำทาง
 
-                                      // await GoogleMapsNavigator.simulator
-                                      //     .simulateLocationsAlongExistingRouteWithOptions(
-                                      //       SimulationOptions(speedMultiplier: 3),
-                                      //     );
-                                    },
+                                                  // await GoogleMapsNavigator.simulator
+                                                  //     .simulateLocationsAlongExistingRouteWithOptions(
+                                                  //       SimulationOptions(speedMultiplier: 3),
+                                                  //     );
+                                                },
 
-                                    child: Material(
-                                      color: Colors.transparent,
-                                      shape: StadiumBorder(side: BorderSide(color: ColorsX.color1)),
-                                      child: Padding(
-                                        padding: const EdgeInsets.symmetric(horizontal: 5),
-                                        child: Row(
-                                          spacing: 5,
-                                          mainAxisAlignment: MainAxisAlignment.center,
-                                          children: [
-                                            Icon(Icons.assistant_navigation, color: ColorsX.color1),
-                                            Text(
-                                              isNavigator ? 'หยุดนำทาง' : 'เริ่มนำทาง',
-                                              style: Theme.of(context).textTheme.titleSmall!.copyWith(
-                                                color: ColorsX.color1,
-                                                fontWeight: FontWeight.normal,
+                                          child: Material(
+                                            color: Colors.transparent,
+                                            shape: StadiumBorder(side: BorderSide(color: ColorsX.color1)),
+                                            child: Padding(
+                                              padding: const EdgeInsets.symmetric(horizontal: 5),
+                                              child: Row(
+                                                spacing: 5,
+                                                mainAxisAlignment: MainAxisAlignment.center,
+                                                children: [
+                                                  Icon(Icons.assistant_navigation, color: ColorsX.color1),
+                                                  Text(
+                                                    isNavigator ? 'หยุดนำทาง' : 'เริ่มนำทาง',
+                                                    style: Theme.of(context).textTheme.titleSmall!.copyWith(
+                                                      color: ColorsX.color1,
+                                                      fontWeight: FontWeight.normal,
+                                                    ),
+                                                  ),
+                                                ],
                                               ),
                                             ),
-                                          ],
+                                          ),
                                         ),
-                                      ),
-                                    ),
-                                  ),
                                 ),
                               ],
                             ),

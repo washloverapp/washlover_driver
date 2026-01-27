@@ -39,6 +39,7 @@ class _HistoryState extends ConsumerState<History> {
     return PopScope(
       canPop: false,
       child: Scaffold(
+        backgroundColor: Colors.transparent,
         body: Column(
           children: [
             AnimatedContainer(
@@ -55,12 +56,12 @@ class _HistoryState extends ConsumerState<History> {
                       Row(
                         spacing: 10,
                         children: [
-                          Text(
+                          SelectableText(
                             'ประวัติ',
 
                             style: Theme.of(
                               context,
-                            ).textTheme.titleMedium!.copyWith(color: Colors.black54, fontWeight: FontWeight.bold),
+                            ).textTheme.titleLarge!.copyWith(color: Colors.white, fontWeight: FontWeight.bold),
                           ),
                         ],
                       ),
@@ -77,7 +78,7 @@ class _HistoryState extends ConsumerState<History> {
                               mainAxisSize: MainAxisSize.min,
                               spacing: 5,
                               children: [
-                                Icon(Icons.refresh, size: 30, color: Colors.black54),
+                                Icon(Icons.refresh, size: 30, color: Colors.white),
                                 // Icon(Icons.circle, color: !isOnline ? xColors.color2 : xColors.suc),
                                 // Text(
                                 //   !isOnline ? "ออฟไลน์" : "ออนไลน์",
@@ -181,9 +182,9 @@ class _HistoryState extends ConsumerState<History> {
                                                           ),
 
                                                           Text(
-                                                            '(รหัส : ${listHistory[i]['device_id'].toString().length >= 11 ? listHistory[i]['device_id'].toString().substring(5, 11) : listHistory[i]['device_id'].toString() ?? ''})',
+                                                            '(รหัส : ${listHistory[i]['device_id'].toString().length >= 11 ? listHistory[i]['device_id'].toString().substring(5, 11).toUpperCase() : listHistory[i]['device_id'].toString() ?? ''})',
                                                             style: Theme.of(context).textTheme.titleMedium!.copyWith(
-                                                              fontWeight: FontWeight.normal,
+                                                              fontWeight: FontWeight.bold,
                                                               height: 1,
                                                             ),
                                                           ),

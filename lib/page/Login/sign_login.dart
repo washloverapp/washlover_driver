@@ -143,7 +143,7 @@ class _sign_loginState extends ConsumerState<sign_login> {
                         setState(() {});
                       },
                       child: Icon(
-                        _obscurePassword ? FontAwesomeIcons.eye : FontAwesomeIcons.eyeSlash,
+                        !_obscurePassword ? FontAwesomeIcons.eye : FontAwesomeIcons.eyeSlash,
                         size: 20.0,
                         color: ColorsX.color1,
                       ),
@@ -181,81 +181,103 @@ class _sign_loginState extends ConsumerState<sign_login> {
             ],
           ),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 15),
-            child: Material(
-              elevation: 10,
-              shadowColor: CupertinoColors.systemGrey6,
-              borderRadius: BorderRadius.circular(25),
-              child: Container(
-                // margin: const EdgeInsets.only(top: 140.0),
-                decoration: BoxDecoration(borderRadius: BorderRadius.circular(25), color: ColorsX.color1),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    MaterialButton(
-                      highlightColor: Colors.transparent,
-                      padding: const EdgeInsets.symmetric(horizontal: 42.0, vertical: 10.0),
-                      onPressed: () async {
-                        if (_formKey.currentState!.validate()) {
-                          _formKey.currentState!.save();
-                          // final fcmApi = ref.watch(apiFCM);
-                          //
-                          // final token = localStorage.tokenMobile;
-                          // print('sendNotification');
-                          // print(token);
-                          // final PackageInfo packageInfo =
-                          //     await PackageInfo.fromPlatform();
-                          // int statusCode = await fcmApi.sendNotification(
-                          //   token: token,
-                          //   title: "สวัสดีจาก ${packageInfo.appName}!",
-                          //   body: "เวลา ${DateTime.now()} ยินดีต้อนรับ 🚀",
-                          // );
-                          // if (statusCode == 200) {
-                          //   print("✅ ส่งแจ้งเตือนสำเร็จ");
-                          // } else {
-                          //   print("❌ ส่งแจ้งเตือนไม่สำเร็จ");
-                          // }
-                          FocusScope.of(context).requestFocus(FocusNode());
-                          Map<String, dynamic> data = await ref
-                              .read(checkLoginController.notifier)
-                              .checkLogin(_phoneController.text, _passwordController.text);
-                          print('checkLogin--------------x');
-                          print(data);
-                          // print(data.isNotEmpty);
-                          // print(data.isEmpty);
-                          if (data.isNotEmpty) {
-                            localStorage.saveUsername(_phoneController.text);
-                            localStorage.savePassword(_passwordController.text);
-                            localStorage.saveUserData(data);
-                            ref.read(getUserDataProvider.notifier).getData();
+            padding: EdgeInsets.symmetric(horizontal: 15),
+            child: InkWell(
+              focusColor: Colors.transparent,
+              highlightColor: Colors.transparent,
+              splashColor: Colors.transparent,
+              onTap: ref.watch(checkLoginController).isLoading
+                  ? null
+                  : () async {
+                      if (_formKey.currentState!.validate()) {
+                        _formKey.currentState!.save();
+                        // final fcmApi = ref.watch(apiFCM);
+                        //
+                        // final token = localStorage.tokenMobile;
+                        // print('sendNotification');
+                        // print(token);
+                        // final PackageInfo packageInfo =
+                        //     await PackageInfo.fromPlatform();
+                        // int statusCode = await fcmApi.sendNotification(
+                        //   token: token,
+                        //   title: "สวัสดีจาก ${packageInfo.appName}!",
+                        //   body: "เวลา ${DateTime.now()} ยินดีต้อนรับ 🚀",
+                        // );
+                        // if (statusCode == 200) {
+                        //   print("✅ ส่งแจ้งเตือนสำเร็จ");
+                        // } else {
+                        //   print("❌ ส่งแจ้งเตือนไม่สำเร็จ");
+                        // }
+                        FocusScope.of(context).requestFocus(FocusNode());
+                        Map<String, dynamic> data = await ref
+                            .read(checkLoginController.notifier)
+                            .checkLogin(_phoneController.text, _passwordController.text);
+                        print('checkLogin--------------x');
+                        print(data);
+                        // print(data.isNotEmpty);
+                        // print(data.isEmpty);
+                        if (data.isNotEmpty) {
+                          localStorage.saveUsername(_phoneController.text);
+                          localStorage.savePassword(_passwordController.text);
+                          localStorage.saveUserData(data);
+                          ref.read(getUserDataProvider.notifier).getData();
 
-                            ScaffoldMessenger.of(
-                              context,
-                            ).showSnackBar(SnackBar(content: Text('เข้าสู่ระบบสำเร็จ'), backgroundColor: ColorsX.suc));
-                            context.go('/home');
-                          } else {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text('เบอร์โทร หรือ รหัสผ่านไม่ถูกต้อง!'),
-                                backgroundColor: ColorsX.color2,
-                              ),
-                            );
-                          }
+                          ScaffoldMessenger.of(
+                            context,
+                          ).showSnackBar(SnackBar(content: Text('เข้าสู่ระบบสำเร็จ'), backgroundColor: ColorsX.suc));
+                          context.go('/home');
+                        } else {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text('เบอร์โทร หรือ รหัสผ่านไม่ถูกต้อง!'),
+                              backgroundColor: ColorsX.color2,
+                            ),
+                          );
                         }
-                      },
-                      child: Text(
-                        'LOGIN',
-                        style: Theme.of(
-                          context,
-                        ).textTheme.titleMedium!.copyWith(color: Colors.white, fontWeight: FontWeight.bold, height: 1),
-                      ),
-                    ),
+                      }
+                    },
+              child: Container(
+                // margin: const EdgeInsets.symmetric(horizontal: 24),
+                // width: double.infinity,
+                height: 50,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [ColorsX.color1, ColorsX.color1],
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
+                  ),
+                  borderRadius: BorderRadius.circular(30),
+                  boxShadow: [
+                    BoxShadow(color: Colors.orange.withOpacity(0.3), blurRadius: 10, offset: const Offset(0, 5)),
                   ],
                 ),
+                child: ref.watch(checkLoginController).isLoading
+                    ? Center(
+                        child: Container(
+                          height: 40,
+                          width: 40,
+                          padding: const EdgeInsets.all(5),
+                          child: CircularProgressIndicator(
+                            strokeCap: StrokeCap.round,
+                            color: Colors.white,
+                            strokeWidth: 5,
+                          ),
+                        ),
+                      )
+                    : Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.logout, color: Colors.white, size: 24),
+                          SizedBox(width: 8),
+                          Text(
+                            'LOGIN',
+                            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white),
+                          ),
+                        ],
+                      ),
               ),
             ),
           ),
-
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: <Widget>[
