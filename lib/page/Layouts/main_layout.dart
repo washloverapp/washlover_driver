@@ -148,7 +148,7 @@ class _MainLayoutState extends ConsumerState<MainLayout> {
 
             items: <BottomNavigationBarItem>[
               // BottomNavigationBarItem(icon: Icon(Icons.home), label: 'หน้าหลัก'),
-              BottomNavigationBarItem(icon: Icon(Icons.fire_truck), label: 'งาน'),
+              BottomNavigationBarItem(icon: Icon(Icons.delivery_dining_rounded), label: 'งาน'),
               // BottomNavigationBarItem(icon: Icon(Icons.location_on), label: 'เส้นทาง'),
               BottomNavigationBarItem(icon: Icon(Icons.history), label: 'ประวัติ'),
               BottomNavigationBarItem(icon: Icon(Icons.person), label: 'โปรไฟล์'),
@@ -160,125 +160,125 @@ class _MainLayoutState extends ConsumerState<MainLayout> {
   }
 }
 
-class HeaderPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..shader = LinearGradient(
-        colors: [ColorsX.color1, Colors.white],
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-      ).createShader(Rect.fromLTWH(0, 0, size.width, size.height));
-
-    final path = Path();
-    path.lineTo(0, size.height);
-    path.quadraticBezierTo(0, size.height, size.width, size.height);
-    path.lineTo(size.width, 0);
-    path.close();
-
-    // canvas.drawPath(path, paint);
-
-    final paint6 = Paint()
-      ..shader = LinearGradient(
-        colors: [Colors.deepOrangeAccent, Colors.white],
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-      ).createShader(Rect.fromLTWH(0, 0, size.width, size.height))
-      ..style = PaintingStyle.fill;
-
-    final path6 = Path();
-    path6.lineTo(0, size.height);
-
-    path6.quadraticBezierTo(0, size.height, size.width, size.height);
-
-    // path.quadraticBezierTo(size.width * 0.75, size.height - 120, size.width, size.height - 80);
-
-    path6.lineTo(size.width + (size.width / 4), 0);
-    path6.close();
-
-    canvas.drawPath(path6, paint6);
-
-    final paint5 = Paint()
-      ..shader = LinearGradient(
-        colors: [ColorsX.color5, Colors.white],
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-      ).createShader(Rect.fromLTWH(0, 0, size.width, size.height))
-      ..style = PaintingStyle.fill;
-
-    final path5 = Path();
-    path5.lineTo(0, size.height);
-
-    path5.quadraticBezierTo(0, size.height, size.width - (size.width / 4), size.height);
-
-    // path.quadraticBezierTo(size.width * 0.75, size.height - 120, size.width, size.height - 80);
-
-    path5.lineTo(size.width, 0);
-    path5.close();
-
-    canvas.drawPath(path5, paint5);
-
-    final paint4 = Paint()
-      ..shader = LinearGradient(
-        colors: [ColorsX.color1.shade400, Colors.white],
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-      ).createShader(Rect.fromLTWH(0, 0, size.width, size.height))
-      ..style = PaintingStyle.fill;
-
-    final path4 = Path();
-    path4.lineTo(0, size.height);
-
-    path4.quadraticBezierTo(0, size.height, size.width / 2, size.height);
-
-    // path.quadraticBezierTo(size.width * 0.75, size.height - 120, size.width, size.height - 80);
-
-    path4.lineTo(size.width - (size.width / 4), 0);
-    path4.close();
-
-    canvas.drawPath(path4, paint4);
-
-    final paint3 = Paint()
-      ..shader = LinearGradient(
-        colors: [ColorsX.color3, Colors.white],
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-      ).createShader(Rect.fromLTWH(0, 0, size.width, size.height))
-      ..style = PaintingStyle.fill;
-
-    final path3 = Path();
-    path3.lineTo(0, size.height);
-
-    path3.quadraticBezierTo(0, size.height, size.width / 4, size.height);
-
-    // path.quadraticBezierTo(size.width * 0.75, size.height - 120, size.width, size.height - 80);
-
-    path3.lineTo(size.width / 2, 0);
-    path3.close();
-
-    canvas.drawPath(path3, paint3);
-
-    final paint2 = Paint()
-      ..shader = LinearGradient(
-        colors: [ColorsX.color4, Colors.white],
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-      ).createShader(Rect.fromLTWH(0, 0, size.width, size.height))
-      ..style = PaintingStyle.fill;
-
-    final path2 = Path();
-    path2.lineTo(0, size.height);
-
-    // path2.quadraticBezierTo(size.width * 0.25, size.height, size.width * 0.5, size.height - 60);
-
-    // path2.quadraticBezierTo(size.width * 0.75, size.height - 120, size.width, size.height - 80);
-
-    path2.lineTo(size.width / 4, 0);
-    path2.close();
-
-    canvas.drawPath(path2, paint2);
-  }
-
-  @override
-  bool shouldRepaint(CustomPainter oldDelegate) => false;
-}
+// class HeaderPainter extends CustomPainter {
+//   @override
+//   void paint(Canvas canvas, Size size) {
+//     final paint = Paint()
+//       ..shader = LinearGradient(
+//         colors: [ColorsX.color1, Colors.white],
+//         begin: Alignment.topCenter,
+//         end: Alignment.bottomCenter,
+//       ).createShader(Rect.fromLTWH(0, 0, size.width, size.height));
+//
+//     final path = Path();
+//     path.lineTo(0, size.height);
+//     path.quadraticBezierTo(0, size.height, size.width, size.height);
+//     path.lineTo(size.width, 0);
+//     path.close();
+//
+//     // canvas.drawPath(path, paint);
+//
+//     final paint6 = Paint()
+//       ..shader = LinearGradient(
+//         colors: [Colors.deepOrangeAccent, Colors.white],
+//         begin: Alignment.topCenter,
+//         end: Alignment.bottomCenter,
+//       ).createShader(Rect.fromLTWH(0, 0, size.width, size.height))
+//       ..style = PaintingStyle.fill;
+//
+//     final path6 = Path();
+//     path6.lineTo(0, size.height);
+//
+//     path6.quadraticBezierTo(0, size.height, size.width, size.height);
+//
+//     // path.quadraticBezierTo(size.width * 0.75, size.height - 120, size.width, size.height - 80);
+//
+//     path6.lineTo(size.width + (size.width / 4), 0);
+//     path6.close();
+//
+//     canvas.drawPath(path6, paint6);
+//
+//     final paint5 = Paint()
+//       ..shader = LinearGradient(
+//         colors: [ColorsX.color5, Colors.white],
+//         begin: Alignment.topCenter,
+//         end: Alignment.bottomCenter,
+//       ).createShader(Rect.fromLTWH(0, 0, size.width, size.height))
+//       ..style = PaintingStyle.fill;
+//
+//     final path5 = Path();
+//     path5.lineTo(0, size.height);
+//
+//     path5.quadraticBezierTo(0, size.height, size.width - (size.width / 4), size.height);
+//
+//     // path.quadraticBezierTo(size.width * 0.75, size.height - 120, size.width, size.height - 80);
+//
+//     path5.lineTo(size.width, 0);
+//     path5.close();
+//
+//     canvas.drawPath(path5, paint5);
+//
+//     final paint4 = Paint()
+//       ..shader = LinearGradient(
+//         colors: [ColorsX.color1.shade400, Colors.white],
+//         begin: Alignment.topCenter,
+//         end: Alignment.bottomCenter,
+//       ).createShader(Rect.fromLTWH(0, 0, size.width, size.height))
+//       ..style = PaintingStyle.fill;
+//
+//     final path4 = Path();
+//     path4.lineTo(0, size.height);
+//
+//     path4.quadraticBezierTo(0, size.height, size.width / 2, size.height);
+//
+//     // path.quadraticBezierTo(size.width * 0.75, size.height - 120, size.width, size.height - 80);
+//
+//     path4.lineTo(size.width - (size.width / 4), 0);
+//     path4.close();
+//
+//     canvas.drawPath(path4, paint4);
+//
+//     final paint3 = Paint()
+//       ..shader = LinearGradient(
+//         colors: [ColorsX.color3, Colors.white],
+//         begin: Alignment.topCenter,
+//         end: Alignment.bottomCenter,
+//       ).createShader(Rect.fromLTWH(0, 0, size.width, size.height))
+//       ..style = PaintingStyle.fill;
+//
+//     final path3 = Path();
+//     path3.lineTo(0, size.height);
+//
+//     path3.quadraticBezierTo(0, size.height, size.width / 4, size.height);
+//
+//     // path.quadraticBezierTo(size.width * 0.75, size.height - 120, size.width, size.height - 80);
+//
+//     path3.lineTo(size.width / 2, 0);
+//     path3.close();
+//
+//     canvas.drawPath(path3, paint3);
+//
+//     final paint2 = Paint()
+//       ..shader = LinearGradient(
+//         colors: [ColorsX.color4, Colors.white],
+//         begin: Alignment.topCenter,
+//         end: Alignment.bottomCenter,
+//       ).createShader(Rect.fromLTWH(0, 0, size.width, size.height))
+//       ..style = PaintingStyle.fill;
+//
+//     final path2 = Path();
+//     path2.lineTo(0, size.height);
+//
+//     // path2.quadraticBezierTo(size.width * 0.25, size.height, size.width * 0.5, size.height - 60);
+//
+//     // path2.quadraticBezierTo(size.width * 0.75, size.height - 120, size.width, size.height - 80);
+//
+//     path2.lineTo(size.width / 4, 0);
+//     path2.close();
+//
+//     canvas.drawPath(path2, paint2);
+//   }
+//
+//   @override
+//   bool shouldRepaint(CustomPainter oldDelegate) => false;
+// }

@@ -21,6 +21,7 @@ class _LoginState extends ConsumerState<Login> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       ref.read(apiStatusProvider.notifier).get();
+      await checkVersion(context);
       // final localStorage = ref.watch(localStorageServiceProvider);
       // localStorage.initialize();
       // ref.read(listProductTypeProvider.notifier).get();

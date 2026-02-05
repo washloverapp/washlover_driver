@@ -4,10 +4,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart' hide MapType, CameraPosition, LatLng, InfoWindow;
+
+// import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:google_navigation_flutter/google_navigation_flutter.dart';
 import 'package:intl/intl.dart';
+import 'package:map_launcher/map_launcher.dart' as map_launcher;
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:washlover_driver/page/Layouts/controller.dart';
 import 'package:washlover_driver/page/home/alert_comfirm.dart';
 import 'package:washlover_driver/page/home/alert_endJob.dart';
@@ -624,82 +627,101 @@ class _HomeState extends ConsumerState<Home> {
                                 ],
                               ),
                             ),
-                          if (jobDetail['status'] == 2 && Platform.isAndroid)
+                          if (jobDetail['status'] == 2)
                             Column(
                               children: [
                                 Expanded(
-                                  child: Platform.isIOS
-                                      ? Container()
-                                      : InkWell(
-                                          onTap: Platform.isIOS
-                                              ? null
-                                              : () async {
-                                                  ref.read(destinationProvider.notifier).state = jobDetail;
+                                  child: InkWell(
+                                    onTap: () async {
+                                      ref.read(destinationProvider.notifier).state = jobDetail;
 
-                                                  print('isNavigator');
-                                                  print(isNavigator);
-                                                  if (isNavigator) {
-                                                    await GoogleMapsNavigator.stopGuidance();
-                                                    isNavigatorNotifier.state = false;
-                                                    ref.read(setPolyLineProvider.notifier).getData(_controller);
-                                                  } else {
-                                                    if (_controller != null) {
-                                                      await _controller!.setNavigationHeaderEnabled(true);
-                                                      await _controller!.setNavigationFooterEnabled(true);
-                                                      await _controller!.setSpeedometerEnabled(true);
-                                                      await _controller!.followMyLocation(CameraPerspective.tilted);
-                                                      await _controller!.setNavigationUIEnabled(true);
-                                                    }
-                                                    if (Platform.isAndroid) {
-                                                      await GoogleMapsNavigator.startGuidance();
-                                                      isNavigatorNotifier.state = true;
-                                                    }
-                                                  }
-                                                  // var destination = ref.watch(destinationProvider);
-                                                  // print('destination');
-                                                  // print(destination);
-                                                  // LatLng _destination = LatLng(destination['latitude'], destination['longitude']);
-                                                  //
-                                                  // if (Platform.isAndroid) {
-                                                  //   ref
-                                                  //       .read(mapLauncherProvider.notifier)
-                                                  //       .launchGoogleMapsNavigator(
-                                                  //         destinationLat: _destination.latitude,
-                                                  //         destinationLng: _destination.longitude,
-                                                  //       );
-                                                  // } else {
-                                                  //   ref.read(mapLauncherProvider.notifier).launchGoogleMapsOrAppStore();
-                                                  // }
-                                                  // เริ่มนำทาง
+                                      print('isNavigator');
+                                      print(jobDetail);
+                                      print(isNavigator);
+                                      if (isNavigator) {
+                                        await GoogleMapsNavigator.stopGuidance();
+                                        isNavigatorNotifier.state = false;
+                                        ref.read(setPolyLineProvider.notifier).getData(_controller);
+                                      } else {
+                                        if (_controller != null) {
+                                          await _controller!.setNavigationHeaderEnabled(true);
+                                          await _controller!.setNavigationFooterEnabled(true);
+                                          await _controller!.setSpeedometerEnabled(true);
+                                          await _controller!.followMyLocation(CameraPerspective.tilted);
+                                          await _controller!.setNavigationUIEnabled(true);
+                                        }
+                                        if (Platform.isIOS) {
+                                          await map_launcher.MapLauncher.showDirections(
+                                            mapType: map_launcher.MapType.apple,
 
-                                                  // await GoogleMapsNavigator.simulator
-                                                  //     .simulateLocationsAlongExistingRouteWithOptions(
-                                                  //       SimulationOptions(speedMultiplier: 3),
-                                                  //     );
-                                                },
+                                            destination: map_launcher.Coords(
+                                              jobDetail['latitude'],
+                                              jobDetail['longitude'],
+                                            ),
+                                            destinationTitle: 'จุดที่ ${jobDetail['id'].toString()}',
+                                            directionsMode: map_launcher.DirectionsMode.driving,
+                                          );
+                                          // var urlAppleMaps =
+                                          //     'https://maps.apple.com/?q=${jobDetail['latitude']},${jobDetail['longitude']}';
+                                          //
+                                          // if (await canLaunch(urlAppleMaps)) {
+                                          //   await launch(urlAppleMaps);
+                                          //   isNavigatorNotifier.state = true;
+                                          // } else {
+                                          //   throw 'Could not launch $urlAppleMaps';
+                                          // }
+                                          isNavigatorNotifier.state = true;
+                                          // return;
+                                        } else {
+                                          await GoogleMapsNavigator.startGuidance();
+                                          isNavigatorNotifier.state = true;
+                                        }
+                                      }
+                                      // var destination = ref.watch(destinationProvider);
+                                      // print('destination');
+                                      // print(destination);
+                                      // LatLng _destination = LatLng(destination['latitude'], destination['longitude']);
+                                      //
+                                      // if (Platform.isAndroid) {
+                                      //   ref
+                                      //       .read(mapLauncherProvider.notifier)
+                                      //       .launchGoogleMapsNavigator(
+                                      //         destinationLat: _destination.latitude,
+                                      //         destinationLng: _destination.longitude,
+                                      //       );
+                                      // } else {
+                                      //   ref.read(mapLauncherProvider.notifier).launchGoogleMapsOrAppStore();
+                                      // }
+                                      // เริ่มนำทาง
 
-                                          child: Material(
-                                            color: Colors.transparent,
-                                            shape: StadiumBorder(side: BorderSide(color: ColorsX.color1)),
-                                            child: Padding(
-                                              padding: const EdgeInsets.symmetric(horizontal: 5),
-                                              child: Row(
-                                                spacing: 5,
-                                                mainAxisAlignment: MainAxisAlignment.center,
-                                                children: [
-                                                  Icon(Icons.assistant_navigation, color: ColorsX.color1),
-                                                  Text(
-                                                    isNavigator ? 'หยุดนำทาง' : 'เริ่มนำทาง',
-                                                    style: Theme.of(context).textTheme.titleSmall!.copyWith(
-                                                      color: ColorsX.color1,
-                                                      fontWeight: FontWeight.normal,
-                                                    ),
-                                                  ),
-                                                ],
+                                      // await GoogleMapsNavigator.simulator
+                                      //     .simulateLocationsAlongExistingRouteWithOptions(
+                                      //       SimulationOptions(speedMultiplier: 3),
+                                      //     );
+                                    },
+
+                                    child: Material(
+                                      color: Colors.transparent,
+                                      shape: StadiumBorder(side: BorderSide(color: ColorsX.color1)),
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(horizontal: 5),
+                                        child: Row(
+                                          spacing: 5,
+                                          mainAxisAlignment: MainAxisAlignment.center,
+                                          children: [
+                                            Icon(Icons.assistant_navigation, color: ColorsX.color1),
+                                            Text(
+                                              isNavigator ? 'หยุดนำทาง' : 'เริ่มนำทาง',
+                                              style: Theme.of(context).textTheme.titleSmall!.copyWith(
+                                                color: ColorsX.color1,
+                                                fontWeight: FontWeight.normal,
                                               ),
                                             ),
-                                          ),
+                                          ],
                                         ),
+                                      ),
+                                    ),
+                                  ),
                                 ),
                               ],
                             ),

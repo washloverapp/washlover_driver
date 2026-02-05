@@ -65,6 +65,7 @@ class _HistoryState extends ConsumerState<History> {
                           ),
                         ],
                       ),
+
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         spacing: 5,
@@ -164,6 +165,7 @@ class _HistoryState extends ConsumerState<History> {
                                               child: Padding(
                                                 padding: const EdgeInsets.all(5),
                                                 child: SingleChildScrollView(
+                                                  physics: NeverScrollableScrollPhysics(),
                                                   child: Column(
                                                     crossAxisAlignment: CrossAxisAlignment.start,
                                                     children: [

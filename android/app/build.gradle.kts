@@ -35,8 +35,8 @@ android {
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
-        versionCode = 7
-        versionName = "1.0.2"
+        versionCode = 9
+        versionName = "1.0.4"
         multiDexEnabled = true
     }
     signingConfigs {
@@ -75,4 +75,5 @@ dependencies {
 }
 configurations.all {
     exclude(group = "com.google.android.gms", module = "play-services-maps")
+
 }
