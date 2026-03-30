@@ -68,7 +68,8 @@ class FirebaseMsg {
             //      one that already exists in example app.
             icon: '@mipmap/ic_launcher',
             priority: Priority.high,
-
+            groupKey: null,
+            setAsGroupSummary: false,
             importance: Importance.max,
           ),
         ),

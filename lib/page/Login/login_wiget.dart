@@ -5,6 +5,7 @@ import 'package:washlover_driver/page/Login/register_driver.dart';
 import 'package:washlover_driver/page/Login/sign_login.dart';
 import 'package:washlover_driver/service/api_status_controller.dart';
 import 'package:washlover_driver/theme/custom_themes.dart';
+import 'package:washlover_driver/update_app/update.dart';
 
 class Login extends ConsumerStatefulWidget {
   const Login({super.key});
@@ -21,7 +22,7 @@ class _LoginState extends ConsumerState<Login> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       ref.read(apiStatusProvider.notifier).get();
-      await checkVersion(context);
+      await UpdateVersion().checkVersion(context);
       // final localStorage = ref.watch(localStorageServiceProvider);
       // localStorage.initialize();
       // ref.read(listProductTypeProvider.notifier).get();

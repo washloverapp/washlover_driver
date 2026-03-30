@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:washlover_driver/service/api_status_controller.dart';
@@ -33,6 +34,9 @@ class ColorsX {
 
 class CustomThemes {
   static final ThemeLight = ThemeData(
+    appBarTheme: AppBarTheme(
+      systemOverlayStyle: SystemUiOverlayStyle.dark, // 2
+    ),
     brightness: Brightness.light,
     useMaterial3: true,
     // applyThemeToAll: true,
@@ -50,11 +54,6 @@ class CustomThemes {
       cursorColor: ColorsX.color1,
       selectionColor: ColorsX.color3,
       selectionHandleColor: ColorsX.color1,
-    ),
-    appBarTheme: AppBarTheme(
-      scrolledUnderElevation: 0,
-      backgroundColor: CupertinoColors.white,
-      // color: mainColor
     ),
 
     datePickerTheme: DatePickerThemeData(
@@ -143,9 +142,9 @@ class CustomThemes {
   );
   static final ThemeDark = ThemeData(
     useMaterial3: true,
-    // appBarTheme: AppBarTheme(
-    //  color: Colors.black
-    // ),
+    appBarTheme: AppBarTheme(
+      systemOverlayStyle: SystemUiOverlayStyle.dark, // 2
+    ),
     scaffoldBackgroundColor: CupertinoColors.darkBackgroundGray,
     brightness: Brightness.dark,
     primaryColor: ColorsX.color1,
@@ -159,11 +158,7 @@ class CustomThemes {
       selectionColor: ColorsX.color1,
       selectionHandleColor: ColorsX.color1,
     ),
-    appBarTheme: AppBarTheme(
-      scrolledUnderElevation: 0,
-      backgroundColor: CupertinoColors.darkBackgroundGray,
-      // color: mainColor
-    ),
+
     bottomSheetTheme: BottomSheetThemeData(backgroundColor: CupertinoColors.darkBackgroundGray),
     tabBarTheme: TabBarThemeData(indicatorColor: ColorsX.color1),
     snackBarTheme: SnackBarThemeData(

@@ -170,7 +170,7 @@ class _ProductCartState extends ConsumerState<AlertComfirm> {
                                               ),
 
                                               Text(
-                                                '(รหัส : ${jobDetail['device_id'].toString().length >= 11 ? jobDetail['device_id'].toString().substring(5, 11) : jobDetail['device_id'].toString() ?? ''})',
+                                                '(รหัส : ${jobDetail['device_id'].toString().length >= 14 ? jobDetail['device_id'].toString().substring(6, 14) : jobDetail['device_id'].toString() ?? ''})',
                                                 style: Theme.of(context).textTheme.titleMedium!.copyWith(
                                                   fontWeight: FontWeight.bold,
                                                   height: 1,

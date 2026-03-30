@@ -223,10 +223,10 @@ class GetAllDestination extends StateNotifier<AsyncValue<List<dynamic>>> {
           print('all_destination----length');
           // Set<Marker> markers = <Marker>{};
           // List<Marker> listMarker = [];
-          final distanceLimit = ref.watch(distanceLimitProvider);
+          // final distanceLimit = ref.watch(distanceLimitProvider);
           // print('distanceLimit----x');
           // print(distanceLimit);
-          final getLocation = ref.watch(locationProvider);
+          // final getLocation = ref.watch(locationProvider);
           // print('getLocation');
           // print(jsonEncode(getLocation.position));
           // if (getLocation.position != null) {
@@ -820,7 +820,7 @@ class AcceptJobNotifier extends StateNotifier<AsyncValue<bool>> {
           };
           final PackageInfo packageInfo = await PackageInfo.fromPlatform();
           print(customer_id);
-          print('get-token');
+          print('sendFcmNotify');
           final dio = Dio();
           String path = 'https://fcm.washlover.com/api/registers?customer_id=${customer_id}';
           print(path);

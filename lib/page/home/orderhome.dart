@@ -325,7 +325,7 @@ class _OrderHomeState extends ConsumerState<OrderHome> {
                           spacing: 10,
                           children: [
                             SelectableText(
-                              'รายการรับงาน',
+                              'รายการงาน',
 
                               style: Theme.of(
                                 context,
@@ -677,7 +677,7 @@ class _OrderHomeState extends ConsumerState<OrderHome> {
                         ),
 
                         Text(
-                          '(รหัส : ${jobDetail['device_id'].toString().length >= 11 ? jobDetail['device_id'].toString().substring(5, 11).toUpperCase() : jobDetail['device_id'].toString() ?? ''})',
+                          '(รหัส : ${jobDetail['device_id'].toString().length >= 14 ? jobDetail['device_id'].toString().substring(6, 14).toUpperCase() : jobDetail['device_id'].toString() ?? ''})',
                           style: Theme.of(
                             context,
                           ).textTheme.titleMedium!.copyWith(fontWeight: FontWeight.bold, height: 1),

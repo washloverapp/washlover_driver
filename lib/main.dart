@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:washlover_driver/page/home/controller.dart';
 import 'package:washlover_driver/page_route/page_route.dart';
 import 'package:washlover_driver/service/api_status_controller.dart';
 import 'package:washlover_driver/service/local_storage.dart';
@@ -16,31 +17,22 @@ import 'package:washlover_driver/theme/custom_themes.dart';
 import 'firebase_msg.dart';
 import 'firebase_options.dart';
 
-Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  await FirebaseMsg.setupFlutterNotifications();
-  FirebaseMsg.showFlutterNotification(message);
-  // If you're going to use other Firebase services in the background, such as Firestore,
-  // make sure you call `initializeApp` before using other Firebase services.
-  print('Handling a background message ${message.messageId}');
-  print('Handling a background message ${message.data}');
-}
-
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   DartPluginRegistrant.ensureInitialized();
-  SystemChrome.setSystemUIOverlayStyle(
-    SystemUiOverlayStyle(
-      systemNavigationBarColor: Colors.transparent,
-      statusBarColor: Colors.transparent,
-      systemNavigationBarDividerColor: Colors.transparent,
-      statusBarIconBrightness: Brightness.dark,
-    ),
-  );
+  // SystemChrome.setSystemUIOverlayStyle(
+  //   SystemUiOverlayStyle(
+  //     systemNavigationBarColor: Colors.transparent,
+  //     statusBarColor: Colors.transparent,
+  //     systemNavigationBarDividerColor: Colors.transparent,
+  //     statusBarIconBrightness: Brightness.dark,
+  //     systemNavigationBarIconBrightness: Brightness.dark,
+  //     statusBarBrightness: Brightness.dark,
+  //   ),
+  // );
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
-  FirebaseMessaging.onMessage.listen(_firebaseMessagingBackgroundHandler);
+
   await FirebaseMessaging.instance.requestPermission(
     alert: true,
     announcement: false,
@@ -71,8 +63,24 @@ class MyApp extends ConsumerStatefulWidget {
 }
 
 class _MyAppState extends ConsumerState<MyApp> {
+  
+  Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+    await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+    await FirebaseMsg.setupFlutterNotifications();
+    FirebaseMsg.showFlutterNotification(message);
+    // If you're going to use other Firebase services in the background, such as Firestore,
+    // make sure you call `initializeApp` before using other Firebase services.
+    print('Handling a background message ${message.messageId}');
+    print('Handling a background message ${message.data}');
+    if (mounted) {
+      ref.read(getAllDestinationProvider.notifier).get();
+    }
+  }
+
   @override
   void initState() {
+    FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+    FirebaseMessaging.onMessage.listen(_firebaseMessagingBackgroundHandler);
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await ref.read(apiStatus).getEndpoint();
