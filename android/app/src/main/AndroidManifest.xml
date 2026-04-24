@@ -28,7 +28,7 @@
         <!--            android:value="AIzaSyDEds_3tBG5jdPMRLZyBl1EJFo196mjNgs" />-->
         <meta-data
             android:name="com.google.android.geo.API_KEY"
-            android:value="AIzaSyDHHnoFgRbZzudVXem5OKNRVxxKAmHEmlE" />
+            android:value="AIzaSyDY3WOnRKFdGTKnzM9fx6xdCh2gktnz0XE" />
 
         <activity
             android:name=".MainActivity"
